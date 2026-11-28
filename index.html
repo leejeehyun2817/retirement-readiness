@@ -101,15 +101,20 @@ b,strong{color:var(--ink)}
 .hero-aud{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:6px}
 .hero-aud li{position:relative;padding-left:18px;font-size:12.5px;color:#545862;line-height:1.55}
 .hero-aud li::before{content:"";position:absolute;left:0;top:6px;width:9px;height:9px;border-radius:50%;background:var(--point-soft);border:1.5px solid var(--point)}
-.hero-figure{position:relative;margin:0;border-radius:22px;overflow:hidden;background:#CFDCE8}
-.hero-figure img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 38%;aspect-ratio:16/11}
+.hero-figure{position:relative;margin:0;border-radius:22px;overflow:hidden;background:#CFDCE8;aspect-ratio:1086/1127}
+.hero-figure > img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .hero-figure::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(37,38,43,.06);border-radius:22px;pointer-events:none}
-.spin-sticker{
-  position:absolute;left:14px;bottom:14px;width:84px;height:84px;border-radius:50%;
-  background:rgba(255,255,255,.94);padding:9px;box-shadow:0 8px 20px -6px rgba(37,38,43,.3);
-  backdrop-filter:blur(2px)
+/* 막대기는 사진에 고정, 바람개비 날개만 실제로 회전 */
+.hero-pin{
+  position:absolute;left:66.9%;top:40.6%;width:64%;transform:translate(-50%,-50%);pointer-events:none
 }
-.spin-sticker svg{width:100%;height:100%}
+.hero-pin img{
+  display:block;width:100%;height:auto;
+  animation:hpspin 15s linear infinite;
+  filter:drop-shadow(0 10px 16px rgba(19,33,52,.2))
+}
+@keyframes hpspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.hero-pin img{animation:none}}
 
 .sec{max-width:980px;margin:0 auto;padding:0 18px}
 .sec-head{margin:34px 0 12px}
@@ -123,21 +128,44 @@ b,strong{color:var(--ink)}
 .why p{font-size:12.5px;color:#545862;margin:6px 0 0;line-height:1.65}
 .why .num{display:block;font-size:10.5px;font-weight:800;color:var(--point);letter-spacing:.1em;margin-bottom:5px}
 
-.what-grid{display:grid;gap:10px}
-.what{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px 18px 16px}
-.what .tag{
-  display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.05em;
-  color:var(--ink);background:var(--accent-soft);border-radius:999px;padding:4px 10px
+.what-grid{display:grid;gap:10px;align-items:stretch}
+.what{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 18px 17px;
+  display:flex;flex-direction:column
 }
-.what.two .tag{background:var(--point-soft);color:#2F6A61}
-.what h3{font-size:14.5px;color:var(--ink);margin:10px 0 0;letter-spacing:-.025em;font-weight:800}
-.what p{font-size:12.5px;color:#545862;margin:7px 0 0;line-height:1.68}
-.what ul{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:5px}
-.what ul li{
+.what .hd{display:flex;align-items:center;gap:8px;min-height:22px}
+.what .no{
+  flex:none;width:21px;height:21px;border-radius:7px;background:var(--accent);color:var(--ink);
+  font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1
+}
+.what .kicker{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#5A6608}
+.what.alt .no{background:var(--point);color:#fff}
+.what.alt .kicker{color:#2F6A61}
+.what h3{font-size:15px;color:var(--ink);margin:11px 0 0;letter-spacing:-.03em;font-weight:800;line-height:1.4}
+.what p.d{font-size:12.5px;color:#545862;margin:7px 0 0;line-height:1.7}
+.what .grp{margin-top:12px}
+.what .grp:last-of-type{margin-bottom:4px}
+.what .grp .lbl{
+  display:block;font-size:10px;font-weight:800;letter-spacing:.07em;color:#9AA0A6;margin-bottom:6px
+}
+.what.alt .grp .lbl{color:#8FA6A1}
+.what .chips{
+  margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start
+}
+.what .chips li{
   font-size:11.5px;color:#41454D;background:var(--bg);border:1px solid #ECEDE6;
-  border-radius:7px;padding:4px 8px;line-height:1.4
+  border-radius:7px;padding:4px 8px;line-height:1.4;white-space:nowrap
 }
-.what .fine{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.6}
+.what.alt .chips li{background:#F4F8F7;border-color:#E2EDEB;color:#33554F}
+.what .fine{
+  margin:12px 0 0;padding-top:11px;border-top:1px dashed #ECEDE6;
+  font-size:11.5px;color:var(--muted);line-height:1.62
+}
+@media (min-width:760px){
+  .what .fine{margin-top:auto}
+  .what p.d{min-height:44px}
+  .what .grp:last-of-type{margin-bottom:14px}
+}
 
 .report-panel{
   background:linear-gradient(180deg,#F7F4FF 0%,#FBFAFF 100%);
@@ -156,6 +184,17 @@ b,strong{color:var(--ink)}
 }
 .report-item b{display:block;font-size:12.8px;color:var(--ink);font-weight:800;letter-spacing:-.015em}
 .report-item span{display:block;font-size:11.5px;color:#5E6172;margin-top:2px;line-height:1.55}
+.rp-qr{
+  display:flex;align-items:center;gap:11px;margin:13px 0 8px;padding:11px 13px;
+  background:rgba(255,255,255,.78);border:1px dashed #DCD1F6;border-radius:13px
+}
+.rp-qr .qr-ic{
+  flex:none;width:34px;height:34px;border-radius:9px;background:#fff;border:1px solid #E9E3FA;
+  display:flex;align-items:center;justify-content:center
+}
+.rp-qr .qr-ic svg{width:18px;height:18px}
+.rp-qr p{margin:0;font-size:11.8px;color:#4B4E62;line-height:1.62}
+.rp-qr p b{color:#3A3560;font-weight:800}
 
 .dom-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .dom-badge{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:11px 12px;display:flex;gap:8px}
@@ -176,7 +215,8 @@ b,strong{color:var(--ink)}
 .field{margin-top:12px}
 .field label{display:block;font-size:12px;color:#4B4F58;font-weight:700;margin-bottom:6px}
 .field label .opt{font-weight:600;color:#9AA0A6;margin-left:3px}
-.field input[type=text],.field input[type=number],.field select,.field textarea{
+.field label .lblhint{font-weight:600;color:#8A9088;font-size:11px;margin-left:5px;letter-spacing:-.01em}
+.field input[type=text],.field input[type=email],.field input[type=tel],.field input[type=number],.field select,.field textarea{
   width:100%;border:1px solid var(--line-2);border-radius:11px;padding:12px;background:#fff;color:var(--ink)
 }
 .field input::placeholder,.field textarea::placeholder{color:#A8ACA8}
@@ -189,6 +229,7 @@ b,strong{color:var(--ink)}
   border-radius:13px;padding:13px 14px;margin-top:15px
 }
 .consent input{margin:3px 0 0;width:19px;height:19px;flex:none;accent-color:var(--point)}
+.consent.opt-in{background:#fff;border-style:dashed;margin-top:8px}
 .consent .t{font-size:11.5px;color:#545862;line-height:1.6}
 .consent .t b{color:var(--ink);display:block;margin-bottom:4px;font-size:12.5px;font-weight:800}
 .consent .t .m{color:var(--muted);font-size:11px;line-height:1.55;display:block;margin-top:4px}
@@ -307,6 +348,7 @@ h1.rp{font-size:24px;color:var(--ink);letter-spacing:-.04em;margin:0 0 6px;line-
 .meta div{padding:9px 12px;border-right:1px solid var(--line);min-width:0;color:#3F4249}
 .meta div:last-child{border-right:0}
 .meta b{display:block;font-size:10px;color:#9AA09A;font-weight:600;margin-bottom:2px;letter-spacing:.03em}
+.meta .meta-sub{display:block;font-size:10.5px;color:#8A9088;margin-top:2px;word-break:break-all}
 .kpis{display:grid;grid-template-columns:1fr 1.12fr 1.32fr;gap:9px;margin-bottom:15px}
 .kpi{background:var(--bg);border:1px solid #EDEEE7;border-radius:13px;padding:13px 15px;min-width:0}
 .kpi.lead-kpi{background:var(--accent-soft);border-color:#E6EFC0}
@@ -424,7 +466,6 @@ table.ws td{height:34px}
   .hero{padding-top:30px}
   .hero h1{font-size:34px}
   .hero .lead{font-size:14.5px}
-  .hero-figure img{aspect-ratio:4/4.15}
   .why-grid{grid-template-columns:repeat(3,1fr)}
   .what-grid{grid-template-columns:1fr 1fr}
   .report-list{grid-template-columns:1fr 1fr;column-gap:22px}
@@ -469,7 +510,7 @@ table.ws td{height:34px}
 @media print{
   @page{size:A4;margin:16mm 14mm 14mm}
   html,body{background:#fff}
-  .no-print,.report-toolbar,.nav,.toast,.modal,.topbar,.hero-figure,.spin-sticker,.cta,.trust{display:none !important}
+  .no-print,.report-toolbar,.nav,.toast,.modal,.topbar,.hero-figure,.cta,.trust{display:none !important}
   .wrap.doc-wrap{max-width:none;padding:0}
   .page{border:0;border-radius:0;margin:0;padding:0 0 4mm;box-shadow:none;break-after:page;page-break-after:always;background:#fff}
   .page:last-of-type{break-after:auto;page-break-after:auto}
@@ -798,12 +839,12 @@ var STEPS = [
 ];
 
 /* ---------- 상태 ---------- */
-var state = { screen:'intro', stepId:'basic', answers:{}, consent:false, sample:false, submitted:false, result:null, settings:{ url:'', auto:false } };
+var state = { screen:'intro', stepId:'basic', answers:{}, consent:false, marketingConsent:false, sample:false, submitted:false, result:null, settings:{ url:'', auto:false } };
 
 function save(){
   try{
     localStorage.setItem(LS_KEY, JSON.stringify({
-      stepId: state.stepId, answers: state.answers, consent: state.consent,
+      stepId: state.stepId, answers: state.answers, consent: state.consent, marketingConsent: state.marketingConsent,
       sample: state.sample, submitted: state.submitted, result: state.result, settings: state.settings
     }));
   }catch(e){ /* 저장 공간을 쓸 수 없는 환경 */ }
@@ -824,7 +865,7 @@ function answeredCount(){
   var n = 0;
   Object.keys(state.answers).forEach(function(k){
     if(k.indexOf('__') >= 0) return;
-    if(k === 'name' || k === 'org') return;
+    if(k === 'name' || k === 'org' || k === 'email' || k === 'phone') return;
     var v = state.answers[k];
     if(Array.isArray(v) ? v.length > 0 : (v !== '' && v != null)) n++;
   });
@@ -863,6 +904,64 @@ function pinwheelSvg(){
 }
 var LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
 
+/* ---------- 히어로 바람개비 (사진 속 바람개비 자리에서 날개만 천천히 회전) ---------- */
+var HERO_BLADES = [
+  ['#EDF79B', '#C8DD20', '#93A50C'],  /* 라임 */
+  ['#6B6C76', '#25262B', '#101116'],  /* 딥 */
+  ['#8FD0C4', '#3F8278', '#26625A'],  /* 포인트 */
+  ['#F2EDFF', '#DDD5FD', '#A896E6'],  /* 라벤더 */
+  ['#C3E8DF', '#6FB3A7', '#3F8278'],  /* 민트 */
+  ['#DCEA8E', '#A9C122', '#7C8F0E']   /* 연두 */
+];
+function heroPinwheelSvg(){
+  var R = 96, n = HERO_BLADES.length, i, s = '';
+  s += '<svg viewBox="0 0 200 200" role="img" aria-label="바람에 천천히 도는 바람개비">';
+  s += '<defs>';
+  s += '<radialGradient id="hpWood" cx="36%" cy="30%" r="78%">'
+     + '<stop offset="0%" stop-color="#FBEBCE"/><stop offset="52%" stop-color="#DDAF77"/>'
+     + '<stop offset="100%" stop-color="#9F6C35"/></radialGradient>';
+  for(i=0;i<n;i++){
+    s += '<linearGradient id="hpG' + i + '" x1="4%" y1="2%" x2="94%" y2="76%">'
+       + '<stop offset="0%" stop-color="' + HERO_BLADES[i][0] + '"/>'
+       + '<stop offset="50%" stop-color="' + HERO_BLADES[i][1] + '"/>'
+       + '<stop offset="100%" stop-color="' + HERO_BLADES[i][2] + '"/></linearGradient>';
+  }
+  s += '<linearGradient id="hpSheen" x1="18%" y1="0%" x2="82%" y2="100%">'
+     + '<stop offset="0%" stop-color="#FFFFFF" stop-opacity=".38"/>'
+     + '<stop offset="42%" stop-color="#FFFFFF" stop-opacity=".06"/>'
+     + '<stop offset="100%" stop-color="#0B1220" stop-opacity=".16"/></linearGradient>';
+  s += '<radialGradient id="hpCone" cx="50%" cy="50%" r="50%">'
+     + '<stop offset="0%" stop-color="#FFFFFF" stop-opacity=".16"/>'
+     + '<stop offset="58%" stop-color="#FFFFFF" stop-opacity="0"/>'
+     + '<stop offset="88%" stop-color="#0B1220" stop-opacity="0"/>'
+     + '<stop offset="100%" stop-color="#0B1220" stop-opacity=".18"/></radialGradient>';
+  s += '</defs>';
+  s += '<g class="hp-rot">';
+  for(i=n-1;i>=0;i--){
+    var R2 = R * 0.97, span = 78, back = 0.83;
+    var tx = (back*R2*Math.sin(span*Math.PI/180)).toFixed(1);
+    var ty = (-back*R2*Math.cos(span*Math.PI/180)).toFixed(1);
+    var d = 'M0,0 L0,' + (-R2).toFixed(1)
+      + ' C' + (0.26*R2).toFixed(1) + ',' + (-0.95*R2).toFixed(1)
+      + ' ' + (0.66*R2).toFixed(1) + ',' + (-0.62*R2).toFixed(1)
+      + ' ' + tx + ',' + ty + ' Z';
+    s += '<g transform="translate(100 100) rotate(' + (i*360/n + 5) + ')">'
+      +   '<path d="' + d + '" fill="url(#hpG' + i + ')"/>'
+      +   '<path d="' + d + '" fill="none" stroke="rgba(16,20,26,.13)" stroke-width="1"/>'
+      +   '<path d="M' + tx + ',' + ty + ' L0,0" stroke="rgba(10,14,20,.22)" stroke-width="2.2" stroke-linecap="round"/>'
+      +   '<path d="M0,0 L0,' + (-R2).toFixed(1) + '" stroke="rgba(10,14,20,.16)" stroke-width="1.4" stroke-linecap="round"/>'
+      +   '<path d="M1.5,0 L1.3,' + (-R2).toFixed(1) + '" stroke="rgba(255,255,255,.30)" stroke-width="1.1" stroke-linecap="round"/>'
+      + '</g>';
+  }
+  s += '</g>';
+  s += '<circle cx="100" cy="100" r="' + R + '" fill="url(#hpCone)" pointer-events="none"/>';
+  s += '<circle cx="100" cy="100" r="' + R + '" fill="url(#hpSheen)" pointer-events="none"/>';
+  s += '<circle cx="100" cy="100" r="9.6" fill="url(#hpWood)" stroke="rgba(92,58,24,.5)" stroke-width="1"/>';
+  s += '<circle cx="96.8" cy="96.6" r="3" fill="#FFF7E6" opacity=".8"/>';
+  s += '</svg>';
+  return s;
+}
+
 /* ---------- 시작 화면 ---------- */
 function renderIntro(){
   var saved = load();
@@ -879,11 +978,11 @@ function renderIntro(){
 
   + '<section class="hero"><div class="hero-in"><div class="hero-grid">'
   +   '<div class="hero-copy">'
-  +     '<p class="eyebrow">생애설계 자기진단 · 48문항</p>'
+  +     '<p class="eyebrow">생애설계 자기진단 · 총 80문항</p>'
   +     '<h1>퇴직은 끝이 아니라,<br><em>30년의 시작</em>입니다</h1>'
-  +     '<p class="lead">정년을 앞두고 “무엇부터 준비해야 할까” 막막하실 때, 퇴직 후의 진로와 삶을 받쳐 줄 여섯 영역을 48문항으로 점검하고 <b>준비의 순서</b>를 잡아 드립니다.</p>'
+  +     '<p class="lead">정년을 앞두고 “무엇부터 준비해야 할까” 막막하실 때, 퇴직 후의 진로와 삶을 받쳐 줄 여섯 영역 48문항을 포함해 <b>모두 80문항</b>으로 점검하고 <b>준비의 순서</b>를 잡아 드립니다.</p>'
   +     '<ul class="hero-facts">'
-  +       '<li><b>48<small>문항</small></b><span>6대 영역 × 8문항</span></li>'
+  +       '<li><b>80<small>문항</small></b><span>생애설계 48문항 포함</span></li>'
   +       '<li><b>약 15<small>분</small></b><span>중간 저장 가능</span></li>'
   +       '<li><b>A4 6<small>쪽</small></b><span>즉시 개인 리포트</span></li>'
   +     '</ul>'
@@ -894,8 +993,9 @@ function renderIntro(){
   +     '</ul>'
   +   '</div>'
   +   '<figure class="hero-figure">'
-  +     '<img src="./pinwheel-hero.jpg" alt="푸른 하늘 아래에서 바람에 천천히 돌아가는 바람개비" width="900" height="1150">'
-  +     '<div class="spin-sticker">' + pinwheelSvg() + '</div>'
+  +     '<img src="./pinwheel-hero.jpg" alt="푸른 하늘 아래에서 바람에 천천히 돌아가는 바람개비" width="1086" height="1127">'
+  +     '<div class="hero-pin"><picture><source srcset="./pin-wheel-head.webp" type="image/webp">'
+  +     '<img src="./pin-wheel-head.png" alt="푸른 하늘 아래 바람에 천천히 돌아가는 바람개비" width="680" height="680"></picture></div>'
   +   '</figure>'
   + '</div></div></section>'
 
@@ -913,16 +1013,19 @@ function renderIntro(){
   +   '<h2>이 진단은 두 가지를 봅니다</h2>'
   +   '<p>퇴직 후 무엇을 하며 살지(진로)와, 그 삶을 받쳐 줄 여섯 영역(생애설계)을 함께 봅니다.</p>'
   + '</div><div class="what-grid">'
-  +   '<div class="what"><span class="tag">① 퇴직 후 진로 · 귀농어촌 계획</span>'
+  +   '<div class="what">'
+  +     '<div class="hd"><span class="no">1</span><span class="kicker">퇴직 후 진로 · 귀농어촌 계획</span></div>'
   +     '<h3>무엇을 하며 살 것인가</h3>'
-  +     '<p>희망 진로 1·2순위, 일에 대한 계획, 지금까지 해 본 준비, 귀농·귀촌·귀어·귀산촌 관심도, 걱정과 필요한 지원을 묻습니다.</p>'
-  +     '<ul><li>재취업(같은 분야)</li><li>재취업(다른 분야)</li><li>창업</li><li>프리랜서·강의</li><li>사회공헌형 일자리</li><li>귀농·귀촌·귀어·귀산촌</li><li>두 지역 살기</li><li>학업·자격</li><li>여가·휴식</li></ul>'
-  +     '<p class="fine">진로 유형 14가지 중에서 고르시면, 답에 따라 뒤따르는 질문이 달라집니다. 소득 있는 일을 하지 않겠다고 답하시면 일 관련 문항은 건너뜁니다.</p>'
+  +     '<p class="d">희망 진로 1·2순위, 일에 대한 계획, 지금까지 해 본 준비, 귀농·귀촌·귀어·귀산촌 관심도, 걱정과 필요한 지원을 묻습니다.</p>'
+  +     '<div class="grp"><span class="lbl">진로 유형 14가지 중 선택</span><ul class="chips"><li>재취업(같은 분야)</li><li>재취업(다른 분야)</li><li>창업</li><li>프리랜서·강의</li><li>사회공헌형 일자리</li><li>귀농·귀촌·귀어·귀산촌</li><li>두 지역 살기</li><li>학업·자격</li><li>여가·휴식</li></ul></div>'
+  +     '<p class="fine">고르신 진로에 따라 뒤따르는 질문이 달라집니다. 소득 있는 일을 하지 않겠다고 답하시면 일 관련 문항은 건너뜁니다.</p>'
   +   '</div>'
-  +   '<div class="what two"><span class="tag">② 생애설계 6대 영역</span>'
+  +   '<div class="what alt">'
+  +     '<div class="hd"><span class="no">2</span><span class="kicker">생애설계 6대 영역</span></div>'
   +     '<h3>그 삶을 받쳐 줄 여섯 축</h3>'
-  +     '<p>직업/일 · 자기계발 · 가족·사회관계 · 건강 · 여가 · 자산관리 — 영역마다 8문항, 모두 48문항을 5점 척도로 답합니다.</p>'
-  +     '<ul><li>영역별 100점 환산</li><li>종합 준비도</li><li>준비 유형</li><li>중요도 × 준비도</li></ul>'
+  +     '<p class="d">삶을 받쳐 줄 여섯 축을 영역마다 8문항, 5점 척도로 묻습니다.</p>'
+  +     '<div class="grp"><span class="lbl">생애설계 6대 영역</span><ul class="chips"><li>직업/일</li><li>자기계발</li><li>가족·사회관계</li><li>건강</li><li>여가</li><li>자산관리</li></ul></div>'
+  +     '<div class="grp"><span class="lbl">리포트에 담기는 것</span><ul class="chips"><li>영역별 100점 환산</li><li>종합 준비도</li><li>준비 유형</li><li>중요도 × 준비도</li></ul></div>'
   +     '<p class="fine">정답이나 좋고 나쁨은 없습니다. 지금 자신의 모습에 가장 가까운 답을 고르실수록 리포트가 정확해집니다.</p>'
   +   '</div>'
   + '</div></section>'
@@ -941,6 +1044,10 @@ function renderIntro(){
   +     '<div class="report-item"><span class="n">05</span><div><b>맞춤 진로 점검 포인트</b><span>응답 조합에 따라 자동 생성되는 점검 포인트와, 영역별 실천 제안·연계 기관을 담습니다.</span></div></div>'
   +     '<div class="report-item"><span class="n">06</span><div><b>A4 6쪽 PDF 저장</b><span>인쇄·PDF 저장으로 상담이나 교육 현장에 그대로 가져가실 수 있습니다. 텍스트·JSON 내보내기도 됩니다.</span></div></div>'
   +   '</div>'
+  +   '<div class="rp-qr">'
+  +     '<span class="qr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.3" fill="none" stroke="#4B3E86" stroke-width="1.8"/><rect x="15" y="2" width="7" height="7" rx="1.3" fill="none" stroke="#4B3E86" stroke-width="1.8"/><rect x="2" y="15" width="7" height="7" rx="1.3" fill="none" stroke="#4B3E86" stroke-width="1.8"/><rect x="5" y="5" width="2.4" height="2.4" fill="#4B3E86"/><rect x="15.6" y="15.6" width="2.6" height="2.6" fill="#4B3E86"/><rect x="19.4" y="19.4" width="2.6" height="2.6" fill="#4B3E86"/></svg></span>'
+  +     '<p><b>각 영역별 상세 정보·지원 제도는 리포트 안의 QR 코드로</b> 바로 접속해 확인하실 수 있습니다. 영역별 피드백 옆 QR 코드를 휴대폰으로 찍으시면 해당 안내 페이지로 연결됩니다.</p>'
+  +   '</div>'
   + '</div></section>'
 
   + '<section class="sec"><div class="sec-head">'
@@ -950,16 +1057,26 @@ function renderIntro(){
 
   + '<section class="sec" id="start"><div class="startcard" style="margin-top:14px">'
   +   '<h2>지금 시작해 보세요</h2>'
-  +   '<p class="sub">약 15분이면 충분합니다. 중간에 닫으셔도 이 기기에 저장되어 이어서 하실 수 있습니다.</p>'
+  +   '<p class="sub">약 15분이면 충분합니다(진로 답에 따라 73~80문항). 중간에 닫으셔도 이 기기에 저장되어 이어서 하실 수 있습니다.</p>'
   +   '<div class="field-row">'
-  +     '<div class="field"><label for="inName">성명 <span class="opt">선택</span></label><input type="text" id="inName" data-k="name" placeholder="개인 리포트에 표시됩니다" autocomplete="name" value="' + esc(state.answers.name || '') + '"></div>'
-  +     '<div class="field"><label for="inOrg">소속 / 부서 <span class="opt">선택</span></label><input type="text" id="inOrg" data-k="org" placeholder="예: OO공사 인사팀" value="' + esc(state.answers.org || '') + '"></div>'
+  +     '<div class="field"><label for="inName">성명 <span class="lblhint">안 쓰셔도 됩니다 · 미입력 시 익명</span></label><input type="text" id="inName" data-k="name" placeholder="개인 리포트에 표시됩니다" autocomplete="name" value="' + esc(state.answers.name || '') + '"></div>'
+  +     '<div class="field"><label for="inOrg">소속 / 부서 <span class="lblhint">안 쓰셔도 됩니다</span></label><input type="text" id="inOrg" data-k="org" placeholder="예: OO공사 인사팀" value="' + esc(state.answers.org || '') + '"></div>'
+  +   '</div>'
+  +   '<div class="field-row">'
+  +     '<div class="field"><label for="inEmail">이메일 주소 <span class="lblhint">안 쓰셔도 됩니다</span></label><input type="email" id="inEmail" data-k="email" autocomplete="email" inputmode="email" placeholder="결과 리포트·안내 수령 시 입력" value="' + esc(state.answers.email || '') + '"></div>'
+  +     '<div class="field"><label for="inPhone">연락처(휴대폰) <span class="lblhint">안 쓰셔도 됩니다</span></label><input type="tel" id="inPhone" data-k="phone" autocomplete="tel" inputmode="tel" placeholder="예: 010-0000-0000" value="' + esc(state.answers.phone || '') + '"></div>'
   +   '</div>'
   +   '<div class="consent">'
   +     '<input type="checkbox" id="consent" ' + (state.consent ? 'checked' : '') + '>'
   +     '<label class="t" for="consent"><b>개인정보 수집·이용 동의 (필수)</b>'
-  +       '수집 항목: 성명(선택), 소속/부서(선택), 설문 응답 내용 · 이용 목적: 퇴직 준비도 진단 결과 분석, 개인 리포트 제공 및 상담 연계 · 보유 기간: 목적 달성 후 지체 없이 파기'
+  +       '수집 항목: 성명(선택), 소속/부서(선택), 이메일(선택), 연락처(선택), 설문 응답 내용 · 이용 목적: 퇴직 준비도 진단 결과 분석, 개인 리포트 제공 및 상담·교육 안내 · 보유 기간: 목적 달성 후 지체 없이 파기'
   +       '<span class="m">동의를 거부하실 수 있으며, 거부 시 진단 참여가 제한됩니다.</span></label>'
+  +   '</div>'
+  +   '<div class="consent opt-in">'
+  +     '<input type="checkbox" id="marketing" ' + (state.marketingConsent ? 'checked' : '') + '>'
+  +     '<label class="t" for="marketing"><b>마케팅·정보 수신 동의 (선택)</b>'
+  +       '휴먼코칭앤컨설팅(주)의 코칭·교육 프로그램, 진단 결과 해설, 지원 제도 소식을 이메일·문자로 받아보시겠습니까?'
+  +       '<span class="m">동의하지 않으셔도 진단과 리포트 이용에는 영향이 없으며, 언제든지 철회하실 수 있습니다.</span></label>'
   +   '</div>'
   +   '<div class="cta">'
   +     '<button class="btn primary" data-act="start" id="btnStart" ' + (state.consent ? '' : 'disabled') + '>진단 시작하기</button>'
@@ -973,8 +1090,9 @@ function renderIntro(){
   + '<section class="sec"><div class="privacy" style="margin-top:12px">'
   +   '<h3>개인정보 수집·이용 안내</h3>'
   +   '<dl>'
-  +     '<dt>수집 항목</dt><dd>성명(선택), 소속/부서(선택), 설문 응답 내용</dd>'
-  +     '<dt>이용 목적</dt><dd>퇴직 준비도 진단 결과 분석, 개인 리포트 제공, 상담·교육 연계</dd>'
+  +     '<dt>수집 항목</dt><dd>성명·소속/부서·이메일·연락처(모두 미입력 가능, 미입력 시 익명으로 표시), 설문 응답 내용</dd>'
+  +     '<dt>이용 목적</dt><dd>퇴직 준비도 진단 결과 분석, 개인 리포트 제공, 상담·교육 안내</dd>'
+  +     '<dt>선택 동의</dt><dd>마케팅·정보 수신에 동의하신 경우에만 이메일·문자로 프로그램과 소식을 보내 드리며, 동의는 언제든 철회하실 수 있습니다.</dd>'
   +     '<dt>보관 위치</dt><dd>이 기기의 브라우저(localStorage)에만 저장됩니다. 강의·상담 현장에서 응답 수집을 켠 경우에만 시트로 전송됩니다.</dd>'
   +     '<dt>보유 기간</dt><dd>목적 달성 후 지체 없이 파기. 저장된 응답은 ‘설정 → 응답 초기화’로 언제든 지우실 수 있습니다.</dd>'
   +     '<dt>거부 권리</dt><dd>동의를 거부하실 수 있으며, 거부 시 진단 참여가 제한됩니다.</dd>'
@@ -986,11 +1104,13 @@ function renderIntro(){
   +   '<div class="fb"><b>휴먼코칭앤컨설팅(주)</b><span>정년퇴직 준비도 진단</span>'
   +     '<button data-act="info">이 진단에 대하여</button>'
   +     '<button data-act="settings">설정</button></div>'
-  +   '<p style="margin:0">문항·채점 기준: 생애설계 6대 영역 48문항(각 8문항, 5점 척도) · 진로 문항 Q10~Q26 · 해석 구간은 잠정 기준이며 응답이 쌓이면 조정됩니다.</p>'
+  +   '<p style="margin:0">문항 구성: 기본·진로 25 + 영역 중요도 7 + 생애설계 48 = 총 80문항(진로 답에 따라 73~80문항). 채점은 생애설계 6대 영역(각 8문항, 5점 척도) 기준이며, 해석 구간은 잠정 기준으로 응답이 쌓이면 조정됩니다.</p>'
   + '</footer>';
 
   var c = $('#consent');
   if(c) c.addEventListener('change', function(){ state.consent = c.checked; save(); var b = $('#btnStart'); if(b) b.disabled = !c.checked; });
+  var mk = $('#marketing');
+  if(mk) mk.addEventListener('change', function(){ state.marketingConsent = mk.checked; save(); });
   var nm = $('#inName'), og = $('#inOrg');
   if(nm) nm.addEventListener('input', function(){ setAnswer('name', nm.value.trim()); });
   if(og) og.addEventListener('input', function(){ setAnswer('org', og.value.trim()); });
@@ -1283,8 +1403,9 @@ function closeModal(){ modalHost.innerHTML = ''; }
 function openInfo(){
   modalHost.innerHTML = '<div class="modal" data-act="closeModalBg"><div class="sheet" data-stop="1">'
     + '<h3>이 진단에 대하여</h3>'
-    + '<p>휴먼코칭앤컨설팅(주)의 「정년퇴직 준비도 진단」입니다. 생애설계 6대 영역 48문항과 진로 문항(Q10~Q26)으로 구성되며, 응답은 이 브라우저에만 저장됩니다(서버 전송 없음).</p>'
+    + '<p>휴먼코칭앤컨설팅(주)의 「정년퇴직 준비도 진단」입니다. 기본·진로 25문항, 영역 중요도 7문항, 생애설계 6대 영역 48문항으로 모두 80문항이며(진로 답에 따라 73~80문항), 응답은 이 브라우저에만 저장됩니다(서버 전송 없음).</p>'
     + '<p style="color:#3F4249">· 영역 점수 = (8문항 합계 − 8) ÷ 32 × 100<br>· 종합 준비도 = 6개 영역 환산 점수의 평균<br>· 해석 구간: 80점 이상 잘 준비됨 / 60~79 보통 / 40~59 보완 필요 / 40점 미만 우선 관리 (잠정 기준)</p>'
+    + '<p style="color:#3F4249">· 리포트 4~5쪽의 영역별 피드백에는 <b>상세 정보 페이지 QR 코드</b>가 함께 인쇄됩니다. 각 영역별 상세 정보·지원 제도는 그 QR 코드를 휴대폰으로 찍어 바로 접속해 확인하실 수 있습니다.</p>'
     + '<div class="row"><button class="btn primary mini" data-act="closeModal">확인</button></div></div></div>';
 }
 
@@ -1894,7 +2015,7 @@ function computeResult(a){
     strengthText:strengthText, polishText:polishText, selText:selText, selName:sel ? sel.name : '',
     matrixText:matrixText, cards:cards, profileRows:rows, points:chosen, recs:recs,
     q10nice:q10short, q10num:q10num, prepCount:prepList.length, c1:careerLabel(c1), c2:careerLabel(c2),
-    name:(a.name || '').trim(), org:(a.org || '').trim(), age:a.q1, gender:a.q2, retire:a.q3
+    name:(a.name || '').trim(), org:(a.org || '').trim(), email:(a.email || '').trim(), phone:(a.phone || '').trim(), age:a.q1, gender:a.q2, retire:a.q3
   };
 }
 
@@ -1939,6 +2060,7 @@ function renderReport(){
   var r = state.result;
   if(!r){ renderIntro(); return; }
   var who = state.sample ? '샘플 응답 (미리보기)' : (r.name || '응답자');
+  var contact = [r.email, r.phone].filter(Boolean).join(' · ');
   var p1 = '', p2 = '', p3 = '', p4 = '', p5 = '', p6 = '';
 
   /* PAGE 1 */
@@ -1946,7 +2068,7 @@ function renderReport(){
     + '<div class="doc-top"><span>정년퇴직 준비도 진단 · 개인 리포트</span><span>휴먼코칭앤컨설팅(주)</span></div>'
     + '<h1 class="rp">정년퇴직 준비도 진단 개인 리포트</h1>'
     + '<div class="rp-sub">생애설계 6대 영역: 직업/일 · 자기계발 · 가족·사회관계 · 건강 · 여가 · 자산관리</div>'
-    + '<div class="meta"><div><b>응답자</b>' + esc(who) + (r.org ? ' · ' + esc(r.org) : '') + '</div>'
+    + '<div class="meta"><div><b>응답자</b>' + esc(who) + (r.org ? ' · ' + esc(r.org) : '') + (contact ? '<span class="meta-sub">' + esc(contact) + '</span>' : '') + '</div>'
     +   '<div><b>진단일</b>' + esc(r.date) + '</div>'
     +   '<div><b>연령 · 성별</b>만 ' + esc(r.age) + '세 · ' + esc(r.gender) + '</div>'
     +   '<div><b>퇴직 예정</b>' + esc(r.retire) + '</div></div>'
@@ -2129,7 +2251,7 @@ function exportJson(){
   var r = state.result;
   var payload = {
     app:'정년퇴직 준비도 진단', org:'휴먼코칭앤컨설팅(주)', version:'1.0', generatedAt:new Date().toISOString(),
-    respondent:{ name:r.name, org:r.org, age:r.age, gender:r.gender, retire:r.retire, sample:!!state.sample },
+    respondent:{ name:r.name, org:r.org, email:r.email, phone:r.phone, marketingConsent:!!state.marketingConsent, age:r.age, gender:r.gender, retire:r.retire, sample:!!state.sample },
     answers:state.answers,
     result:{ overall:r.overall, type:r.type, gap:r.gap,
       summary:r.summary.map(function(s){ return s.replace(/<[^>]+>/g, ''); }),
@@ -2145,6 +2267,7 @@ function exportText(){
   L.push('휴먼코칭앤컨설팅(주)');
   L.push('');
   L.push('응답자: ' + (r.name || '응답자') + (r.org ? ' (' + r.org + ')' : '') + ' / 진단일: ' + r.date);
+  if(r.email || r.phone) L.push('연락처: ' + [r.email, r.phone].filter(Boolean).join(' · '));
   L.push('만 ' + r.age + '세 · ' + r.gender + ' · 퇴직 예정 ' + r.retire);
   L.push('');
   L.push('[종합] ' + r.overall + '점 (' + levelOf(r.overall) + ') · ' + r.type + ' · 영역 격차 ' + r.gap + '점');
@@ -2180,7 +2303,8 @@ function sendToSheet(){
   try{
     var r = state.result;
     var body = JSON.stringify({
-      submittedAt:new Date().toISOString(), name:r.name, org:r.org, age:r.age, gender:r.gender, retire:r.retire,
+      submittedAt:new Date().toISOString(), name:r.name, org:r.org, email:r.email, phone:r.phone, marketing:!!state.marketingConsent,
+      age:r.age, gender:r.gender, retire:r.retire,
       overall:r.overall, type:r.type,
       scores:r.domains.map(function(d){ return d.pct; }), importance:r.domains.map(function(d){ return d.imp; }),
       career1:r.c1, career2:r.c2, answers:state.answers
@@ -2247,7 +2371,7 @@ document.addEventListener('click', function(e){
     case 'exportText': exportText(); break;
     case 'restart':
       if(!confirm('응답을 모두 지우고 처음부터 다시 시작할까요?')) return;
-      var keep = { name:state.answers.name || '', org:state.answers.org || '' };
+      var keep = { name:state.answers.name || '', org:state.answers.org || '', email:state.answers.email || '', phone:state.answers.phone || '' };
       state.answers = keep; state.stepId = 'basic'; state.submitted = false; state.result = null; state.sample = false; state.screen = 'survey';
       save(); renderSurvey(); break;
   }
@@ -2280,6 +2404,7 @@ document.addEventListener('change', function(e){
     if(saved.settings) state.settings = saved.settings;
     if(saved.answers) state.answers = saved.answers;
     state.consent = !!saved.consent;
+    state.marketingConsent = !!saved.marketingConsent;
     if(saved.stepId) state.stepId = saved.stepId;
     if(saved.submitted && saved.result){
       state.submitted = true; state.result = saved.result; state.sample = !!saved.sample;
