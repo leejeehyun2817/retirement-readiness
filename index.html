@@ -413,6 +413,57 @@ table.ws td{height:34px}
 .plan-wrap > h2.rp{border-left-color:var(--lav);color:#3A3560;margin-bottom:8px}
 .plan-wrap .muted{color:#6E6890}
 
+/* ---------- 리포트 읽는 법 (맨 앞 1장) ---------- */
+.guide .gtwo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gbox{border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:#fff;min-width:0}
+.gbox h3{font-size:12.5px;color:var(--ink);font-weight:800;letter-spacing:-.02em;margin:0 0 5px}
+.gbox p{font-size:11.5px;color:#4B4F58;margin:0;line-height:1.6}
+.gbox ul{margin:5px 0 0;padding-left:14px}
+.gbox li{font-size:11.2px;color:#4B4F58;line-height:1.55;margin-bottom:2px}
+.gbox li b{color:var(--ink)}
+table.gb{border-collapse:collapse;width:100%;font-size:11.2px;margin-top:2px}
+table.gb th,table.gb td{border-bottom:1px solid #EFF0E8;padding:4px 5px;text-align:left;vertical-align:top;line-height:1.5}
+table.gb tr:last-child th,table.gb tr:last-child td{border-bottom:0}
+table.gb th{color:#6B7280;font-weight:700;font-size:10.5px}
+table.gb td:first-child{font-weight:800;color:var(--ink);white-space:nowrap}
+.guide h3.gh{font-size:12.5px;color:var(--ink);font-weight:800;letter-spacing:-.02em;margin:13px 0 6px;padding-left:8px;border-left:3px solid var(--accent);line-height:1.4}
+.gquad{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:2px}
+.gq{border-radius:10px;padding:8px 11px;border:1px solid #E4E4DC;min-width:0}
+.gq b{display:block;font-size:11.8px;color:var(--ink);font-weight:800}
+.gq span{display:block;font-size:10.4px;color:#6B7280;margin-top:1px}
+.gq p{margin:4px 0 0;font-size:11px;color:#4B4F58;line-height:1.55}
+.gsteps{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:6px}
+.gsteps li{display:flex;gap:8px;font-size:11.5px;color:#3F4249;line-height:1.62}
+.gsteps .n{flex:none;width:17px;height:17px;border-radius:6px;background:var(--accent);color:var(--ink);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.gsteps b{color:var(--ink)}
+.gfoot-note{font-size:10.5px;color:#8A9088;margin:9px 0 0;line-height:1.55}
+.gidx{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:2px}
+.gidx div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;font-size:10.6px;color:#4B4F58;line-height:1.4}
+.gidx b{display:block;font-size:9.3px;color:var(--point);font-weight:800;margin-bottom:1px}
+.gidx span{font-weight:700;color:var(--ink)}
+@media (max-width:640px){.guide .gtwo,.gquad{grid-template-columns:1fr}}
+
+/* 영역별 지원 정보 */
+.infotxt .ln{display:block}
+.infotxt .ln + .ln{margin-top:1px}
+.infotxt .lb{font-weight:800;color:#5C6158}
+
+/* ---------- 추천 사이트 카드 ---------- */
+.rp-id{font-size:12.5px;color:#3F4249;font-weight:700;margin:2px 0 0}
+.rp-id b{color:var(--ink);font-weight:800}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sgrp{border:1px solid var(--line);border-radius:11px;padding:9px 11px 10px;background:#fff;min-width:0}
+.sgrp .sh{display:flex;align-items:baseline;gap:6px;margin-bottom:6px}
+.sgrp .sh i{font-style:normal;font-size:9px;font-weight:800;color:var(--point);border:1px solid #D6E4E1;border-radius:5px;padding:1px 4px;line-height:1.4;flex:none}
+.sgrp .sh b{font-size:12.3px;color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.sgrp .sh span{font-size:9.5px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.scard-list{display:grid;gap:4px}
+.scard{border:1px solid #EFF0E8;border-radius:8px;padding:5px 8px;background:#FCFCF9;min-width:0}
+.scard b{display:block;font-size:10.8px;color:var(--ink);font-weight:800;line-height:1.3;letter-spacing:-.01em}
+.scard .u{display:block;font-size:9.8px;color:var(--point);font-weight:700;word-break:break-all;line-height:1.3}
+.scard p{margin:1px 0 0;font-size:9.8px;color:#6B7280;line-height:1.38}
+@media (max-width:640px){.sgrid{grid-template-columns:1fr}}
+
 
 /* ---------- 문항별 키워드 그래프 · 참고 정보 · QR ---------- */
 .kwchart{margin:10px 0 11px;padding:9px 11px 7px;background:#FBFCF7;border:1px solid #EFF0E8;border-radius:10px}
@@ -506,7 +557,7 @@ table.ws td{height:34px}
   .hero h1{font-size:23.5px}
 }
 
-/* ---------- 인쇄 (A4 6쪽 · 잉크 절약) ---------- */
+/* ---------- 인쇄 (A4 8쪽 · 잉크 절약) ---------- */
 @media print{
   @page{size:A4;margin:16mm 14mm 14mm}
   html,body{background:#fff}
@@ -552,6 +603,43 @@ table.ws td{height:34px}
   .qrbox{width:46px}
   .qrbox svg{width:46px;height:46px;padding:1px}
   .qrurl{font-size:4.6pt;margin-top:1px}
+  /* 읽는 법 1장 */
+  .guide .gtwo{gap:8px}
+  .gbox{padding:7px 9px;border-color:#D8DAD2}
+  .gbox h3{font-size:9.6pt;margin-bottom:3px}
+  .gbox p{font-size:8.6pt;line-height:1.5}
+  .gbox ul{margin-top:3px;padding-left:12px}
+  .gbox li{font-size:8pt;line-height:1.5;margin-bottom:2px}
+  table.gb{font-size:8pt}
+  table.gb th,table.gb td{padding:3.5px 5px;line-height:1.45;border-color:#E2E4DA}
+  table.gb th{font-size:7.3pt}
+  .guide h3.gh{font-size:10pt;margin:10px 0 4px;padding-left:8px}
+  .gq{padding:7px 10px;border-color:#D8DAD2}
+  .gq b{font-size:8.9pt}
+  .gq span{font-size:7.1pt}
+  .gq p{font-size:8pt;line-height:1.48;margin-top:2px}
+  .gsteps{gap:5px}
+  .gsteps li{font-size:8.5pt;line-height:1.52}
+  .gsteps .n{width:15px;height:15px;font-size:7pt;border-radius:5px;margin-top:1px}
+  .gfoot-note{font-size:7.2pt;margin-top:7px;line-height:1.48}
+  .gidx{gap:4px}
+  .gidx div{padding:4px 5px;font-size:7.1pt;line-height:1.35;border-color:#D8DAD2}
+  .gidx b{font-size:6.2pt;margin-bottom:0}
+  .infotxt .ln + .ln{margin-top:0}
+  .infotxt .lb{color:#25262B}
+  /* 추천 사이트 */
+  .sgrid{gap:5px}
+  .sgrp{padding:4px 6px 5px;border-color:#D8DAD2}
+  .sgrp .sh{margin-bottom:3px;gap:4px}
+  .sgrp .sh i{font-size:5.9pt;padding:0 2px}
+  .sgrp .sh b{font-size:8.4pt}
+  .sgrp .sh span{font-size:6.2pt}
+  .scard-list{gap:2px}
+  .scard{padding:3px 5px;border-color:#E4E4DC;background:#fff;break-inside:avoid}
+  .scard b{font-size:7.5pt}
+  .scard .u{font-size:6.6pt}
+  .scard p{font-size:6.5pt;line-height:1.32}
+  .rp-id{font-size:8pt}
   .summary li{margin-bottom:5px}
   .meta{margin:10px 0 12px}
   .kpis{margin-bottom:12px}
@@ -746,13 +834,86 @@ var AREA_INFO_URLS = {
   money:  'https://humancnc.com/retirement-finance'
 };
 var AREA_INFO = {
-  job:{ label:'중장년 일자리 지원', text:'중장년내일센터·고용24에서 경력설계·전직지원 상담을 무료로 받을 수 있습니다. 재취업지원서비스 의무화로 퇴직 전 회사가 제공하는 지원도 함께 확인해 보십시오.' },
-  self:{ label:'무료 학습 플랫폼', text:'K-MOOC, 50플러스 e배움, 디지털배움터에서 온라인 강좌를 무료로 들을 수 있습니다. 6개월 학습 로드맵을 먼저 정하면 중도 포기가 줄어듭니다.' },
-  family:{ label:'가족·관계 프로그램', text:'종합사회복지관의 가족·부부 프로그램과 1365 자원봉사포털의 재능기부를 활용해 보십시오. 배우자와 퇴직 후 하루 시간표를 함께 그리는 것이 출발점입니다.' },
-  health:{ label:'건강관리 지원', text:'보건소 건강증진 프로그램(금연·절주·운동)은 무료입니다. 국가건강검진 주기와 결과 수치를 확인하고, 우울감이 2주 이상 이어지면 정신건강복지센터(1577-0199) 상담을 받으십시오.' },
-  leisure:{ label:'여가·평생학습', text:'지자체 문화센터·평생학습관과 50+센터의 여가 강좌를 확인해 보십시오. 1년 이상 이어갈 취미 1가지와 함께하는 모임 1곳을 먼저 정하는 것이 좋습니다.' },
-  money:{ label:'노후 재무 상담', text:'국민연금공단 ‘내 연금 알아보기’에서 예상 수령액을 조회하고 노후준비서비스 무료 상담을 신청할 수 있습니다. 퇴직부터 연금 수령까지 연도별 현금흐름표를 먼저 만들어 보십시오.' }
+  job:{
+    label:'중장년 일자리 지원',
+    prog:'중장년내일센터 생애경력설계·전직지원(40세 이상, 무료) · 국민내일배움카드 훈련비(5년 300만 원+200만 원) · 회사 재취업지원서비스(50세 이상·1,000명 이상 사업장 의무)',
+    sites:'고용24 work24.go.kr · 중장년내일센터 elifeplan.or.kr · 상담 1350',
+    kw:'중장년내일센터 생애경력설계 / 재취업지원서비스 / 국민내일배움카드'
+  },
+  self:{
+    label:'무료 학습 플랫폼',
+    prog:'K-MOOC 대학·기관 온라인 강좌(무료, 이수증) · 온국민평생배움터(옛 늘배움) 강좌 검색 · 디지털배움터 무료 디지털 교육',
+    sites:'K-MOOC kmooc.kr(1811-3118) · 온국민평생배움터 all.go.kr(1600-3790) · 디지털배움터 1800-0096',
+    kw:'K-MOOC 관심 분야 / 온국민평생배움터 강좌 / 디지털배움터 신청'
+  },
+  family:{
+    label:'가족·관계 프로그램',
+    prog:'가족센터 가족·부부 상담과 교육(전국 230여 곳, 무료) · 1365 자원봉사 재능기부 · 신중년 사회공헌활동(50~70세 미만, 지자체 모집)',
+    sites:'가족센터 familynet.or.kr(1577-9337) · 1365 자원봉사포털 1365.go.kr',
+    kw:'가족센터 부부상담 / 1365 재능기부 / 신중년 사회공헌활동'
+  },
+  health:{
+    label:'건강관리 지원',
+    prog:'국가건강검진(일반 2년 1회, 암검진) · 보건소 건강증진(금연·절주) · 국민체력100 무료 체력측정·운동처방 · 정신건강복지센터 상담',
+    sites:'국민건강보험공단 nhis.or.kr(1577-1000) · 국민체력100 nfa.kspo.or.kr(1644-7110) · 정신건강 상담 1577-0199',
+    kw:'국가건강검진 대상 조회 / 보건소 금연클리닉 / 국민체력100'
+  },
+  leisure:{
+    label:'여가·평생학습',
+    prog:'지자체 평생학습관·문화센터 강좌 · 서울시 50플러스 캠퍼스·센터(40~64세) · 온국민평생배움터 온라인 강좌 · 1365 봉사활동',
+    sites:'50플러스포털 50plus.or.kr(02-460-5050) · 온국민평생배움터 all.go.kr(1600-3790) · 1365.go.kr',
+    kw:'우리 동네 평생학습관 강좌 / 50플러스 캠퍼스 / 온국민평생배움터 취미'
+  },
+  money:{
+    label:'노후 재무 상담',
+    prog:'국민연금 내연금 조회·노후준비 무료 상담 · 통합연금포털(공적·퇴직·개인연금 한 번에) · 주택연금(만 55세 이상) · 서민금융 상담',
+    sites:'국민연금 csa.nps.or.kr(1355) · 통합연금포털 fss.or.kr(1332) · 주택금융공사 hf.go.kr(1688-8114) · 서민금융진흥원 kinfa.or.kr(1397)',
+    kw:'내연금 알아보기 / 통합연금포털 / 주택연금 예상연금'
+  }
 };
+
+/* ---------- 6대 영역 추천 사이트 (기관명 · 도메인 · 한 줄 설명) ---------- */
+/* 주소는 2026년 12월 직접 접속해 확인한 공식 사이트만 수록 */
+var SITES = [
+  { num:'01', name:'직업/일', note:'일자리 · 창업 · 귀촌', list:[
+    ['고용24','work24.go.kr','구직신청·훈련·취업지원을 한 곳에서'],
+    ['중장년내일센터','elifeplan.or.kr','40세 이상 생애경력설계·전직지원'],
+    ['잡알리오','job.alio.go.kr','공공기관·공기업 채용정보'],
+    ['중소벤처24','smes.go.kr','창업 지원사업·정책자금 안내'],
+    ['귀농귀촌종합센터 그린대로','greendaero.go.kr','귀농·귀촌 정보와 교육']
+  ]},
+  { num:'02', name:'자기계발', note:'학습 · 자격', list:[
+    ['K-MOOC','kmooc.kr','대학·기관 무료 온라인 강좌'],
+    ['온국민평생배움터','all.go.kr','전국 평생학습 강좌 검색(옛 늘배움)'],
+    ['국가자격정보 Q-NET','q-net.or.kr','국가기술자격 시험·자격 정보'],
+    ['국민평생직업능력개발 STEP','step.or.kr','훈련과정·내일배움카드 안내'],
+    ['AI디지털배움터','디지털배움터.kr','무료 디지털·AI 교육(1800-0096)']
+  ]},
+  { num:'03', name:'가족·사회관계', note:'가족 · 봉사', list:[
+    ['가족센터','familynet.or.kr','가족·부부 상담과 교육(1577-9337)'],
+    ['1365 자원봉사포털','1365.go.kr','봉사활동 검색·신청·실적 확인'],
+    ['신중년 사회공헌활동','seniormanse.org','50~70세 경력 나눔 활동 모집'],
+    ['한국사회적기업진흥원','socialenterprise.or.kr','사회적기업·사회공헌 정보']
+  ]},
+  { num:'04', name:'건강', note:'검진 · 체력 · 마음', list:[
+    ['국민건강보험공단','nhis.or.kr','건강검진 대상 조회·검진표(1577-1000)'],
+    ['국민체력100','nfa.kspo.or.kr','무료 체력측정·운동처방'],
+    ['보건복지부','mohw.go.kr','건강검진·정신건강 정책 안내'],
+    ['정신건강복지센터','1577-0199','우울·불안·위기 상담(24시간)']
+  ]},
+  { num:'05', name:'여가', note:'취미 · 문화 · 봉사', list:[
+    ['서울시 50플러스포털','50plus.or.kr','40~64세 캠퍼스·센터 프로그램'],
+    ['온국민평생배움터','all.go.kr','취미·문화 강좌 검색'],
+    ['아름다운 이야기할머니','storymama.kr','이야기 구연 봉사 활동 안내'],
+    ['1365 자원봉사포털','1365.go.kr','여가·재능기부 봉사 찾기']
+  ]},
+  { num:'06', name:'자산관리', note:'연금 · 노후자금', list:[
+    ['NPS 중앙노후준비지원센터','csa.nps.or.kr','내연금 조회·노후준비 무료 상담'],
+    ['통합연금포털','fss.or.kr','공적·퇴직·개인연금 통합조회'],
+    ['한국주택금융공사','hf.go.kr','주택연금·은퇴금융 아카데미'],
+    ['서민금융진흥원','kinfa.or.kr','금융·채무 상담(1397)']
+  ]}
+];
 
 /* ---------- 퇴직 후 진로 유형 (Q11) ---------- */
 var CAREERS = [
@@ -964,6 +1125,7 @@ function heroPinwheelSvg(){
 
 /* ---------- 시작 화면 ---------- */
 function renderIntro(){
+  document.title = DEFAULT_TITLE;
   var saved = load();
   var canResume = saved && saved.answers && Object.keys(saved.answers).length > 0 && !saved.submitted;
   var canView = saved && saved.submitted && saved.result;
@@ -984,7 +1146,7 @@ function renderIntro(){
   +     '<ul class="hero-facts">'
   +       '<li><b>80<small>문항</small></b><span>생애설계 48문항 포함</span></li>'
   +       '<li><b>약 15<small>분</small></b><span>중간 저장 가능</span></li>'
-  +       '<li><b>A4 6<small>쪽</small></b><span>즉시 개인 리포트</span></li>'
+  +       '<li><b>A4 8<small>쪽</small></b><span>즉시 개인 리포트</span></li>'
   +     '</ul>'
   +     '<ul class="hero-aud">'
   +       '<li>정년을 1~5년 앞두고 무엇부터 준비할지 막막한 분</li>'
@@ -1035,14 +1197,14 @@ function renderIntro(){
   +   '<h2>제출하면 바로 받는 개인 리포트</h2>'
   +   '<p>별도 비용도, 기다림도 없습니다. 화면에서 바로 확인하고 저장하실 수 있습니다.</p>'
   + '</div><div class="report-panel">'
-  +   '<span class="rp-badge">개인 리포트 · A4 6쪽</span>'
+  +   '<span class="rp-badge">개인 리포트 · A4 8쪽</span>'
   +   '<div class="report-list">'
   +     '<div class="report-item"><span class="n">01</span><div><b>종합 준비도</b><span>6개 영역 평균을 100점으로 환산하고, 해석 구간(잘 준비됨·보통·보완 필요·우선 관리)으로 안내합니다.</span></div></div>'
   +     '<div class="report-item"><span class="n">02</span><div><b>준비 유형</b><span>강점과 격차를 바탕으로 ‘균형 준비형’, ‘○○ 중심 준비형’처럼 지금의 준비 상태를 유형으로 이름 붙여 드립니다.</span></div></div>'
   +     '<div class="report-item"><span class="n">03</span><div><b>6대 영역 레이더 차트</b><span>어느 축이 서 있고 어느 축이 비어 있는지 한 장으로 보여 드립니다.</span></div></div>'
   +     '<div class="report-item"><span class="n">04</span><div><b>중요도 × 준비도 매트릭스</b><span>중요하게 여기시는데 준비가 덜 된 영역을 맨 앞에 놓아, 우선순위를 정리해 드립니다.</span></div></div>'
   +     '<div class="report-item"><span class="n">05</span><div><b>맞춤 진로 점검 포인트</b><span>응답 조합에 따라 자동 생성되는 점검 포인트와, 영역별 실천 제안·연계 기관을 담습니다.</span></div></div>'
-  +     '<div class="report-item"><span class="n">06</span><div><b>A4 6쪽 PDF 저장</b><span>인쇄·PDF 저장으로 상담이나 교육 현장에 그대로 가져가실 수 있습니다. 텍스트·JSON 내보내기도 됩니다.</span></div></div>'
+  +     '<div class="report-item"><span class="n">06</span><div><b>A4 8쪽 PDF 저장</b><span>인쇄·PDF 저장으로 상담이나 교육 현장에 그대로 가져가실 수 있습니다. 텍스트·JSON 내보내기도 됩니다.</span></div></div>'
   +   '</div>'
   +   '<div class="rp-qr">'
   +     '<span class="qr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="1.3" fill="none" stroke="#4B3E86" stroke-width="1.8"/><rect x="15" y="2" width="7" height="7" rx="1.3" fill="none" stroke="#4B3E86" stroke-width="1.8"/><rect x="2" y="15" width="7" height="7" rx="1.3" fill="none" stroke="#4B3E86" stroke-width="1.8"/><rect x="5" y="5" width="2.4" height="2.4" fill="#4B3E86"/><rect x="15.6" y="15.6" width="2.6" height="2.6" fill="#4B3E86"/><rect x="19.4" y="19.4" width="2.6" height="2.6" fill="#4B3E86"/></svg></span>'
@@ -1118,6 +1280,7 @@ function renderIntro(){
 
 /* ---------- 설문 렌더 ---------- */
 function renderSurvey(){
+  document.title = DEFAULT_TITLE;
   var eff = effSteps();
   var i = eff.findIndex(function(s){ return s.id === state.stepId; });
   if(i < 0){ i = 0; state.stepId = eff[0].id; }
@@ -1405,7 +1568,7 @@ function openInfo(){
     + '<h3>이 진단에 대하여</h3>'
     + '<p>휴먼코칭앤컨설팅(주)의 「정년퇴직 준비도 진단」입니다. 기본·진로 25문항, 영역 중요도 7문항, 생애설계 6대 영역 48문항으로 모두 80문항이며(진로 답에 따라 73~80문항), 응답은 이 브라우저에만 저장됩니다(서버 전송 없음).</p>'
     + '<p style="color:#3F4249">· 영역 점수 = (8문항 합계 − 8) ÷ 32 × 100<br>· 종합 준비도 = 6개 영역 환산 점수의 평균<br>· 해석 구간: 80점 이상 잘 준비됨 / 60~79 보통 / 40~59 보완 필요 / 40점 미만 우선 관리 (잠정 기준)</p>'
-    + '<p style="color:#3F4249">· 리포트 4~5쪽의 영역별 피드백에는 <b>상세 정보 페이지 QR 코드</b>가 함께 인쇄됩니다. 각 영역별 상세 정보·지원 제도는 그 QR 코드를 휴대폰으로 찍어 바로 접속해 확인하실 수 있습니다.</p>'
+    + '<p style="color:#3F4249">· 리포트 5~6쪽의 영역별 피드백에는 <b>상세 정보 페이지 QR 코드</b>가 함께 인쇄됩니다. 각 영역별 상세 정보·지원 제도는 그 QR 코드를 휴대폰으로 찍어 바로 접속해 확인하실 수 있습니다.</p>'
     + '<div class="row"><button class="btn primary mini" data-act="closeModal">확인</button></div></div></div>';
 }
 
@@ -2024,6 +2187,21 @@ function today(){
   return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
 }
 
+/* ---------- 리포트 파일명 · 문서 제목 ---------- */
+var DEFAULT_TITLE = '정년퇴직 준비도 진단 | 휴먼코칭앤컨설팅(주)';
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function reportTitleInfo(){
+  var d = new Date();
+  var date = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  var r = state.result || {};
+  var nm = state.sample ? '샘플' : String(r.name || '').replace(/[\\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+  return { date:date, name:nm };
+}
+function reportDocTitle(){
+  var p = reportTitleInfo();
+  return p.date + '_' + (p.name ? p.name + '_' : '') + '정년퇴직준비도_진단결과';
+}
+
 /* ---------- 리포트 렌더 ---------- */
 var QUAD_DEF = {
   A:{ name:'A. 우선 개선', desc:'중요도 높음 · 준비도 60점 미만', bg:'#F4F8DA', bd:'#E4EDB6' },
@@ -2059,15 +2237,70 @@ function chipFor(d){ return '<span class="chip" style="background:#fff">' + esc(
 function renderReport(){
   var r = state.result;
   if(!r){ renderIntro(); return; }
+  document.title = reportDocTitle();
+  var tid = reportTitleInfo();
+  var whoShort = state.sample ? '샘플' : (r.name || '응답자');
   var who = state.sample ? '샘플 응답 (미리보기)' : (r.name || '응답자');
   var contact = [r.email, r.phone].filter(Boolean).join(' · ');
-  var p1 = '', p2 = '', p3 = '', p4 = '', p5 = '', p6 = '';
+  var p0 = '', p1 = '', p2 = '', p3 = '', p4 = '', p5 = '', p6 = '', p8 = '';
+
+  /* PAGE 0 · 리포트 읽는 법 */
+  p0 += '<div class="page guide">'
+    + '<div class="doc-top"><span>정년퇴직 준비도 진단 결과</span><span>휴먼코칭앤컨설팅(주)</span></div>'
+    + '<h2 class="rp">리포트 읽는 법 · 100% 활용 가이드</h2>'
+    + '<p class="rp-id"><b>' + esc(tid.date) + ' · ' + esc(whoShort) + '</b> · 정년퇴직 준비도 진단 결과</p>'
+    + '<p class="muted" style="margin:4px 0 10px">이 리포트는 15분이면 읽고 오늘 할 일 한두 개를 고를 수 있게 만든 8쪽 문서입니다. 이 1쪽을 먼저 읽고 2~8쪽을 따라가십시오.</p>'
+    + '<div class="gtwo">'
+    +   '<div class="gbox"><h3>① 이 진단이 보는 것</h3>'
+    +     '<p>퇴직 후의 삶을 받쳐 줄 <b>6대 생애설계 영역</b>을 영역마다 8문항, 5점 척도로 묻고, 같은 영역을 <b>내가 얼마나 중요하게 여기는지</b>(1~5점)를 따로 묻습니다.</p>'
+    +     '<ul><li><b>준비도</b> = (8문항 합계 − 8) ÷ 32 × 100 · <b>종합</b> = 6개 영역 평균</li>'
+    +     '<li><b>중요도</b>는 준비의 양이 아니라 순서를 정하는 값입니다</li>'
+    +     '<li><b>진로</b>는 구체화 5단계와 희망 진로 1·2순위로 4쪽에 정리됩니다</li></ul></div>'
+    +   '<div class="gbox"><h3>② 점수 구간 읽기</h3>'
+    +     '<table class="gb"><tr><th>구간</th><th>해석</th><th>할 일</th></tr>'
+    +     '<tr><td>80~100</td><td>잘 준비됨</td><td>이미 선 축, 낮은 문항 1개만 다듬기</td></tr>'
+    +     '<tr><td>60~79</td><td>보통</td><td>첫 행동을 정해 3개월 안에 실행</td></tr>'
+    +     '<tr><td>40~59</td><td>보완 필요</td><td>이번 달에 지원 창구 1곳에 연락</td></tr>'
+    +     '<tr><td>0~39</td><td>우선 관리</td><td>가장 낮은 문항부터, 상담·교육 병행</td></tr></table></div>'
+    + '</div>'
+    + '<h3 class="gh">③ 중요도 × 준비도 매트릭스 — 어디부터 손댈까</h3>'
+    + '<div class="gquad">'
+    +   '<div class="gq" style="background:#F4F8DA;border-color:#E4EDB6"><b>A. 우선 개선</b><span>중요도 높음(4~5) · 준비도 60 미만</span><p>내가 중요하게 여기는데 아직 비어 있는 축입니다. 이번 달 첫 행동은 반드시 여기서 골라십시오.</p></div>'
+    +   '<div class="gq" style="background:#E9F2F0;border-color:#D6E6E2"><b>B. 강점 유지</b><span>중요도 높음(4~5) · 준비도 60 이상</span><p>이미 서 있는 축입니다. 다른 영역을 받쳐 주는 자산이니 무리하게 바꾸지 말고 유지하십시오.</p></div>'
+    +   '<div class="gq" style="background:#F4F1FE;border-color:#E4DBFB"><b>C. 인식 전환</b><span>중요도 보통 이하(1~3) · 준비도 60 미만</span><p>덜 중요하게 봤는데 점수도 낮은 영역입니다. 정말 덜 중요한지, 뒷전으로 미뤄 둔 것은 아닌지 다시 보십시오.</p></div>'
+    +   '<div class="gq" style="background:#F3F4EF;border-color:#E4E4DC"><b>D. 현상 유지</b><span>중요도 보통 이하(1~3) · 준비도 60 이상</span><p>지금 수준으로 충분합니다. 필요할 때 꺼내 쓸 수 있게만 두면 됩니다.</p></div>'
+    + '</div>'
+    + '<h3 class="gh">④ 오늘 바로 할 3가지</h3>'
+    + '<ol class="gsteps">'
+    +   '<li><span class="n">1</span><div>2쪽 <b>‘A. 우선 개선’</b>에서 가장 낮은 영역을 고르고, 5~6쪽 그 영역의 <b>실천 제안 첫 줄</b>을 오늘 하나 실행합니다. (예: 이력서 1장 완성, 검진 예약 전화 1통)</div></li>'
+    +   '<li><span class="n">2</span><div>이번 주 안에 그 영역의 <b>지원 창구 1곳</b>에 연락합니다. 5~6쪽 QR(영역별 안내 페이지) 또는 ‘지원 정보’에 적힌 공식 사이트·전화를 쓰십시오.</div></li>'
+    +   '<li><span class="n">3</span><div>8쪽 <b>‘나의 실천 계획’</b>에 영역·목표·첫 행동·기한을 한 줄 적어 눈에 보이는 곳에 두고, 4주 뒤 같은 진단으로 바뀐 점수를 확인합니다.</div></li>'
+    + '</ol>'
+    + '<h3 class="gh">⑤ 코칭·재취업지원서비스와 함께 쓰기</h3>'
+    + '<div class="gbox"><ul style="margin:0;padding-left:14px">'
+    +   '<li>상담 전에 <b>4쪽(진로 프로필)</b>과 <b>8쪽(추천 지원)</b>만 먼저 보내면, 상담 시간을 진단이 아니라 실행에 쓸 수 있습니다.</li>'
+    +   '<li>정년퇴직이 비자발적 이직이고 50세 이상이며 회사가 고용보험 피보험자 1,000명 이상이면, 회사는 <b>재취업지원서비스</b>(진로설계 16시간 이상·취업알선·재취업교육)를 제공할 의무가 있습니다(2027년 7월부터 500명 이상으로 확대). 인사담당자에게 대상 여부와 제공 시기를 확인하십시오.</li>'
+    +   '<li>회사 지원이 없거나 대상이 아니면 <b>중장년내일센터 전직지원서비스</b>(무료·신청일부터 6개월, 고용24)와 <b>국민연금공단 노후준비 상담</b>(1355)을 함께 쓰십시오. 제도 문의는 1350.</li>'
+    +   '<li>이 리포트를 가지고 <b>휴먼코칭앤컨설팅</b> 코칭 상담을 받으면 8쪽 실천 계획을 함께 완성할 수 있습니다(humancnc.com).</li>'
+    + '</ul></div>'
+    + '<h3 class="gh">⑥ 이 리포트의 구성</h3>'
+    + '<div class="gidx">'
+    +   '<div><b>1쪽</b><span>읽는 법·활용 가이드</span></div>'
+    +   '<div><b>2쪽</b><span>종합 준비도·준비 유형</span></div>'
+    +   '<div><b>3쪽</b><span>6대 영역·매트릭스</span></div>'
+    +   '<div><b>4쪽</b><span>퇴직 후 진로 프로필</span></div>'
+    +   '<div><b>5~6쪽</b><span>영역별 상세 피드백</span></div>'
+    +   '<div><b>7쪽</b><span>영역별 추천 사이트</span></div>'
+    +   '<div><b>8쪽</b><span>추천 지원·실천 계획</span></div>'
+    + '</div>'
+    + '<p class="gfoot-note">※ 본 리포트는 응답자 본인의 인식을 바탕으로 한 자기진단이며, 객관적 평가나 의학적·재무적 판단을 대신하지 않습니다. 해석 구간과 매트릭스 기준은 잠정 기준입니다.</p>'
+    + '<div class="pfoot"><span>정년퇴직 준비도 진단 · 개인 리포트</span><span>1</span></div></div>';
 
   /* PAGE 1 */
   p1 += '<div class="page">'
     + '<div class="doc-top"><span>정년퇴직 준비도 진단 · 개인 리포트</span><span>휴먼코칭앤컨설팅(주)</span></div>'
-    + '<h1 class="rp">정년퇴직 준비도 진단 개인 리포트</h1>'
-    + '<div class="rp-sub">생애설계 6대 영역: 직업/일 · 자기계발 · 가족·사회관계 · 건강 · 여가 · 자산관리</div>'
+    + '<h1 class="rp">정년퇴직 준비도 진단 결과</h1>'
+    + '<div class="rp-sub"><b>' + esc(tid.date) + ' · ' + esc(whoShort) + '</b> · 생애설계 6대 영역: 직업/일 · 자기계발 · 가족·사회관계 · 건강 · 여가 · 자산관리</div>'
     + '<div class="meta"><div><b>응답자</b>' + esc(who) + (r.org ? ' · ' + esc(r.org) : '') + (contact ? '<span class="meta-sub">' + esc(contact) + '</span>' : '') + '</div>'
     +   '<div><b>진단일</b>' + esc(r.date) + '</div>'
     +   '<div><b>연령 · 성별</b>만 ' + esc(r.age) + '세 · ' + esc(r.gender) + '</div>'
@@ -2093,7 +2326,7 @@ function renderReport(){
     + '<div class="box" style="margin-top:12px"><h3>지금 가장 먼저 준비하고 싶은 영역</h3>'
     + (r.selName ? '<span class="chip l">' + esc(r.selName) + '</span>' : '<span class="muted">응답 없음</span>')
     + '<p style="margin:7px 0 0;font-size:12.5px">' + r.selText + '</p></div>'
-    + '<div class="pfoot"><span>※ 점수는 본인 응답을 100점으로 환산한 값이며, 해석 구간은 잠정 기준입니다.</span><span>1</span></div>'
+    + '<div class="pfoot"><span>※ 점수는 본인 응답을 100점으로 환산한 값이며, 해석 구간은 잠정 기준입니다.</span><span>2</span></div>'
     + '</div>';
 
   /* PAGE 2 */
@@ -2119,7 +2352,7 @@ function renderReport(){
       }).join('') + '</div>'
     + '<p class="muted" style="margin:6px 0 0">중요도 높음 = Q24에서 4~5점 · 보통 이하 = 1~3점 · 준비도 60점 기준</p>'
     + '<div class="note" style="margin-top:12px">' + r.matrixText + '</div>'
-    + '<div class="pfoot"><span>※ 같은 집단 평균과의 비교는 응답이 충분히 쌓인 뒤 추가됩니다.</span><span>2</span></div>'
+    + '<div class="pfoot"><span>※ 같은 집단 평균과의 비교는 응답이 충분히 쌓인 뒤 추가됩니다.</span><span>3</span></div>'
     + '</div>';
 
   /* PAGE 3 */
@@ -2133,7 +2366,7 @@ function renderReport(){
     + r.points.map(function(p, i){
         return '<div class="note' + (p.good ? ' good' : '') + '"><b>' + ['①','②','③','④','⑤','⑥'][i] + ' ' + p.title + '</b><br>' + p.body + '</div>';
       }).join('')
-    + '<div class="pfoot"><span>※ 점검 포인트는 응답 조합에 따라 자동 생성됩니다.</span><span>3</span></div>'
+    + '<div class="pfoot"><span>※ 점검 포인트는 응답 조합에 따라 자동 생성됩니다.</span><span>4</span></div>'
     + '</div>';
 
   /* PAGE 4 / 5 */
@@ -2156,11 +2389,14 @@ function renderReport(){
       + '</div>';
   }
   function infoBlock(key){
-    var info = AREA_INFO[key] || { label:'상세 안내', text:'' };
+    var info = AREA_INFO[key] || { label:'상세 안내', prog:'', sites:'', kw:'' };
     var url = AREA_INFO_URLS[key] || '';
     var hostpath = url.replace(/^https?:\/\//, '').split('/')[0] + ' ↗';
     return '<div class="info">'
-      + '<div class="infotxt"><b>참고 정보 · ' + esc(info.label) + '</b>' + esc(info.text) + '</div>'
+      + '<div class="infotxt"><b>지원 정보 · ' + esc(info.label) + '</b>'
+      + '<span class="ln"><span class="lb">제도</span> ' + esc(info.prog) + '</span>'
+      + '<span class="ln"><span class="lb">사이트·연락처</span> ' + esc(info.sites) + '</span>'
+      + '<span class="ln"><span class="lb">검색어</span> ' + esc(info.kw) + '</span></div>'
       + '<a class="qrbox" href="' + esc(url) + '" target="_blank" rel="noopener" aria-label="' + esc(c_dom_name(key)) + ' 상세 정보 페이지 열기">'
       + QRCode.svg(url, { quiet:1, label: c_dom_name(key) + ' 상세 정보 QR 코드' })
       + '<span class="qrurl">' + esc(hostpath) + '</span>'
@@ -2190,16 +2426,36 @@ function renderReport(){
     + '<h2 class="rp">영역별 상세 피드백 (1/2)</h2>'
     + '<p class="muted" style="margin:-6px 0 10px">막대는 영역별 8문항의 응답 점수(1~5점)입니다. 가장 낮은 문항을 먼저 손대면 영역 점수가 가장 빠르게 올라갑니다.</p>'
     + r.cards.slice(0, 3).map(cardHtml).join('')
-    + '<div class="pfoot"><span></span><span>4</span></div></div>';
+    + '<div class="pfoot"><span></span><span>5</span></div></div>';
   p5 += '<div class="page">'
     + '<div class="doc-top"><span>정년퇴직 준비도 진단 · 개인 리포트</span><span>휴먼코칭앤컨설팅(주)</span></div>'
     + '<h2 class="rp">영역별 상세 피드백 (2/2)</h2>'
     + '<p class="muted" style="margin:-6px 0 10px">각 영역의 QR 코드를 휴대폰으로 찍으면 humancnc.com의 해당 영역 상세 안내 페이지로 연결됩니다.</p>'
     + r.cards.slice(3).map(cardHtml).join('')
-    + '<div class="pfoot"><span></span><span>5</span></div></div>';
+    + '<div class="pfoot"><span></span><span>6</span></div></div>';
 
-  /* PAGE 6 */
-  p6 += '<div class="page">'
+  /* PAGE 7 · 추천 사이트 */
+  function siteGroup(g){
+    return '<div class="sgrp"><div class="sh"><i>' + g.num + '</i><b>' + esc(g.name) + '</b><span>' + esc(g.note) + '</span></div>'
+      + '<div class="scard-list">' + g.list.map(function(x){
+          return '<div class="scard"><b>' + esc(x[0]) + '</b><span class="u">' + esc(x[1]) + '</span><p>' + esc(x[2]) + '</p></div>';
+        }).join('') + '</div></div>';
+  }
+  p6 += '<div class="page sitepage">'
+    + '<div class="doc-top"><span>정년퇴직 준비도 진단 · 개인 리포트</span><span>휴먼코칭앤컨설팅(주)</span></div>'
+    + '<h2 class="rp">6대 영역 추천 사이트</h2>'
+    + '<p class="muted" style="margin:-6px 0 10px">각 영역에서 바로 쓰는 공식 사이트입니다. 주소는 2026년 12월 직접 접속해 확인한 것이며, 기관 사정에 따라 바뀔 수 있습니다. 영역별 해설은 5~6쪽 QR로 연결됩니다.</p>'
+    + '<div class="sgrid">' + SITES.map(siteGroup).join('') + '</div>'
+    + '<div class="gbox" style="margin-top:10px"><h3>이용 팁</h3><ul>'
+    +   '<li>내연금·건강검진 대상·봉사 신청처럼 <b>본인 확인이 필요한 메뉴</b>는 로그인(간편인증·공동인증서)이 필요합니다. 둘러보기만 할 때는 가입 없이도 됩니다.</li>'
+    +   '<li>대상 여부가 헷갈리면 홈페이지보다 <b>전화 상담</b>이 빠릅니다. 고용 1350 · 국민연금 1355 · 건강보험 1577-1000 · 가족센터 1577-9337.</li>'
+    +   '<li>주소가 열리지 않으면 기관명으로 검색하십시오. 5~6쪽 QR은 영역별 해설 페이지로 연결됩니다.</li>'
+    + '</ul></div>'
+    + '<p class="muted" style="margin:9px 0 0">전화 상담은 평일 09~18시가 일반적입니다. 방문 전에 홈페이지에서 운영 시간과 준비물을 확인하십시오.</p>'
+    + '<div class="pfoot"><span>※ 기관명은 공식 명칭, 전화번호는 대표 상담번호 기준입니다.</span><span>7</span></div></div>';
+
+  /* PAGE 8 */
+  p8 += '<div class="page">'
     + '<div class="doc-top"><span>정년퇴직 준비도 진단 · 개인 리포트</span><span>휴먼코칭앤컨설팅(주)</span></div>'
     + '<h2 class="rp">추천 지원</h2>'
     + '<table class="rt"><tr><th style="width:27%">추천</th><th>이유</th><th style="width:19%">방식</th></tr>'
@@ -2215,7 +2471,7 @@ function renderReport(){
     + '<div class="memo"></div>'
     + '</div>'
     + '<p class="muted" style="margin-top:14px">본 리포트는 응답자 본인의 인식을 바탕으로 한 자기진단 결과로, 객관적 평가나 의학적·재무적 판단을 대신하지 않습니다. 해석 구간은 잠정 기준이며 응답 데이터가 쌓이면 조정됩니다.</p>'
-    + '<div class="pfoot"><span>휴먼코칭앤컨설팅(주) · 정년퇴직 준비도 진단</span><span>6</span></div></div>';
+    + '<div class="pfoot"><span>휴먼코칭앤컨설팅(주) · 정년퇴직 준비도 진단</span><span>8</span></div></div>';
 
   app.innerHTML = '<div class="report-toolbar no-print">'
     + '<div class="sp">개인 리포트 · ' + esc(who) + '</div>'
@@ -2225,7 +2481,7 @@ function renderReport(){
     + '<button class="ghost" data-act="exportJson">JSON 내보내기</button>'
     + '<button class="ghost" data-act="restart">다시 진단하기</button>'
     + '</div>'
-    + '<div class="wrap doc-wrap">' + p1 + p2 + p3 + p4 + p5 + p6 + '</div>';
+    + '<div class="wrap doc-wrap">' + p0 + p1 + p2 + p3 + p4 + p5 + p6 + p8 + '</div>';
   window.scrollTo(0, 0);
 }
 
@@ -2366,7 +2622,9 @@ document.addEventListener('click', function(e){
       state.answers = {}; state.stepId = 'basic'; state.submitted = false; state.result = null; state.screen = 'intro';
       clearSaved(); closeModal(); renderIntro(); toast('응답을 초기화했습니다.'); break;
     case 'closeModal': closeModal(); break;
-    case 'print': window.print(); break;
+    case 'print':
+      if(state.result) document.title = reportDocTitle();
+      window.print(); break;
     case 'exportJson': exportJson(); break;
     case 'exportText': exportText(); break;
     case 'restart':
