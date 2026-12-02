@@ -2192,8 +2192,10 @@ var DEFAULT_TITLE = '정년퇴직 준비도 진단 | 휴먼코칭앤컨설팅(�
 function pad2(n){ return (n < 10 ? '0' : '') + n; }
 function reportTitleInfo(){
   var d = new Date();
-  var date = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   var r = state.result || {};
+  var date = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  var m = String(r.date || '').match(/(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})\./);
+  if(m) date = m[1] + '-' + pad2(+m[2]) + '-' + pad2(+m[3]);
   var nm = state.sample ? '샘플' : String(r.name || '').replace(/[\\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
   return { date:date, name:nm };
 }
