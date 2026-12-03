@@ -880,6 +880,46 @@ h1.cov-title em{font-style:normal;color:#2F6A61}
   .pfoot{font-size:9pt;margin-top:.15em;border-top:1px solid #E2E4DA}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ---------- 인증 코드 화면 · 저장/열람 안내 ---------- */
+.authwrap{max-width:540px;margin:0 auto;padding:26px 18px 56px}
+.authcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 22px 24px;box-shadow:0 14px 36px rgba(37,38,43,.06)}
+.auth-logo{display:flex;align-items:center;gap:10px}
+.auth-logo img{width:38px;height:38px;border-radius:9px;flex:none}
+.auth-logo b{display:block;font-size:12.5px;color:var(--ink);letter-spacing:-.01em;font-weight:800}
+.auth-logo span{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;letter-spacing:.02em}
+.authcard h1{font-size:23px;line-height:1.32;letter-spacing:-.045em;color:var(--ink);margin:18px 0 0;font-weight:800}
+.authcard .sub{font-size:13px;color:#4B4F58;line-height:1.7;margin:9px 0 0}
+.auth-msg{margin:14px 0 0;background:#FBF3E3;border:1px solid #F0E1C4;color:#8A5A0D;border-radius:12px;padding:10px 12px;font-size:12.2px;line-height:1.6}
+.auth-msg.soft{background:var(--point-soft);border-color:#D8E8E4;color:#2F6A61}
+.authcard form{margin:6px 0 0}
+.code-input{width:100%;margin-top:6px;height:58px;text-align:center;font-size:21px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;border:1.5px solid var(--line-2);border-radius:13px;background:#fff;color:var(--ink)}
+.code-input:focus{outline:none;border-color:var(--point);box-shadow:0 0 0 4px rgba(63,130,120,.14)}
+.code-input::placeholder{color:#B9BDAF;letter-spacing:.14em;font-weight:700}
+.authcard .btn{width:100%;margin-top:14px;min-height:52px;font-size:15.5px}
+.auth-help{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line-2);font-size:11.8px;color:var(--muted);line-height:1.65}
+.auth-help b{color:var(--ink)}
+.auth-points{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.auth-points li{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:12px;color:#545862;line-height:1.55}
+.auth-points li b{display:block;font-size:12.6px;color:var(--ink);margin-bottom:2px;font-weight:800}
+.auth-points .no{flex:none;width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:#5A6608;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.auth-foot{text-align:center;font-size:11px;color:#9AA0A6;margin:18px 0 0;line-height:1.6}
+.lockcard{text-align:center;padding:34px 22px 30px}
+.lockcard .ic{width:54px;height:54px;border-radius:50%;background:var(--warn-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.lockcard h1{font-size:20px;margin:0 0 8px;letter-spacing:-.03em}
+.lockcard p{font-size:13px;color:#4B4F58;line-height:1.75;margin:0 auto;max-width:32em}
+.lockcard .btn{width:100%;margin-top:18px;min-height:50px}
+.authbar{max-width:980px;margin:14px auto 0;padding:0 18px}
+.authbar .in{display:flex;align-items:center;gap:9px;background:var(--point-soft);border:1px solid #D5E6E2;border-radius:13px;padding:10px 13px;font-size:12px;color:#2F6A61;line-height:1.5}
+.authbar .in b{color:#255A52}
+.authbar svg{width:16px;height:16px;flex:none}
+.viewbar{max-width:920px;margin:12px auto 0;padding:0 12px}
+.viewbar .in{display:flex;gap:8px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:9px 12px;font-size:11.8px;color:#545862;line-height:1.55}
+.viewbar .in b{color:var(--ink)}
+.viewbar.admin .in{border-left-color:var(--point);background:var(--point-soft)}
+.viewbar.admin .in b{color:#2F6A61}
+.nav .save{flex:0 0 96px;padding:0 6px;background:#fff;border:1px solid var(--line-2);color:var(--muted);font-weight:700;font-size:12px;letter-spacing:-.02em}
+.auth-points li{min-width:0}
 </style>
 </head>
 <body>
@@ -894,6 +934,14 @@ h1.cov-title em{font-style:normal;color:#2F6A61}
    ============================================================ */
 
 var LS_KEY = 'retirement-readiness-v1';
+
+/* ============================================================
+   서버 연결 (Google Apps Script)
+   APPS_SCRIPT_URL 에 배포한 웹 앱 .../exec 주소를 넣으면
+   인증 코드 검증 · 중간 저장(이어하기) · 7일 열람 · 관리자 리포트가 켜집니다.
+   ============================================================ */
+var APPS_SCRIPT_URL = '';
+
 var app = document.getElementById('app');
 var modalHost = document.getElementById('modalHost');
 var toastEl = document.getElementById('toast');
@@ -1210,13 +1258,15 @@ var STEPS = [
 ];
 
 /* ---------- 상태 ---------- */
-var state = { screen:'intro', stepId:'basic', answers:{}, consent:false, marketingConsent:false, sample:false, submitted:false, result:null, settings:{ url:'', auto:false } };
+var state = { screen:'intro', stepId:'basic', answers:{}, consent:false, marketingConsent:false, sample:false, submitted:false, result:null, settings:{ url:'', auto:false },
+              auth:{ code:'', name:'', org:'', status:'', submittedAt:'', expiresAt:'', savedAt:'' }, readonly:false, adminView:false };
 
 function save(){
   try{
     localStorage.setItem(LS_KEY, JSON.stringify({
       stepId: state.stepId, answers: state.answers, consent: state.consent, marketingConsent: state.marketingConsent,
-      sample: state.sample, submitted: state.submitted, result: state.result, settings: state.settings, impScale: 100
+      sample: state.sample, submitted: state.submitted, result: state.result, settings: state.settings, impScale: 100,
+      readonly: !!state.readonly
     }));
   }catch(e){ /* 저장 공간을 쓸 수 없는 환경 */ }
 }
@@ -1231,6 +1281,148 @@ function load(){
 }
 function clearSaved(){
   try{ localStorage.removeItem(LS_KEY); }catch(e){}
+}
+
+/* ---------- 인증 세션 · 서버 호출 ---------- */
+var AUTH_KEY = 'retirement-readiness-auth-v1';
+function qs(name){ try{ return new URLSearchParams(location.search).get(name) || ''; }catch(e){ return ''; } }
+function endpoint(){ return String(APPS_SCRIPT_URL || '').trim(); }
+function loadAuth(){ try{ var raw = localStorage.getItem(AUTH_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; } }
+function saveAuth(){ try{ localStorage.setItem(AUTH_KEY, JSON.stringify(state.auth || {})); }catch(e){} }
+function clearAuth(){ try{ localStorage.removeItem(AUTH_KEY); }catch(e){} }
+
+/* Apps Script 는 application/json POST 에 preflight(OPTIONS)를 받지 못하므로
+   항상 text/plain 으로 보내고 서버가 JSON.parse 한다. */
+function server(payload){
+  var url = endpoint();
+  if(!url) return Promise.reject({ code:'no_endpoint' });
+  return fetch(url, {
+    method:'POST',
+    headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).then(function(res){ return res.text(); }).then(function(txt){
+    var o = null;
+    try{ o = JSON.parse(txt); }catch(e){ o = null; }
+    return o || { ok:false, error:'bad_response' };
+  });
+}
+
+function fmtDate(iso){
+  if(!iso) return '';
+  var d = new Date(iso);
+  if(isNaN(d.getTime())) return '';
+  return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
+}
+function stampResult(res){
+  var r = state.result;
+  if(!r || !res) return;
+  if(res.submittedAt){
+    var d = new Date(res.submittedAt);
+    if(!isNaN(d.getTime())) r.date = d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
+  }
+  if(res.name) r.name = res.name;
+  if(res.org) r.org = res.org;
+  if(res.email) r.email = res.email;
+  if(res.phone) r.phone = res.phone;
+}
+
+function progressPayload(){
+  return { action:'saveProgress', code:state.auth.code, stepId:state.stepId, answers:state.answers,
+    name:state.answers.name || '', org:state.answers.org || '', email:state.answers.email || '', phone:state.answers.phone || '',
+    consent:!!state.consent, marketing:!!state.marketingConsent };
+}
+function pushProgress(){
+  if(!state.auth.code || !endpoint() || state.sample) return Promise.resolve(null);
+  return server(progressPayload()).then(function(res){
+    if(res && res.ok){ state.auth.savedAt = res.savedAt || ''; saveAuth(); }
+    return res;
+  }).catch(function(){ return null; });
+}
+/* 탭을 닫거나 기기를 바꿀 때 마지막 상태를 남긴다(단순 요청·preflight 없음) */
+window.addEventListener('pagehide', function(){
+  if(state.screen === 'survey' && state.auth.code && endpoint() && !state.sample){
+    try{
+      var body = JSON.stringify(progressPayload());
+      if(navigator.sendBeacon) navigator.sendBeacon(endpoint(), new Blob([body], { type:'text/plain;charset=utf-8' }));
+    }catch(e){}
+  }
+});
+
+function verifyCode(raw, opts){
+  opts = opts || {};
+  var code = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+  if(!code){ renderAuth({ error:'empty', code:'' }); return; }
+  if(!endpoint()){ renderAuth({ error:'no_endpoint', code:code }); return; }
+  renderAuth({ checking:true, code:code });
+  server({ action:'verify', code:code }).then(function(res){
+    if(!res || !res.ok){
+      clearAuth();
+      state.auth = { code:'', name:'', org:'', status:'', submittedAt:'', expiresAt:'', savedAt:'' };
+      renderAuth({ error:(res && res.error) || 'invalid', code:code });
+      return;
+    }
+    state.auth = { code:res.code || code, name:res.name || '', org:res.org || '', status:res.status || 'new',
+                   submittedAt:res.submittedAt || '', expiresAt:res.expiresAt || '', savedAt:res.savedAt || '' };
+    saveAuth();
+    applyServerState(res, opts.local || null);
+  }).catch(function(err){
+    var noEndpoint = err && err.code === 'no_endpoint';
+    if(opts.silent && opts.local){ restoreLocal(opts.local, noEndpoint ? 'no_endpoint' : 'offline'); return; }
+    renderAuth({ error: noEndpoint ? 'no_endpoint' : 'network', code:code });
+  });
+}
+
+function applyServerState(res, local){
+  var st = res.status || 'new';
+  if(st === 'expired'){ state.screen = 'locked'; renderLocked(res); return; }
+  if(st === 'done'){
+    state.answers = res.answers || {};
+    state.submitted = true; state.sample = false; state.readonly = true; state.adminView = false;
+    state.result = computeResult(state.answers);
+    stampResult(res);
+    state.screen = 'report'; save(); renderReport();
+    toast('완료된 진단입니다. 리포트를 열었습니다.');
+    return;
+  }
+  var answers = (res.answers && Object.keys(res.answers).length) ? res.answers : null;
+  if(!answers && local && local.answers && local.auth && local.auth.code === state.auth.code && Object.keys(local.answers).length){
+    answers = local.answers;
+  }
+  state.answers = answers || {};
+  if(res.name && !state.answers.name) state.answers.name = res.name;
+  if(res.org && !state.answers.org) state.answers.org = res.org;
+  if(res.email && !state.answers.email) state.answers.email = res.email;
+  if(res.phone && !state.answers.phone) state.answers.phone = res.phone;
+  state.submitted = false; state.result = null; state.readonly = false; state.adminView = false;
+  if(st === 'progress'){
+    if(res.stepId) state.stepId = res.stepId;
+    state.consent = true;
+    if(!effSteps().some(function(s){ return s.id === state.stepId; })) state.stepId = effSteps()[0].id;
+    state.screen = 'survey'; save(); renderSurvey();
+    toast('이전에 하던 곳부터 이어서 시작합니다.');
+  } else {
+    state.screen = 'intro'; save(); renderIntro();
+  }
+}
+
+function restoreLocal(saved, why){
+  state.answers = saved.answers || {};
+  state.consent = !!saved.consent;
+  state.marketingConsent = !!saved.marketingConsent;
+  state.sample = !!saved.sample;
+  state.readonly = !!saved.readonly;
+  if(saved.stepId) state.stepId = saved.stepId;
+  if(saved.submitted && saved.result){
+    state.submitted = true; state.result = saved.result; state.screen = 'report'; renderReport();
+    toast('서버에 연결하지 못해 이 기기에 저장된 결과를 엽니다.');
+  } else if(Object.keys(state.answers).length){
+    state.screen = 'survey';
+    if(!effSteps().some(function(s){ return s.id === state.stepId; })) state.stepId = effSteps()[0].id;
+    renderSurvey();
+    toast('서버에 연결하지 못해 이 기기에 저장된 응답으로 이어갑니다.');
+  } else {
+    renderAuth({ error: why === 'no_endpoint' ? 'no_endpoint' : 'network', code:state.auth.code });
+  }
 }
 /* 예전 1~5점 중요도 저장값을 1~100점으로 보정 */
 function normalizeImp(a){
@@ -1344,11 +1536,125 @@ function heroPinwheelSvg(){
   return s;
 }
 
+/* ---------- 인증 코드 화면 ---------- */
+function authMessage(err){
+  switch(err){
+    case 'invalid': return '인증 코드를 확인해 주세요. 발급받은 코드와 다르거나 사용할 수 없는 코드입니다.';
+    case 'revoked': return '사용이 중지된 코드입니다. 코드를 발급한 담당자에게 문의해 주세요.';
+    case 'empty': return '인증 코드를 입력해 주세요.';
+    case 'no_endpoint': return '인증 서버가 아직 연결되지 않았습니다. 담당자에게 문의해 주세요.';
+    case 'network': return '서버에 연결하지 못했습니다. 네트워크를 확인한 뒤 다시 시도해 주세요.';
+    default: return '';
+  }
+}
+function renderAuth(opt){
+  opt = opt || {};
+  document.title = DEFAULT_TITLE;
+  var msg = authMessage(opt.error);
+  app.innerHTML = ''
+  + '<div class="topbar"><div class="topbar-in">'
+  +   '<div class="brand">' + pinwheelSvg() + '<span>휴먼코칭앤컨설팅(주)</span></div>'
+  +   '<div class="tb-note">정년퇴직 준비도 진단</div>'
+  + '</div></div>'
+  + '<section class="authwrap">'
+  +   '<div class="authcard">'
+  +     '<div class="auth-logo">' + logoSvg() + '<div><b>휴먼코칭앤컨설팅(주)</b><span>생애설계 자기진단 · 총 80문항</span></div></div>'
+  +     '<h1>정년퇴직 준비도 진단</h1>'
+  +     '<p class="sub">기업·기관에서 발급받은 <b>인증 코드</b>를 입력하시면 진단을 시작하실 수 있습니다.</p>'
+  +     (msg ? '<div class="auth-msg" id="authMsg">' + esc(msg) + '</div>' : '')
+  +     '<form id="authForm" autocomplete="off" novalidate>'
+  +       '<div class="field"><label for="inCode">인증 코드</label>'
+  +         '<input type="text" id="inCode" class="code-input" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="HC-XXXX-XXXX" value="' + esc(opt.code || '') + '"' + (opt.checking ? ' disabled' : '') + '>'
+  +       '</div>'
+  +       '<button class="btn primary" type="submit" id="btnVerify"' + (opt.checking ? ' disabled' : '') + '>' + (opt.checking ? '확인 중…' : '인증하고 시작하기') + '</button>'
+  +     '</form>'
+  +     '<div class="auth-help"><p style="margin:0"><b>코드가 없으신가요?</b><br>진단은 기업·기관 단위로 발급됩니다. 담당자 또는 휴먼코칭앤컨설팅(주)에 문의해 주세요.<br><b>jeehyunlee@humancnc.com</b> · humancnc.com</p></div>'
+  +   '</div>'
+  +   '<ul class="auth-points">'
+  +     '<li><span class="no">01</span><div><b>중간 저장 · 이어하기</b>영역이 끝날 때마다 자동 저장되어, 다른 기기에서도 같은 코드로 이어서 하실 수 있습니다.</div></li>'
+  +     '<li><span class="no">02</span><div><b>완료 후 7일 열람</b>제출하시면 A4 14쪽 개인 리포트가 열리고, 7일 동안 같은 코드로 다시 보실 수 있습니다.</div></li>'
+  +     '<li><span class="no">03</span><div><b>PDF 저장 · 인쇄</b>큰 글씨 리포트를 PDF로 저장해 상담·교육 현장에 그대로 가져가실 수 있습니다.</div></li>'
+  +   '</ul>'
+  +   (endpoint() ? '' : '<p class="auth-foot" style="color:#B5730F">관리자 안내: index.html 의 APPS_SCRIPT_URL 이 아직 설정되지 않았습니다.</p>')
+  +   '<p class="auth-foot">개인정보는 진단 목적에만 사용하며, 응답은 진단 서버에 저장됩니다.</p>'
+  + '</section>';
+  var inp = $('#inCode');
+  if(inp && !opt.checking){ setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 60); }
+}
+
+/* ---------- 열람 기간 만료 ---------- */
+function renderLocked(res){
+  document.title = DEFAULT_TITLE;
+  var days = (res && res.expireDays) || 7;
+  var done = fmtDate(res && res.submittedAt);
+  app.innerHTML = ''
+  + '<div class="topbar"><div class="topbar-in">'
+  +   '<div class="brand">' + pinwheelSvg() + '<span>휴먼코칭앤컨설팅(주)</span></div>'
+  +   '<div class="tb-note">정년퇴직 준비도 진단</div>'
+  + '</div></div>'
+  + '<section class="authwrap"><div class="authcard lockcard">'
+  +   '<div class="ic"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="none" stroke="#B5730F" stroke-width="1.8"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7" fill="none" stroke="#B5730F" stroke-width="1.8"/><circle cx="12" cy="15.2" r="1.4" fill="#B5730F"/></svg></div>'
+  +   '<h1>열람 기간이 만료되었습니다</h1>'
+  +   '<p>열람 기간(완료 후 ' + days + '일)이 만료되었습니다. 재열람이 필요하시면 담당자 또는 휴먼코칭앤컨설팅에 문의해 주세요.</p>'
+  +   (done ? '<p style="margin-top:8px;font-size:12px;color:#8A9088">완료일 ' + esc(done) + ' · 코드 ' + esc(res.code || '') + '</p>' : '')
+  +   '<button class="btn primary" data-act="toAuth">다른 코드 입력하기</button>'
+  + '</div></section>'
+  + '<p class="auth-foot">jeehyunlee@humancnc.com · humancnc.com</p>';
+}
+
+/* ---------- 관리자 리포트 ---------- */
+function renderAdminLoading(){
+  document.title = '관리자 리포트 | 정년퇴직 준비도 진단';
+  app.innerHTML = '<div class="topbar"><div class="topbar-in"><div class="brand">' + pinwheelSvg() + '<span>휴먼코칭앤컨설팅(주)</span></div><div class="tb-note">관리자 리포트</div></div></div>'
+    + '<section class="authwrap"><div class="authcard lockcard">'
+    + '<div class="ic" style="background:var(--point-soft)">' + pinwheelSvg() + '</div>'
+    + '<h1>관리자 리포트를 불러오는 중입니다</h1>'
+    + '<p>응답을 확인하고 14쪽 리포트를 만드는 중입니다. 잠시만 기다려 주세요.</p>'
+    + '</div></section>';
+}
+function renderAdminError(msg){
+  document.title = '관리자 리포트 | 정년퇴직 준비도 진단';
+  app.innerHTML = '<div class="topbar"><div class="topbar-in"><div class="brand">' + pinwheelSvg() + '<span>휴먼코칭앤컨설팅(주)</span></div><div class="tb-note">관리자 리포트</div></div></div>'
+    + '<section class="authwrap"><div class="authcard lockcard">'
+    + '<div class="ic"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3.5 21 19.5H3z" fill="none" stroke="#B5730F" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5v4.2" stroke="#B5730F" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1" fill="#B5730F"/></svg></div>'
+    + '<h1>리포트를 열 수 없습니다</h1><p>' + esc(msg) + '</p>'
+    + '<button class="btn primary" data-act="toAuth">처음 화면으로</button>'
+    + '</div></section>';
+}
+function renderAdminReport(code, key){
+  code = String(code || '').trim().toUpperCase();
+  key = String(key || '').trim();
+  if(!code || !key){ renderAdminError('관리자 링크에 코드 또는 키가 없습니다. codes 시트의 [관리자링크] 열을 그대로 복사해 주세요.'); return; }
+  if(!endpoint()){ renderAdminError('인증 서버 주소가 설정되지 않았습니다. index.html 의 APPS_SCRIPT_URL 을 확인해 주세요.'); return; }
+  renderAdminLoading();
+  server({ action:'adminReport', code:code, adminKey:key }).then(function(res){
+    if(!res || !res.ok){
+      var e = (res && res.error) || 'invalid';
+      renderAdminError(e === 'forbidden' ? '관리자 키가 올바르지 않습니다. codes 시트의 [관리자링크] 열을 다시 복사해 주세요.'
+        : e === 'incomplete' ? '아직 완료되지 않은 건입니다. 응답자가 최종 제출한 뒤에 열람할 수 있습니다.'
+        : e === 'revoked' ? '사용이 중지된 코드입니다.'
+        : '해당 코드의 리포트를 찾지 못했습니다.');
+      return;
+    }
+    state.answers = res.answers || {};
+    state.result = computeResult(state.answers);
+    state.submitted = true; state.sample = false; state.readonly = true; state.adminView = true;
+    state.auth = { code:res.code || code, name:res.name || '', org:res.org || '', status:res.status || '완료',
+                   submittedAt:res.submittedAt || '', expiresAt:res.expiresAt || '', savedAt:'' };
+    stampResult(res);
+    state.screen = 'report';
+    renderReport();
+  }).catch(function(){
+    renderAdminError('서버에 연결하지 못했습니다. 네트워크를 확인한 뒤 관리자 링크를 다시 열어 주세요.');
+  });
+}
+
 /* ---------- 시작 화면 ---------- */
 function renderIntro(){
   document.title = DEFAULT_TITLE;
   var saved = load();
-  var canResume = saved && saved.answers && Object.keys(saved.answers).length > 0 && !saved.submitted;
+  var demo = qs('demo') === '1';
+  var canResume = saved && saved.answers && Object.keys(saved.answers).length > 0 && !saved.submitted && !saved.readonly;
   var canView = saved && saved.submitted && saved.result;
   var domCards = DOMAINS.map(function(d, i){
     return '<div class="dom-badge"><i>' + ('0' + (i + 1)) + '</i><div><b>' + esc(d.name) + '</b><span>' + esc(d.slogan) + '</span></div></div>';
@@ -1358,6 +1664,13 @@ function renderIntro(){
   +   '<div class="brand">' + pinwheelSvg() + '<span>휴먼코칭앤컨설팅(주)</span></div>'
   +   '<div class="tb-note">정년퇴직 준비도 진단</div>'
   + '</div></div>'
+
+  + (state.auth.code ? '<div class="authbar"><div class="in">'
+      + '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="#3F8278" stroke-width="1.7"/><path d="m8 12.2 2.6 2.6L16 9.4" fill="none" stroke="#3F8278" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+      + '<span><b>인증 코드 확인됨</b> · ' + esc(state.auth.code)
+      + (state.auth.name || state.auth.org ? ' · ' + esc([state.auth.name, state.auth.org].filter(Boolean).join(' / ')) : '')
+      + ' <span style="color:#5B7F79">— 응답은 이 코드에 저장되어 다른 기기에서도 이어서 하실 수 있습니다.</span></span>'
+      + '</div></div>' : '')
 
   + '<section class="hero"><div class="hero-in"><div class="hero-grid">'
   +   '<div class="hero-copy">'
@@ -1440,7 +1753,7 @@ function renderIntro(){
 
   + '<section class="sec" id="start"><div class="startcard" style="margin-top:14px">'
   +   '<h2>지금 시작해 보세요</h2>'
-  +   '<p class="sub">약 15분이면 충분합니다(진로 답에 따라 73~80문항). 중간에 닫으셔도 이 기기에 저장되어 이어서 하실 수 있습니다.</p>'
+  +   '<p class="sub">약 15분이면 충분합니다(진로 답에 따라 73~80문항). 영역이 끝날 때마다 자동 저장되어, 다른 기기에서도 같은 코드로 이어서 하실 수 있습니다.</p>'
   +   '<div class="field-row">'
   +     '<div class="field"><label for="inName">성명 <span class="lblhint">안 쓰셔도 됩니다 · 미입력 시 익명</span></label><input type="text" id="inName" data-k="name" placeholder="개인 리포트에 표시됩니다" autocomplete="name" value="' + esc(state.answers.name || '') + '"></div>'
   +     '<div class="field"><label for="inOrg">소속 / 부서 <span class="lblhint">안 쓰셔도 됩니다</span></label><input type="text" id="inOrg" data-k="org" placeholder="예: OO공사 인사팀" value="' + esc(state.answers.org || '') + '"></div>'
@@ -1465,9 +1778,9 @@ function renderIntro(){
   +     '<button class="btn primary" data-act="start" id="btnStart" ' + (state.consent ? '' : 'disabled') + '>진단 시작하기</button>'
   +     (canResume ? '<button class="btn line" data-act="resume">이어서 작성하기 (' + answeredCount() + '문항 응답됨)</button>' : '')
   +     (canView ? '<button class="btn line" data-act="viewLast">지난 진단 결과 보기</button>' : '')
-  +     '<button class="btn sample" data-act="sample">샘플 응답으로 결과 미리보기</button>'
+  +     (demo ? '<button class="btn sample" data-act="sample">샘플 응답으로 결과 미리보기</button>' : '')
   +   '</div>'
-  +   '<p class="trust">' + LOCK_SVG + '<span>응답은 이 기기 브라우저에만 저장되며, 설정에서 연동하지 않는 한 서버로 전송되지 않습니다.</span></p>'
+  +   '<p class="trust">' + LOCK_SVG + '<span>응답은 인증 코드에 연결되어 진단 서버(구글 시트)에 저장됩니다. 완료 후 7일 동안 같은 코드로 리포트를 다시 보실 수 있습니다.</span></p>'
   + '</div></section>'
 
   + '<section class="sec"><div class="privacy" style="margin-top:12px">'
@@ -1476,8 +1789,8 @@ function renderIntro(){
   +     '<dt>수집 항목</dt><dd>성명·소속/부서·이메일·연락처(모두 미입력 가능, 미입력 시 익명으로 표시), 설문 응답 내용</dd>'
   +     '<dt>이용 목적</dt><dd>퇴직 준비도 진단 결과 분석, 개인 리포트 제공, 상담·교육 안내</dd>'
   +     '<dt>선택 동의</dt><dd>마케팅·정보 수신에 동의하신 경우에만 이메일·문자로 프로그램과 소식을 보내 드리며, 동의는 언제든 철회하실 수 있습니다.</dd>'
-  +     '<dt>보관 위치</dt><dd>이 기기의 브라우저(localStorage)에만 저장됩니다. 강의·상담 현장에서 응답 수집을 켠 경우에만 시트로 전송됩니다.</dd>'
-  +     '<dt>보유 기간</dt><dd>목적 달성 후 지체 없이 파기. 저장된 응답은 ‘설정 → 응답 초기화’로 언제든 지우실 수 있습니다.</dd>'
+  +     '<dt>보관 위치</dt><dd>인증 코드에 연결되어 진단 서버(구글 시트)에 저장되며, 이 기기 브라우저(localStorage)는 보조 캐시로만 씁니다.</dd>'
+  +     '<dt>보유 기간</dt><dd>목적 달성 후 지체 없이 파기. 완료한 리포트는 완료일로부터 7일간 열람하실 수 있고, 저장된 응답은 ‘설정 → 응답 초기화’로 언제든 지우실 수 있습니다.</dd>'
   +     '<dt>거부 권리</dt><dd>동의를 거부하실 수 있으며, 거부 시 진단 참여가 제한됩니다.</dd>'
   +   '</dl>'
   +   '<p class="closing">본 진단은 응답자 본인의 인식을 바탕으로 한 자기진단이며, 객관적 평가나 의학적·재무적 판단을 대신하지 않습니다.</p>'
@@ -1528,6 +1841,7 @@ function renderSurvey(){
   +   '<div id="stepBody">' + body + '</div>'
   + '</div>'
   + '<div class="nav"><button class="btn prev" data-act="prev">이전</button>'
+  +   '<button class="btn save" data-act="saveProgress" title="다른 기기에서 이어서 하실 수 있도록 지금까지의 응답을 저장합니다">중간 저장</button>'
   +   '<button class="btn primary" data-act="next">' + (i === eff.length - 1 ? '진단 완료 · 리포트 보기' : '다음') + '</button></div>';
   window.scrollTo(0, 0);
 }
@@ -1796,6 +2110,7 @@ function nextStep(){
   }
   if(i === eff.length - 1){ submitSurvey(); return; }
   goStep(eff[i + 1].id);
+  pushProgress();   /* 영역(파트)이 끝날 때마다 서버에 저장 */
 }
 function prevStep(){
   var eff = effSteps();
@@ -1829,19 +2144,20 @@ function sampleAnswers(){
 
 /* ---------- 설정 ---------- */
 function openSettings(){
-  var s = state.settings || { url:'', auto:false };
+  var codeLine = state.auth.code ? '<p style="margin:0 0 10px"><b>인증 코드</b> ' + esc(state.auth.code) + (state.auth.name || state.auth.org ? ' · ' + esc([state.auth.name, state.auth.org].filter(Boolean).join(' / ')) : '') + '</p>' : '';
+  var expLine = state.readonly && state.auth.expiresAt ? '<p style="margin:0 0 10px"><b>열람 기간</b> ' + esc(fmtDate(state.auth.expiresAt)) + '까지</p>' : '';
   modalHost.innerHTML = '<div class="modal" data-act="closeModalBg"><div class="sheet" data-stop="1">'
-    + '<h3>설정</h3><p>응답을 구글 시트로 모으려면 Apps Script 웹앱 URL을 넣어 두세요. 비워 두면 이 브라우저 안에서만 동작합니다.</p>'
-    + '<div class="field"><label>Apps Script 웹앱 URL (선택)</label><input type="text" id="setUrl" placeholder="https://script.google.com/macros/s/.../exec" value="' + esc(s.url || '') + '"></div>'
-    + '<div class="consent" style="margin-top:12px"><input type="checkbox" id="setAuto" ' + (s.auto ? 'checked' : '') + '><label class="t" for="setAuto"><b>제출 시 자동 전송</b><span class="m">강의·교육 현장에서 수강생 응답을 한곳에 모을 때 사용합니다. 응답자에게 개인정보 이용 목적을 안내한 뒤 켜 주세요.</span></label></div>'
-    + '<div class="row"><button class="btn line mini" data-act="resetAll">응답 초기화</button><button class="btn line mini" data-act="closeModal">닫기</button><button class="btn primary mini" data-act="saveSettings">저장</button></div>'
+    + '<h3>설정</h3>'
+    + '<p>응답은 인증 코드에 연결되어 진단 서버에 저장됩니다. 이 기기에 저장된 응답을 지울 때는 ‘응답 초기화’를 쓰세요.</p>'
+    + codeLine + expLine
+    + '<div class="row"><button class="btn line mini" data-act="resetAll">응답 초기화</button><button class="btn primary mini" data-act="closeModal">닫기</button></div>'
     + '</div></div>';
 }
 function closeModal(){ modalHost.innerHTML = ''; }
 function openInfo(){
   modalHost.innerHTML = '<div class="modal" data-act="closeModalBg"><div class="sheet" data-stop="1">'
     + '<h3>이 진단에 대하여</h3>'
-    + '<p>휴먼코칭앤컨설팅(주)의 「정년퇴직 준비도 진단」입니다. 기본·진로 25문항, 영역 중요도 7문항, 생애설계 6대 영역 48문항으로 모두 80문항이며(진로 답에 따라 73~80문항), 응답은 이 브라우저에만 저장됩니다(서버 전송 없음).</p>'
+    + '<p>휴먼코칭앤컨설팅(주)의 「정년퇴직 준비도 진단」입니다. 기본·진로 25문항, 영역 중요도 7문항, 생애설계 6대 영역 48문항으로 모두 80문항이며(진로 답에 따라 73~80문항), 응답은 인증 코드에 연결해 진단 서버(구글 시트)에 저장됩니다.</p>'
     + '<p style="color:#3F4249">· 영역 점수 = (8문항 합계 − 8) ÷ 32 × 100<br>· 종합 준비도 = 6개 영역 환산 점수의 평균<br>· 해석 구간: 80점 이상 잘 준비됨 / 60~79 보통 / 40~59 보완 필요 / 40점 미만 우선 관리 (잠정 기준)</p>'
     + '<p style="color:#3F4249">· 리포트는 <b>표지(1쪽) → 안내(2~4쪽) → 종합 결과(5쪽) → 상세(6~13쪽) → 실천 계획(14쪽)</b> 순서입니다. 9~11쪽에는 영역별 해석과 지원 정보를, 12~13쪽에는 영역별 공식 사이트를 담았습니다.</p>'
     + '<div class="row"><button class="btn primary mini" data-act="closeModal">확인</button></div></div></div>';
@@ -2999,14 +3315,26 @@ function renderReport(){
     + '<p class="svc-note"><b>휴먼코칭앤컨설팅(주)</b>는 이 리포트의 6대 영역을 주제로 코칭·컨설팅·교육 서비스를 제공하고 있습니다.<br>상담 문의 https://humancnc.com · jeehyunlee@humancnc.com</p>'
     + foot('휴먼코칭앤컨설팅(주) · 정년퇴직 준비도 진단');
 
+  /* 저장·열람 상태 안내 */
+  var bannerHtml = '';
+  if(state.adminView){
+    bannerHtml = '<div class="viewbar admin no-print"><div class="in"><span><b>관리자 열람 모드</b> · 응답자 ' + esc(r.name || '이름 미입력') + (r.org ? ' (' + esc(r.org) + ')' : '') + ' · 완료 ' + esc(fmtDate(state.auth.submittedAt) || r.date) + ' · 열람 기간과 관계없이 열람 중입니다.</span></div></div>';
+  } else if(state.saveError){
+    bannerHtml = '<div class="viewbar no-print"><div class="in" style="border-left-color:#B5730F"><span><b>응답이 서버에 저장되지 않았습니다.</b> 지금 화면은 이 기기에만 있습니다. <button class="ghost" data-act="retrySubmit" style="font-size:11.5px;padding:2px 9px;min-height:28px;margin-left:6px">다시 저장</button></span></div></div>';
+  } else if(state.readonly){
+    var expText = fmtDate(state.auth.expiresAt);
+    bannerHtml = '<div class="viewbar no-print"><div class="in"><span><b>완료된 진단입니다.</b> 문항은 수정할 수 없습니다.' + (expText ? ' 이 리포트는 <b>' + esc(expText) + '</b>까지 같은 인증 코드로 다시 열람하실 수 있습니다.' : '') + '</span></div></div>';
+  }
+
   app.innerHTML = '<div class="report-toolbar no-print">'
-    + '<div class="sp">개인 리포트 · ' + esc(who) + '</div>'
-    + '<button class="ghost" data-act="settings">설정</button>'
+    + '<div class="sp">' + (state.adminView ? '관리자 리포트' : '개인 리포트') + ' · ' + esc(who) + '</div>'
+    + (!state.readonly && !state.adminView && state.auth.code ? '<button class="ghost" data-act="settings">설정</button>' : '')
     + '<button class="ghost" data-act="print">PDF로 저장 / 인쇄</button>'
     + '<button class="ghost" data-act="exportText">텍스트 내보내기</button>'
     + '<button class="ghost" data-act="exportJson">JSON 내보내기</button>'
-    + '<button class="ghost" data-act="restart">다시 진단하기</button>'
+    + (state.readonly || state.adminView || !state.auth.code ? '' : '<button class="ghost" data-act="restart">다시 진단하기</button>')
     + '</div>'
+    + bannerHtml
     + '<div class="wrap doc-wrap">' + pc + p0 + p0a + p0b + p1 + p2 + p2b + p3 + p4 + p5 + p5b + p6 + p6b + p8 + '</div>';
   window.scrollTo(0, 0);
 }
@@ -3080,31 +3408,51 @@ function exportText(){
   L.push('※ 본 결과는 자기진단이며, 해석 구간은 잠정 기준입니다.');
   download(fileBase() + '.txt', L.join('\n'), 'text/plain');
 }
-function sendToSheet(){
-  var s = state.settings || {};
-  if(!s.url || !s.auto) return;
-  try{
-    var r = state.result;
-    var body = JSON.stringify({
-      submittedAt:new Date().toISOString(), name:r.name, org:r.org, email:r.email, phone:r.phone, marketing:!!state.marketingConsent,
-      age:r.age, gender:r.gender, retire:r.retire,
-      overall:r.overall, type:r.type,
-      scores:r.domains.map(function(d){ return d.pct; }), importance:r.domains.map(function(d){ return d.imp; }),
-      career1:r.c1, career2:r.c2, answers:state.answers
-    });
-    fetch(s.url, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body:body }).catch(function(){});
-  }catch(e){}
+function sendSubmit(){
+  if(!state.auth.code || !endpoint() || state.sample || !state.result) return;
+  var r = state.result;
+  server({
+    action:'submit', code:state.auth.code, answers:state.answers,
+    name:r.name, org:r.org, email:r.email, phone:r.phone, marketing:!!state.marketingConsent,
+    overall:r.overall, type:r.type,
+    scores:r.domains.map(function(d){ return d.pct; }),
+    importance:r.domains.map(function(d){ return d.imp; }),
+    career1:r.c1, career2:r.c2
+  }).then(function(res){
+    if(res && res.ok){
+      state.auth.status = 'done';
+      state.auth.submittedAt = res.submittedAt || '';
+      state.auth.expiresAt = res.expiresAt || '';
+      saveAuth();
+      stampResult(res);
+      state.saveError = false;
+      state.readonly = true;
+      if(state.screen === 'report' && !state.sample) renderReport();
+      save();
+      toast('응답이 저장되었습니다. 완료 후 ' + (res.expireDays || 7) + '일 동안 같은 코드로 다시 보실 수 있습니다.');
+    } else {
+      state.saveError = true; save();
+      if(state.screen === 'report') renderReport();
+      toast('응답을 서버에 저장하지 못했습니다. 담당자에게 알려 주세요.');
+    }
+  }).catch(function(){
+    state.saveError = true; save();
+    if(state.screen === 'report') renderReport();
+    toast('응답을 서버에 저장하지 못했습니다. 네트워크를 확인한 뒤 다시 저장해 주세요.');
+  });
 }
-
-/* ---------- 제출 ---------- */
 function submitSurvey(isSample){
   state.result = computeResult(state.answers);
   state.submitted = true;
   state.sample = !!isSample;
+  state.readonly = false;
+  state.saveError = false;
   state.screen = 'report';
   save();
   renderReport();
-  if(!isSample){ sendToSheet(); toast('진단이 끝났습니다. 개인 리포트를 확인해 보세요.'); }
+  if(isSample){ toast('샘플 리포트입니다. 실제 응답은 저장되지 않습니다.'); return; }
+  toast('진단이 끝났습니다. 개인 리포트를 확인해 보세요.');
+  sendSubmit();
 }
 
 /* ---------- 전역 이벤트 ---------- */
@@ -3114,6 +3462,20 @@ document.addEventListener('click', function(e){
   var act = t.dataset.act;
   if(act === 'closeModalBg'){ if(e.target === t) closeModal(); return; }
   switch(act){
+    case 'verify':
+      var ci = $('#inCode');
+      verifyCode(ci ? ci.value : ''); break;
+    case 'saveProgress':
+      pushProgress().then(function(res){
+        if(res && res.ok) toast('저장했습니다. 다른 기기에서 같은 코드로 이어서 하실 수 있습니다.');
+        else if(res && res.error === 'closed') toast('이미 완료된 진단입니다.');
+        else toast('저장하지 못했습니다. 네트워크를 확인해 주세요.');
+      });
+      break;
+    case 'retrySubmit': sendSubmit(); break;
+    case 'toAuth':
+      state.auth = { code:'', name:'', org:'', status:'', submittedAt:'', expiresAt:'', savedAt:'' };
+      clearAuth(); state.screen = 'auth'; save(); renderAuth(); break;
     case 'start':
       if(!state.consent){ toast('개인정보 수집·이용에 동의해야 시작할 수 있습니다.'); return; }
       state.screen = 'survey';
@@ -3140,13 +3502,9 @@ document.addEventListener('click', function(e){
     case 'home':
       state.screen = 'intro'; save(); renderIntro(); break;
     case 'settings': openSettings(); break;
-    case 'saveSettings':
-      var u = $('#setUrl'), au = $('#setAuto');
-      state.settings = { url:(u ? u.value.trim() : ''), auto:!!(au && au.checked) };
-      save(); closeModal(); toast('설정을 저장했습니다.'); break;
     case 'resetAll':
-      if(!confirm('저장된 응답과 결과를 모두 지웁니다. 계속할까요?')) return;
-      state.answers = {}; state.stepId = 'basic'; state.submitted = false; state.result = null; state.screen = 'intro';
+      if(!confirm('이 기기에 저장된 응답과 결과를 모두 지웁니다. 계속할까요?')) return;
+      state.answers = {}; state.stepId = 'basic'; state.submitted = false; state.result = null; state.screen = 'intro'; state.readonly = false; state.saveError = false;
       clearSaved(); closeModal(); renderIntro(); toast('응답을 초기화했습니다.'); break;
     case 'closeModal': closeModal(); break;
     case 'print':
@@ -3155,10 +3513,19 @@ document.addEventListener('click', function(e){
     case 'exportJson': exportJson(); break;
     case 'exportText': exportText(); break;
     case 'restart':
+      if(!state.auth.code){ toast('인증 코드로 시작한 진단만 다시 할 수 있습니다.'); return; }
       if(!confirm('응답을 모두 지우고 처음부터 다시 시작할까요?')) return;
       var keep = { name:state.answers.name || '', org:state.answers.org || '', email:state.answers.email || '', phone:state.answers.phone || '' };
-      state.answers = keep; state.stepId = 'basic'; state.submitted = false; state.result = null; state.sample = false; state.screen = 'survey';
+      state.answers = keep; state.stepId = 'basic'; state.submitted = false; state.result = null; state.sample = false; state.screen = 'survey'; state.readonly = false; state.saveError = false;
       save(); renderSurvey(); break;
+  }
+});
+document.addEventListener('submit', function(e){
+  var f = e.target;
+  if(f && f.id === 'authForm'){
+    e.preventDefault();
+    var inp = $('#inCode');
+    verifyCode(inp ? inp.value : '');
   }
 });
 document.addEventListener('input', function(e){
@@ -3194,12 +3561,24 @@ document.addEventListener('change', function(e){
     state.consent = !!saved.consent;
     state.marketingConsent = !!saved.marketingConsent;
     if(saved.stepId) state.stepId = saved.stepId;
-    if(saved.submitted && saved.result){
-      state.submitted = true; state.result = saved.result; state.sample = !!saved.sample;
-      state.screen = 'report'; renderReport(); return;
-    }
+    state.readonly = !!saved.readonly;
   }
-  renderIntro();
+  var pCode = qs('code'), pAdmin = qs('admin');
+  if(pAdmin){ renderAdminReport(pCode, pAdmin); return; }
+  if(qs('demo') === '1'){
+    state.answers = sampleAnswers(); state.consent = true; state.sample = true;
+    state.result = computeResult(state.answers);
+    state.submitted = true; state.screen = 'report';
+    renderReport(); return;
+  }
+  if(pCode){ verifyCode(pCode, { local:saved }); return; }
+  var a = loadAuth();
+  if(a && a.code){
+    state.auth = a;
+    verifyCode(a.code, { silent:true, local:saved });
+    return;
+  }
+  renderAuth();
 })();
 </script>
 </body>
