@@ -14,6 +14,7 @@
   - 7일 만료 안내 `preview_locked_v9.png`
   - 리포트 5쪽 `preview_report_v9_p05.png` · 관리자 리포트 전체 `preview_report_v9_admin.png` · 14쪽 PDF `preview_report_v9_full.pdf`
   - (2026-12-03 구조·디자인 개편) 15쪽 PDF `preview_report_v10_full.pdf` · 표지 `preview_report_v10_p01_cover.png` · 안내 `preview_report_v10_p02_guide.png` · 종합 `preview_report_v10_p05_summary.png` · 진로 프로필 `preview_report_v10_p06_profile.png` · 점검 포인트 `preview_report_v10_p07_points.png` · 6개 영역 `preview_report_v10_p08_domains.png` · 우선순위 `preview_report_v10_p09_priority.png` · 영역 상세 `preview_report_v10_p10_detail.png` · QR `preview_report_v10_p13_qr.png` · 실천 계획 `preview_report_v10_p15_plan.png`
+  - (2026-12-03 컬러 통일 v14) 인증 화면 `preview_auth_v14.png` · 모바일 `preview_auth_v14_mobile.png` · 시작 화면 `preview_intro_v14.png` · 설문 시작 `preview_survey_v14_start.png` · 설문 진행 `preview_survey_v14_progress.png` · 모바일 `preview_survey_v14_progress_mobile.png` — 앱 화면에 남아 있던 형광 라임을 회사 공식 딥퍼플·차콜로 통일
   - (이전 버전 참고) `preview_report_v8_full.pdf`, `preview_report_v8_p05_summary.png`
 
 ## 사용 흐름

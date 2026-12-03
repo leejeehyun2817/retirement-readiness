@@ -15,8 +15,9 @@
   --muted:#6B7280;     /* 보조 컬러 · 부제 · 설명 */
   --line:#E7E8E1;      /* 구분선 */
   --line-2:#D9DBD2;
-  --accent:#C8DD20;    /* 메인 컬러 · 포인트 */
-  --accent-soft:#F4F8DA;
+  --accent:#4A3094;    /* 메인 컬러 · 포인트 — 회사 공식 딥퍼플 */
+  --accent-soft:#F0EBF9;  /* 보조 · 배경 */
+  --accent-line:#D8CDEF;  /* 보조 · 테두리·하이라이트 */
   /* 리포트 브랜드 팔레트 — humancnc.com 공식 컬러(차콜 · 딥퍼플 · 로고 라임) */
   --brand-ink:#25262B;
   --brand-charcoal:#374151;
@@ -97,7 +98,7 @@ b,strong{color:var(--ink)}
 .hero h1 em{font-style:normal;position:relative;z-index:0;white-space:nowrap}
 .hero h1 em::after{
   content:"";position:absolute;left:-2px;right:-2px;bottom:2px;height:42%;z-index:-1;
-  background:var(--accent);border-radius:2px;opacity:.9
+  background:var(--accent-line);border-radius:2px
 }
 .hero .lead{font-size:14px;color:#4B4F58;line-height:1.72;margin:14px 0 0}
 .hero-facts{display:flex;align-items:center;gap:0;margin:18px 0 0;padding:0;list-style:none}
@@ -143,10 +144,10 @@ b,strong{color:var(--ink)}
 }
 .what .hd{display:flex;align-items:center;gap:8px;min-height:22px}
 .what .no{
-  flex:none;width:21px;height:21px;border-radius:7px;background:var(--accent);color:var(--ink);
+  flex:none;width:21px;height:21px;border-radius:7px;background:var(--accent);color:#fff;
   font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1
 }
-.what .kicker{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#5A6608}
+.what .kicker{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--accent)}
 .what.alt .no{background:var(--point);color:#fff}
 .what.alt .kicker{color:#2F6A61}
 .what h3{font-size:15px;color:var(--ink);margin:11px 0 0;letter-spacing:-.03em;font-weight:800;line-height:1.4}
@@ -351,7 +352,7 @@ select.big:focus{outline:none;border-color:var(--point);box-shadow:0 0 0 3px rgb
 .dq:first-of-type{border-top:0;padding-top:2px;margin-top:8px}
 .dq.miss .no{background:var(--warn-soft);color:var(--warn)}
 .dq .no{
-  flex:none;width:23px;height:23px;border-radius:7px;background:#F1F3E8;color:var(--point);
+  flex:none;width:23px;height:23px;border-radius:7px;background:var(--accent-soft);color:var(--accent);
   font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px
 }
 .dq .body{flex:1;min-width:0}
@@ -728,7 +729,7 @@ table.prio td.nm b{color:var(--dc,var(--ink));font-weight:800}
   opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;max-width:88vw;text-align:center;
   box-shadow:0 10px 24px -10px rgba(37,38,43,.6)
 }
-.toast::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:7px;vertical-align:1px}
+.toast::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--lav);margin-right:7px;vertical-align:1px}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .hidden{display:none !important}
 
@@ -1084,7 +1085,7 @@ h1.cov-title em{font-style:normal;color:var(--brand-purple)}
 .auth-points{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 .auth-points li{display:flex;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:12px;color:#545862;line-height:1.55}
 .auth-points li b{display:block;font-size:12.6px;color:var(--ink);margin-bottom:2px;font-weight:800}
-.auth-points .no{flex:none;width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:#5A6608;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.auth-points .no{flex:none;width:22px;height:22px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
 .auth-foot{text-align:center;font-size:11px;color:#9AA0A6;margin:18px 0 0;line-height:1.6}
 .lockcard{text-align:center;padding:34px 22px 30px}
 .lockcard .ic{width:54px;height:54px;border-radius:50%;background:var(--warn-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
@@ -1653,7 +1654,7 @@ var PW_BLADE = 'M60 60 L60 14 A46 46 0 0 1 105.3 52 Q78 46 60 60 Z';
 function pinwheelSvg(){
   return '<svg class="pw" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
     + '<g class="pw-rot">'
-    +   '<path d="' + PW_BLADE + '" fill="#C8DD20"/>'
+    +   '<path d="' + PW_BLADE + '" fill="#4A3094"/>'
     +   '<path d="' + PW_BLADE + '" fill="#3F8278" transform="rotate(90 60 60)"/>'
     +   '<path d="' + PW_BLADE + '" fill="#DDD5FD" transform="rotate(180 60 60)"/>'
     +   '<path d="' + PW_BLADE + '" fill="#25262B" transform="rotate(270 60 60)"/>'
@@ -1666,12 +1667,12 @@ var LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-wid
 
 /* ---------- 히어로 바람개비 (사진 속 바람개비 자리에서 날개만 천천히 회전) ---------- */
 var HERO_BLADES = [
-  ['#EDF79B', '#C8DD20', '#93A50C'],  /* 라임 */
+  ['#E4DBFA', '#4A3094', '#33206B'],  /* 딥퍼플 */
   ['#6B6C76', '#25262B', '#101116'],  /* 딥 */
   ['#8FD0C4', '#3F8278', '#26625A'],  /* 포인트 */
   ['#F2EDFF', '#DDD5FD', '#A896E6'],  /* 라벤더 */
   ['#C3E8DF', '#6FB3A7', '#3F8278'],  /* 민트 */
-  ['#DCEA8E', '#A9C122', '#7C8F0E']   /* 연두 */
+  ['#E4E1EC', '#5A5F70', '#25262B']   /* 차콜 */
 ];
 function heroPinwheelSvg(){
   var R = 96, n = HERO_BLADES.length, i, s = '';
