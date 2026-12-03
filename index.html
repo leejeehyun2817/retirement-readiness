@@ -3502,6 +3502,7 @@ document.addEventListener('click', function(e){
     case 'home':
       state.screen = 'intro'; save(); renderIntro(); break;
     case 'settings': openSettings(); break;
+    case 'info': openInfo(); break;
     case 'resetAll':
       if(!confirm('이 기기에 저장된 응답과 결과를 모두 지웁니다. 계속할까요?')) return;
       state.answers = {}; state.stepId = 'basic'; state.submitted = false; state.result = null; state.screen = 'intro'; state.readonly = false; state.saveError = false;
