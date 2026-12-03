@@ -1227,33 +1227,22 @@ var STEPS = [
     { k:'q14', type:'radio', label:'Q14. 희망하는 근무 형태는?', opts:['전일제 (주 5일)','시간제·단축근무','계약직 (일정 기간)','프로젝트·자유 근무','자영업·창업'], other:true, req:true },
     { k:'q15', type:'radio', label:'Q15. 퇴직 후 일을 통해 기대하는 월 소득은?', opts:['100만 원 미만','100만 ~ 200만 원 미만','200만 ~ 300만 원 미만','300만 ~ 400만 원 미만','400만 원 이상','소득보다 보람이 중요'], req:true }
   ]},
-  { id:'prep', title:'Ⅱ. 퇴직 후 진로 계획 (3/4)', title2:'준비 현황', help:'지금까지 해 온 준비와 귀농·귀촌 관심도를 확인합니다.', qs:[
+  { id:'prep', title:'Ⅱ. 퇴직 후 진로 계획 (3/4)', title2:'준비 현황', help:'지금까지 해 온 준비를 확인합니다.', qs:[
     { k:'q16', type:'checks', label:'Q16. 희망 진로를 위해 지금까지 해 본 준비는? (해당하는 것 모두)',
-      opts:['관련 교육·훈련 이수','자격증 취득','이력서·경력기술서 작성','구인 정보 탐색·지원','인적 네트워크를 통한 정보 수집','창업·귀농어촌 현장 답사·체험','전문 상담 (진로·재무 등)','아직 준비한 것 없음'], req:true },
-    { k:'q17', type:'radio', label:'Q17. 귀농·귀촌·귀어·귀산촌에 대해 얼마나 관심이 있으십니까?',
-      opts:['① 전혀 관심 없다','② 약간 관심이 있다','③ 관심이 있어 정보를 찾아보고 있다','④ 구체적으로 준비하고 있다','⑤ 지역과 시기를 이미 정했다'],
-      hint:'①을 고르면 귀농·귀촌 상세 질문(Q18~Q20)은 건너뜁니다.', req:true }
-  ]},
-  { id:'rural', title:'귀농·귀촌·귀어·귀산촌 계획', help:'Q17에서 관심이 있다고 답하신 분께 드리는 질문입니다.', qs:[
-    { k:'q18_1', type:'checks', label:'Q18-1. 고려하고 있는 형태는? (해당하는 것 모두)', opts:['귀농','귀촌','귀어','귀산촌','두 지역 살기'], req:true },
-    { k:'q18_2', type:'radio', label:'Q18-2. 고려하고 있는 시기는?', opts:['퇴직 직후','퇴직 후 1~3년 이내','퇴직 후 3년 이후','미정'], req:true },
-    { k:'q19', type:'checks', label:'Q19. 지금까지 해 본 준비는? (해당하는 것 모두)',
-      opts:['관련 정보 탐색 (귀농귀촌종합센터 등)','귀농·귀촌·귀어 교육 이수','현지 답사·살아보기 체험','토지·주택 알아보기','가족(배우자)과 상의·합의','아직 준비한 것 없음'], req:true },
-    { k:'q20', type:'checks', label:'Q20. 가장 걱정되는 점은? (2개 이내)',
-      opts:['소득·생계','영농·어업·임업 기술 부족','토지·주택 마련','지역 주민과의 관계','의료·생활 편의시설','가족(배우자)의 반대'], other:true, max:2, req:true }
+      opts:['관련 교육·훈련 이수','자격증 취득','이력서·경력기술서 작성','구인 정보 탐색·지원','인적 네트워크를 통한 정보 수집','창업·귀농어촌 현장 답사·체험','전문 상담 (진로·재무 등)','아직 준비한 것 없음'], req:true }
   ]},
   { id:'needs', title:'Ⅱ. 퇴직 후 진로 계획 (4/4)', title2:'걱정과 필요한 지원', help:'걱정과 필요한 지원에 대한 질문입니다.', qs:[
-    { k:'q21', type:'checks', label:'Q21. 퇴직 후 가장 걱정되는 것은 무엇입니까? (2개 이내)',
+    { k:'q21', type:'checks', label:'Q17. 퇴직 후 가장 걱정되는 것은 무엇입니까? (2개 이내)',
       opts:['소득·생활비','건강','일자리','늘어난 여유 시간','부부·가족 관계','외로움·사회적 고립','자녀 교육·결혼','부모 부양·간병','주거'], other:true, max:2, req:true },
-    { k:'q22', type:'checks', label:'Q22. 퇴직 준비를 위해 받고 싶은 교육이나 상담은? (해당하는 것 모두)',
+    { k:'q22', type:'checks', label:'Q18. 퇴직 준비를 위해 받고 싶은 교육이나 상담은? (해당하는 것 모두)',
       opts:['진로·경력 설계 상담','재취업 정보·알선','창업 교육','귀농·귀촌·귀어·귀산촌 교육','재무 설계','건강 관리','여가·취미 프로그램','부부·가족 관계 및 소통','디지털 활용 역량','변화 관리·심리 상담'], req:true },
-    { k:'q23', type:'radio', label:'Q23. 퇴직 준비 교육에 참여하기 좋은 방식은?', opts:['근무시간 중 집합교육','근무시간 외 집합교육','온라인 교육','1:1 개인 상담','집합교육 + 개인 상담 병행'], req:true }
+    { k:'q23', type:'radio', label:'Q19. 퇴직 준비 교육에 참여하기 좋은 방식은?', opts:['근무시간 중 집합교육','근무시간 외 집합교육','온라인 교육','1:1 개인 상담','집합교육 + 개인 상담 병행'], req:true }
   ]},
   { id:'importance', title:'Ⅲ. 영역별 중요도', help:'퇴직 후 행복한 삶을 위해 각 영역이 귀하에게 얼마나 중요한지 1~100점으로 표시해 주십시오.', imp:true },
   { id:'d0', dom:0 }, { id:'d1', dom:1 }, { id:'d2', dom:2 }, { id:'d3', dom:3 }, { id:'d4', dom:4 }, { id:'d5', dom:5 },
   { id:'free', title:'Ⅴ. 자유 의견', help:'마지막입니다. 자유롭게 적어 주세요. (선택)', qs:[
-    { k:'q25', type:'text', label:'Q25. 퇴직 후 꼭 해보고 싶은 일이나 이루고 싶은 것이 있다면 적어 주십시오.', req:false, rows:3 },
-    { k:'q26', type:'text', label:'Q26. 퇴직 준비와 관련해 회사나 교육 기관에 바라는 점이 있다면 적어 주십시오.', req:false, rows:3 }
+    { k:'q25', type:'text', label:'Q21. 퇴직 후 꼭 해보고 싶은 일이나 이루고 싶은 것이 있다면 적어 주십시오.', req:false, rows:3 },
+    { k:'q26', type:'text', label:'Q22. 퇴직 준비와 관련해 회사나 교육 기관에 바라는 점이 있다면 적어 주십시오.', req:false, rows:3 }
   ]}
 ];
 
@@ -1397,7 +1386,7 @@ function applyServerState(res, local){
   if(st === 'progress'){
     if(res.stepId) state.stepId = res.stepId;
     state.consent = true;
-    if(!effSteps().some(function(s){ return s.id === state.stepId; })) state.stepId = effSteps()[0].id;
+    normalizeStepId();
     state.screen = 'survey'; save(); renderSurvey();
     toast('이전에 하던 곳부터 이어서 시작합니다.');
   } else {
@@ -1417,7 +1406,7 @@ function restoreLocal(saved, why){
     toast('서버에 연결하지 못해 이 기기에 저장된 결과를 엽니다.');
   } else if(Object.keys(state.answers).length){
     state.screen = 'survey';
-    if(!effSteps().some(function(s){ return s.id === state.stepId; })) state.stepId = effSteps()[0].id;
+    normalizeStepId();
     renderSurvey();
     toast('서버에 연결하지 못해 이 기기에 저장된 응답으로 이어갑니다.');
   } else {
@@ -1457,10 +1446,14 @@ function setAnswer(k, v){ state.answers[k] = v; save(); }
 function isSkipped(s){
   var a = state.answers;
   if(s.id === 'work' && a.q12 === '일할 계획 없음') return true;
-  if(s.id === 'rural' && typeof a.q17 === 'string' && a.q17.indexOf('①') === 0) return true;
   return false;
 }
 function effSteps(){ return STEPS.filter(function(s){ return !isSkipped(s); }); }
+/* 예전에 저장된 단계 id 보정 — 없어진 '귀농·귀촌' 단계는 '걱정과 필요한 지원'으로 잇는다 */
+function normalizeStepId(){
+  if(state.stepId === 'rural') state.stepId = 'needs';
+  if(!effSteps().some(function(s){ return s.id === state.stepId; })) state.stepId = effSteps()[0].id;
+}
 
 /* ---------- 바람개비 (컬러팩 4색 날개 · 천천히 회전) ---------- */
 var PW_BLADE = 'M60 60 L60 14 A46 46 0 0 1 105.3 52 Q78 46 60 60 Z';
@@ -1558,7 +1551,7 @@ function renderAuth(opt){
   + '</div></div>'
   + '<section class="authwrap">'
   +   '<div class="authcard">'
-  +     '<div class="auth-logo">' + logoSvg() + '<div><b>휴먼코칭앤컨설팅(주)</b><span>생애설계 자기진단 · 총 80문항</span></div></div>'
+  +     '<div class="auth-logo">' + logoSvg() + '<div><b>휴먼코칭앤컨설팅(주)</b><span>생애설계 자기진단 · 총 75문항</span></div></div>'
   +     '<h1>정년퇴직 준비도 진단</h1>'
   +     '<p class="sub">기업·기관에서 발급받은 <b>인증 코드</b>를 입력하시면 진단을 시작하실 수 있습니다.</p>'
   +     (msg ? '<div class="auth-msg" id="authMsg">' + esc(msg) + '</div>' : '')
@@ -1674,11 +1667,11 @@ function renderIntro(){
 
   + '<section class="hero"><div class="hero-in"><div class="hero-grid">'
   +   '<div class="hero-copy">'
-  +     '<p class="eyebrow">생애설계 자기진단 · 총 80문항</p>'
+  +     '<p class="eyebrow">생애설계 자기진단 · 총 75문항</p>'
   +     '<h1>퇴직은 끝이 아니라,<br><em>30년의 시작</em>입니다</h1>'
-  +     '<p class="lead">정년을 앞두고 “무엇부터 준비해야 할까” 막막하실 때, 퇴직 후의 진로와 삶을 받쳐 줄 여섯 영역 48문항을 포함해 <b>모두 80문항</b>으로 점검하고 <b>준비의 순서</b>를 잡아 드립니다.</p>'
+  +     '<p class="lead">정년을 앞두고 “무엇부터 준비해야 할까” 막막하실 때, 퇴직 후의 진로와 삶을 받쳐 줄 여섯 영역 48문항을 포함해 <b>모두 75문항</b>으로 점검하고 <b>준비의 순서</b>를 잡아 드립니다.</p>'
   +     '<ul class="hero-facts">'
-  +       '<li><b>80<small>문항</small></b><span>생애설계 48문항 포함</span></li>'
+  +       '<li><b>75<small>문항</small></b><span>생애설계 48문항 포함</span></li>'
   +       '<li><b>약 15<small>분</small></b><span>중간 저장 가능</span></li>'
   +       '<li><b>A4 <small>인쇄용</small></b><span>큰 글씨 개인 리포트</span></li>'
   +     '</ul>'
@@ -1710,9 +1703,9 @@ function renderIntro(){
   +   '<p>퇴직 후 무엇을 하며 살지(진로)와, 그 삶을 받쳐 줄 여섯 영역(생애설계)을 함께 봅니다.</p>'
   + '</div><div class="what-grid">'
   +   '<div class="what">'
-  +     '<div class="hd"><span class="no">1</span><span class="kicker">퇴직 후 진로 · 귀농어촌 계획</span></div>'
+  +     '<div class="hd"><span class="no">1</span><span class="kicker">퇴직 후 진로 계획</span></div>'
   +     '<h3>무엇을 하며 살 것인가</h3>'
-  +     '<p class="d">희망 진로 1·2순위, 일에 대한 계획, 지금까지 해 본 준비, 귀농·귀촌·귀어·귀산촌 관심도, 걱정과 필요한 지원을 묻습니다.</p>'
+  +     '<p class="d">희망 진로 1·2순위, 일에 대한 계획, 지금까지 해 본 준비, 걱정과 필요한 지원을 묻습니다.</p>'
   +     '<div class="grp"><span class="lbl">진로 유형 14가지 중 선택</span><ul class="chips"><li>재취업(같은 분야)</li><li>재취업(다른 분야)</li><li>창업</li><li>프리랜서·강의</li><li>사회공헌형 일자리</li><li>귀농·귀촌·귀어·귀산촌</li><li>두 지역 살기</li><li>학업·자격</li><li>여가·휴식</li></ul></div>'
   +     '<p class="fine">고르신 진로에 따라 뒤따르는 질문이 달라집니다. 소득 있는 일을 하지 않겠다고 답하시면 일 관련 문항은 건너뜁니다.</p>'
   +   '</div>'
@@ -1753,7 +1746,7 @@ function renderIntro(){
 
   + '<section class="sec" id="start"><div class="startcard" style="margin-top:14px">'
   +   '<h2>지금 시작해 보세요</h2>'
-  +   '<p class="sub">약 15분이면 충분합니다(진로 답에 따라 73~80문항). 영역이 끝날 때마다 자동 저장되어, 다른 기기에서도 같은 코드로 이어서 하실 수 있습니다.</p>'
+  +   '<p class="sub">약 15분이면 충분합니다(진로 답에 따라 72~75문항). 영역이 끝날 때마다 자동 저장되어, 다른 기기에서도 같은 코드로 이어서 하실 수 있습니다.</p>'
   +   '<div class="field-row">'
   +     '<div class="field"><label for="inName">성명 <span class="lblhint">안 쓰셔도 됩니다 · 미입력 시 익명</span></label><input type="text" id="inName" data-k="name" placeholder="개인 리포트에 표시됩니다" autocomplete="name" value="' + esc(state.answers.name || '') + '"></div>'
   +     '<div class="field"><label for="inOrg">소속 / 부서 <span class="lblhint">안 쓰셔도 됩니다</span></label><input type="text" id="inOrg" data-k="org" placeholder="예: OO공사 인사팀" value="' + esc(state.answers.org || '') + '"></div>'
@@ -1800,7 +1793,7 @@ function renderIntro(){
   +   '<div class="fb"><b>휴먼코칭앤컨설팅(주)</b><span>정년퇴직 준비도 진단</span>'
   +     '<button data-act="info">이 진단에 대하여</button>'
   +     '<button data-act="settings">설정</button></div>'
-  +   '<p style="margin:0">문항 구성: 기본·진로 25 + 영역 중요도 7 + 생애설계 48 = 총 80문항(진로 답에 따라 73~80문항). 채점은 생애설계 6대 영역(각 8문항, 5점 척도) 기준이며, 해석 구간은 잠정 기준으로 응답이 쌓이면 조정됩니다.</p>'
+  +   '<p style="margin:0">문항 구성: 기본·진로 20 + 영역 중요도 7 + 생애설계 48 = 총 75문항(진로 답에 따라 72~75문항). 채점은 생애설계 6대 영역(각 8문항, 5점 척도) 기준이며, 해석 구간은 잠정 기준으로 응답이 쌓이면 조정됩니다.</p>'
   + '</footer>';
 
   var c = $('#consent');
@@ -1913,7 +1906,7 @@ function renderImportance(){
   var imp = state.answers.q24 || [];
   var sel = state.answers.q24_1;
   var h = '<section class="q" data-q="q24">'
-    + '<div class="qlabel">Q24. 각 영역은 귀하에게 얼마나 중요합니까?<span class="req">*</span></div>'
+    + '<div class="qlabel">Q20. 각 영역은 귀하에게 얼마나 중요합니까?<span class="req">*</span></div>'
     + '<div class="qhint">1점(전혀 중요하지 않다)~100점(매우 중요하다) 사이에서, 각 영역이 퇴직 후 행복한 삶에 얼마나 중요한지 표시해 주십시오. 슬라이더를 움직이거나 오른쪽 칸에 숫자를 적으셔도 됩니다.</div>';
   DOMAINS.forEach(function(d, i){
     var v = imp[i];
@@ -1927,7 +1920,7 @@ function renderImportance(){
       + '<div class="legend"><span>1 · 전혀 중요하지 않다</span><span>100 · 매우 중요하다</span></div></div></div>';
   });
   h += '</section>';
-  h += '<section class="q" data-q="q24_1"><div class="qlabel">Q24-1. 6개 영역 중 지금 가장 먼저 준비하고 싶은 영역 1개를 골라 주십시오.<span class="req">*</span></div><div class="opts">'
+  h += '<section class="q" data-q="q24_1"><div class="qlabel">Q20-1. 6개 영역 중 지금 가장 먼저 준비하고 싶은 영역 1개를 골라 주십시오.<span class="req">*</span></div><div class="opts">'
     + DOMAINS.map(function(d){ return '<button class="opt' + (sel === d.key ? ' on' : '') + '" data-act="pick" data-k="q24_1" data-v="' + d.key + '">' + esc(d.name) + '</button>'; }).join('')
     + '</div></section>';
   return h;
@@ -2128,10 +2121,6 @@ function sampleAnswers(){
     q10:'⑤ 구체적인 계획이 있고 실행 중이다', q11_1:'①', q11_2:'⑦', q11_3:'',
     q12:'노후자금 추가 확보', q13:'건강이 허락하는 한 계속', q14:'시간제·단축근무', q15:'400만 원 이상',
     q16:['관련 교육·훈련 이수','자격증 취득','이력서·경력기술서 작성','구인 정보 탐색·지원','인적 네트워크를 통한 정보 수집','창업·귀농어촌 현장 답사·체험','전문 상담 (진로·재무 등)'],
-    q17:'③ 관심이 있어 정보를 찾아보고 있다',
-    q18_1:['귀촌'], q18_2:'퇴직 직후',
-    q19:['관련 정보 탐색 (귀농귀촌종합센터 등)','귀농·귀촌·귀어 교육 이수','토지·주택 알아보기'],
-    q20:['소득·생계','의료·생활 편의시설'],
     q21:['소득·생활비','건강'],
     q22:['진로·경력 설계 상담','재취업 정보·알선','건강 관리'],
     q23:'1:1 개인 상담',
@@ -2157,7 +2146,7 @@ function closeModal(){ modalHost.innerHTML = ''; }
 function openInfo(){
   modalHost.innerHTML = '<div class="modal" data-act="closeModalBg"><div class="sheet" data-stop="1">'
     + '<h3>이 진단에 대하여</h3>'
-    + '<p>휴먼코칭앤컨설팅(주)의 「정년퇴직 준비도 진단」입니다. 기본·진로 25문항, 영역 중요도 7문항, 생애설계 6대 영역 48문항으로 모두 80문항이며(진로 답에 따라 73~80문항), 응답은 인증 코드에 연결해 진단 서버(구글 시트)에 저장됩니다.</p>'
+    + '<p>휴먼코칭앤컨설팅(주)의 「정년퇴직 준비도 진단」입니다. 기본·진로 20문항, 영역 중요도 7문항, 생애설계 6대 영역 48문항으로 모두 75문항이며(진로 답에 따라 72~75문항), 응답은 인증 코드에 연결해 진단 서버(구글 시트)에 저장됩니다.</p>'
     + '<p style="color:#3F4249">· 영역 점수: 각 영역(8문항, 5점 척도) 응답을 0~100점 만점으로 환산합니다<br>· 종합 준비도 = 6개 영역 환산 점수의 평균<br>· 해석 구간: 80점 이상 잘 준비됨 / 60~79 보통 / 40~59 보완 필요 / 40점 미만 우선 관리 (잠정 기준)</p>'
     + '<p style="color:#3F4249">· 리포트는 <b>표지 → 리포트 안내 → 종합 결과 → 영역별 상세 → 실천 계획</b> 순서입니다. 영역별 해석과 지원 정보, 영역별 공식 사이트를 담았습니다.</p>'
     + '<div class="row"><button class="btn primary mini" data-act="closeModal">확인</button></div></div></div>';
@@ -2652,11 +2641,10 @@ function computeResult(a){
   function D(key){ return domains.filter(function(d){ return d.key === key; })[0]; }
   var sel = domains.filter(function(d){ return d.key === a.q24_1; })[0] || null;
   var c1 = a.q11_1 || '', c2 = a.q11_2 || '';
-  var q21 = a.q21 || [], q22 = a.q22 || [], q16 = a.q16 || [], q8 = a.q8 || [], q19 = a.q19 || [], q20 = a.q20 || [];
+  var q21 = a.q21 || [], q22 = a.q22 || [], q16 = a.q16 || [], q8 = a.q8 || [];
   var q10n = a.q10 ? (a.q10.match(/[①-⑤]/) || [''])[0] : '';
   var q10num = ['①','②','③','④','⑤'].indexOf(q10n) + 1;
   var q10short = a.q10 ? a.q10.replace(/^[①-⑤]\s*/, '') : '응답 없음';
-  var ruralOn = a.q17 ? a.q17.indexOf('①') !== 0 : false;
   var job = D('job'), money = D('money'), health = D('health'), leisure = D('leisure');
 
   /* ── 한눈에 보기 ── */
@@ -2686,11 +2674,8 @@ function computeResult(a){
   if(partTime && bigIncome){
     points.push({ title:'근무 형태와 기대 소득', body:(a.q14 || '') + '을 원하시면서 월 ' + (a.q15 || '') + '을 기대하고 계십니다. 두 조건을 함께 충족하는 일자리가 실제로 있는지 확인하고, 둘 중 무엇을 우선할지 정해 두면 구직 기간을 줄일 수 있습니다. (문항 7 \'낮은 조건 수용\'은 ' + S(7) + '점으로 ' + (S(7) >= 4 ? '유연성은 있는 편입니다' : '조건을 낮출 준비는 아직 더 필요합니다') + '.)' });
   }
-  if((WORK_CODES.indexOf(c1) >= 0 || WORK_CODES.indexOf(c2) >= 0) && (RURAL_CODES.indexOf(c1) >= 0 || RURAL_CODES.indexOf(c2) >= 0 || ruralOn)){
+  if((WORK_CODES.indexOf(c1) >= 0 || WORK_CODES.indexOf(c2) >= 0) && (RURAL_CODES.indexOf(c1) >= 0 || RURAL_CODES.indexOf(c2) >= 0)){
     points.push({ title:'재취업과 귀촌의 순서', body:'1순위는 ' + careerLabel(c1) + ', 2순위는 ' + careerLabel(c2) + '입니다. 근무지와 거주지가 맞는지, \'재취업 몇 년 후 귀촌\'인지 \'귀촌 지역에서 일자리를 찾기\'인지 순서를 정해 보세요.' });
-  }
-  if(ruralOn && q19.indexOf('가족(배우자)과 상의·합의') < 0 && (a.q6 || '').indexOf('기혼') === 0){
-    points.push({ title:'귀촌에 대한 가족 합의', body:'귀촌 준비 항목 중 \'가족(배우자)과 상의·합의\'는 아직 선택하지 않으셨습니다. ' + (a.q7 === '예' ? '배우자가 소득활동 중이고 ' : '') + (q8.indexOf('본인 또는 배우자의 부모') >= 0 ? '부모 부양도 하고 계시므로, ' : '') + '이주 시기와 생활 방식을 함께 정하는 대화가 필요합니다.' });
   }
   if((a.q10 && (a.q10.indexOf('①') === 0 || a.q10.indexOf('②') === 0)) || c1 === '⑬'){
     points.push({ title:'진로 탐색이 먼저', body:'진로가 \'' + q10short + '\' 단계입니다. 이럴 때는 결론을 서두르기보다 중장년내일센터 생애경력설계 상담으로 3~5개의 대안을 좁히는 것이 효율적입니다. 지금 직업/일 점수는 ' + job.pct + '점입니다.' });
@@ -2785,7 +2770,7 @@ function computeResult(a){
   if(Cq.length){
     mparts.push('<b>인식 전환(C)</b> ' + Cq.map(function(d){ return d.name; }).join(', ') + ' — 중요도는 낮게 보셨지만 준비도도 낮아, 나중에 부딪힐 지점입니다.');
     if(Cq.some(function(d){ return d.key === 'leisure'; }) && a.q25 && String(a.q25).trim()){
-      mparts.push('여가는 중요도를 ' + leisure.imp + '점으로 답하셨지만 Q25에 퇴직 후 하고 싶은 일로 \'' + esc(String(a.q25).trim()) + '\'를 적으셨습니다. 그 모습을 구체적인 활동 목록으로 바꾸면 여가가 강점이 될 수 있습니다.');
+      mparts.push('여가는 중요도를 ' + leisure.imp + '점으로 답하셨지만 Q21에 퇴직 후 하고 싶은 일로 \'' + esc(String(a.q25).trim()) + '\'를 적으셨습니다. 그 모습을 구체적인 활동 목록으로 바꾸면 여가가 강점이 될 수 있습니다.');
     }
   }
   var matrixText = mparts.join(' ');
@@ -2815,7 +2800,6 @@ function computeResult(a){
       watch = '8문항이 모두 5점입니다. 이 영역은 강점으로 활용하고, 다른 영역에 시간을 옮겨 보세요.';
     }
     if(d.key === 'money' && q21.indexOf('소득·생활비') >= 0) watch += (q21[0] === '소득·생활비' ? ' 퇴직 후 걱정 1순위가 \'소득·생활비\'입니다.' : ' 퇴직 후 걱정으로 \'소득·생활비\'를 고르셨습니다.');
-    if(d.key === 'money' && q20.indexOf('소득·생계') >= 0) watch += ' 귀촌 걱정으로도 \'소득·생계\'를 꼽으셨습니다.';
     if(d.key === 'health' && q21.indexOf('건강') >= 0) watch += ' 퇴직 후 걱정으로 \'건강\'을, 받고 싶은 지원으로 ' + (q22.indexOf('건강 관리') >= 0 ? '\'건강 관리\'를 고르셨습니다.' : '건강 관련 지원은 고르지 않으셨습니다.');
     if(d.key === 'job' && q21.indexOf('일자리') >= 0) watch += ' 퇴직 후 걱정으로 \'일자리\'를 골랐습니다.';
     if(d.key === 'family' && q21.indexOf('부부·가족 관계') >= 0) watch += ' 퇴직 후 걱정으로 \'부부·가족 관계\'를 골랐습니다.';
@@ -2845,15 +2829,7 @@ function computeResult(a){
   }
   var prepTxt = prepList.length ? prepList.join(', ') + (prepList.length >= 6 ? ' <b>(' + prepList.length + '가지)</b>' : '') : '아직 준비한 것 없음';
   rows.push(['해 본 준비 (Q16)', prepTxt]);
-  if(!ruralOn){
-    rows.push(['귀촌 계획 (Q17~Q20)', esc(a.q17 || '—') + ' — 상세 문항은 건너뛰었습니다.']);
-  } else {
-    var rural = esc(a.q17 || '—') + '<br>· 형태: ' + ((a.q18_1 || []).join('·') || '—') + ' · 시기: ' + (a.q18_2 || '—')
-      + '<br>· 해 본 준비: ' + ((a.q19 || []).join(', ') || '—')
-      + '<br>· 걱정: ' + ((a.q20 || []).join(', ') || '—');
-    rows.push(['귀촌 계획 (Q17~Q20)', rural]);
-  }
-  rows.push(['걱정 (Q21) · 받고 싶은 지원 (Q22·Q23)',
+  rows.push(['걱정 (Q17) · 받고 싶은 지원 (Q18·Q19)',
     '걱정: ' + (q21.join(', ') || '—') + '<br>지원: ' + (q22.join(', ') || '—') + ' · 방식: ' + (a.q23 || '—')]);
 
   /* ── 추천 지원 ── */
@@ -2862,7 +2838,7 @@ function computeResult(a){
     '진로·경력 설계 상담': function(){ return '희망하신 지원 · 경력기술서 정비, 근무 형태와 기대 소득 조정, 진로 구체화 ' + q10num + '단계'; },
     '재취업 정보·알선': function(){ return '1순위 ' + careerLabel(c1) + ' · 일자리 네트워크(문항 8) ' + S(8) + '점, 지원제도 파악(문항 5) ' + S(5) + '점'; },
     '창업 교육': function(){ return '창업·독립 준비 · 자산관리 ' + money.pct + '점, 소득 공백기 대책(문항 45) ' + S(45) + '점'; },
-    '귀농·귀촌·귀어·귀산촌 교육': function(){ return '귀촌 관심 ' + (a.q17 || '—') + ' · Q19 준비 ' + q19.filter(function(x){ return x !== '아직 준비한 것 없음'; }).length + '가지'; },
+    '귀농·귀촌·귀어·귀산촌 교육': function(){ return '희망하신 지원 · 진로 1순위 ' + careerLabel(c1) + ' · 귀농귀촌종합센터 등 관련 기관과 교육 과정 안내'; },
     '재무 설계': function(){ return '걱정 1순위 \'' + (q21[0] || '—') + '\' · 소득 공백기 대책(문항 45) ' + S(45) + '점, 순자산 파악(문항 42) ' + S(42) + '점'; },
     '건강 관리': function(){ return '걱정: ' + (q21.join(', ') || '—') + ' · 흡연·음주(문항 30) ' + S(30) + '점, 운동(문항 27) ' + S(27) + '점'; },
     '여가·취미 프로그램': function(){ return '여가 ' + leisure.pct + '점 · 꾸준한 취미(문항 33) ' + S(33) + '점, 퇴직 후 시간 계획(문항 37) ' + S(37) + '점'; },
@@ -3036,7 +3012,7 @@ function renderReport(){
     + '<h3 class="gh">① 이 진단이 보는 것</h3>'
     + '<div class="statrow">'
     +   '<div class="stat"><b>6<small>개 영역</small></b><span>생애설계의 여섯 축을 따로 봅니다</span></div>'
-    +   '<div class="stat"><b>80<small>문항</small></b><span>기본·진로 32문항 + 영역별 48문항, 약 15분</span></div>'
+    +   '<div class="stat"><b>75<small>문항</small></b><span>기본·진로 27문항 + 영역별 48문항, 약 15분</span></div>'
     +   '<div class="stat"><b>5<small>점 척도</small></b><span>준비도는 5점, 영역 중요도는 1~100점으로 묻습니다</span></div>'
     + '</div>'
     + '<p class="formula"><b>준비도</b> = (영역 8문항 합계 − 8) ÷ 32 × 100 · <b>종합 준비도</b> = 6개 영역 평균<br>'
@@ -3483,7 +3459,7 @@ document.addEventListener('click', function(e){
       save(); renderSurvey(); break;
     case 'resume':
       state.screen = 'survey';
-      if(!effSteps().some(function(s){ return s.id === state.stepId; })) state.stepId = effSteps()[0].id;
+      normalizeStepId();
       renderSurvey(); break;
     case 'viewLast':
       state.screen = 'report'; renderReport(); break;
