@@ -1,6 +1,6 @@
-# 정년퇴직 준비도 진단 웹앱
+# U-ACE 생애설계 진단 웹앱
 
-휴먼코칭앤컨설팅(주)의 「정년퇴직 준비도 진단」을 단일 HTML 파일 웹앱으로 구현한 것입니다.
+휴먼코칭앤컨설팅(주)의 「U-ACE 생애설계 진단」을 단일 HTML 파일 웹앱으로 구현한 것입니다. 슬로건은 **다시, 에이스**, 설명 부제는 **정년 이후를 위한 6대 영역 준비도 진단**입니다.
 **기업·기관이 일괄 발급한 인증 코드**를 입력해야 진단을 시작할 수 있고, 응답은 영역(파트)마다 자동 저장되어 **다른 기기에서 이어서** 할 수 있습니다. 최종 제출 뒤 **7일 동안 같은 코드로 A4 15쪽 개인 리포트**를 다시 열람·PDF 저장할 수 있으며, 지현님은 **관리자 링크**로 열람 기간과 무관하게 모든 응답의 리포트를 볼 수 있습니다.
 
 - 파일: `index.html` (단일 파일, 외부 라이브러리·폰트·네트워크 의존 없음 — 인증·저장 서버만 Google Apps Script)
@@ -15,6 +15,7 @@
   - 리포트 5쪽 `preview_report_v9_p05.png` · 관리자 리포트 전체 `preview_report_v9_admin.png` · 14쪽 PDF `preview_report_v9_full.pdf`
   - (2026-12-03 구조·디자인 개편) 15쪽 PDF `preview_report_v10_full.pdf` · 표지 `preview_report_v10_p01_cover.png` · 안내 `preview_report_v10_p02_guide.png` · 종합 `preview_report_v10_p05_summary.png` · 진로 프로필 `preview_report_v10_p06_profile.png` · 점검 포인트 `preview_report_v10_p07_points.png` · 6개 영역 `preview_report_v10_p08_domains.png` · 우선순위 `preview_report_v10_p09_priority.png` · 영역 상세 `preview_report_v10_p10_detail.png` · QR `preview_report_v10_p13_qr.png` · 실천 계획 `preview_report_v10_p15_plan.png`
   - (2026-12-03 컬러 통일 v14) 인증 화면 `preview_auth_v14.png` · 모바일 `preview_auth_v14_mobile.png` · 시작 화면 `preview_intro_v14.png` · 설문 시작 `preview_survey_v14_start.png` · 설문 진행 `preview_survey_v14_progress.png` · 모바일 `preview_survey_v14_progress_mobile.png` — 앱 화면에 남아 있던 형광 라임을 회사 공식 딥퍼플·차콜로 통일
+  - (2026-12-04 명칭 변경 v15) 인증 화면 `preview_auth_v15.png` · 모바일 `preview_auth_v15_mobile.png` · 시작 화면 `preview_intro_v15.png` · 15쪽 PDF `preview_report_v15_full.pdf` · 표지 `preview_report_v15_p01_cover.png` · 안내 `preview_report_v15_p02_guide.png` · 6개 핵심 영역 `preview_report_v15_p03_areas.png` · 종합 `preview_report_v15_p05_summary.png` · 6개 영역 결과 `preview_report_v15_p08_domains.png` · 우선순위 `preview_report_v15_p09_priority.png` · 영역 상세 `preview_report_v15_p10_detail.png` · QR `preview_report_v15_p13_qr.png` · 실천 계획 `preview_report_v15_p15_plan.png` — 「정년퇴직 준비도 진단」을 **U-ACE 생애설계 진단 · 다시, 에이스**로 바꾸고 샘플 응답의 2순위를 귀촌에서 프리랜서·컨설팅·강의로 교체
   - (이전 버전 참고) `preview_report_v8_full.pdf`, `preview_report_v8_p05_summary.png`
 
 ## 사용 흐름
@@ -32,7 +33,7 @@
 
 1. 새 Google 스프레드시트를 만들고 첫 시트 이름을 `responses`로 바꿉니다. (기존 26열 응답 시트가 있으면 그대로 사용)
 2. 메뉴 **확장 프로그램 → Apps Script** 를 열고 `collector-apps-script.gs` 내용을 모두 붙여넣고 저장합니다.
-3. 시트를 새로고침하면 상단에 **「정년퇴직 진단 관리」** 메뉴가 생깁니다.
+3. 시트를 새로고침하면 상단에 **「U-ACE 생애설계 진단 관리」** 메뉴가 생깁니다.
 4. **설정(ADMIN_KEY·열람일수) 열기**로 `settings` 시트를 확인합니다.
    - `ADMIN_KEY` — 관리자 리포트 키(처음 열 때 자동 생성, 예: `ADM-7K2M9-Q4XZT`)
    - `EXPIRE_DAYS` — 기본 열람 일수 `7` (여기 숫자만 바꾸면 전체 기본값이 바뀝니다)
@@ -178,7 +179,7 @@ var APPS_SCRIPT_URL = '';   // ← 여기에 .../exec 주소
 13~14. **6대 영역 추가 정보 및 추천 사이트** — 공식 기관·도메인·한 줄 설명 카드 + 영역별 추가 정보 QR(테두리 박스), 이용 팁
 15. **나의 실천 계획** — 손으로 적는 표(영역·실행 목표·첫 번째 실천·시작 시기), 이번 달 한 가지·다짐·점검 체크리스트
 
-인쇄는 A4·여백 16mm/14mm, 본문 11.5pt 이상·보조 문구 9pt 이상, 쪽 높이 267mm 이내로 검증했습니다(15쪽, 넘침 0, 9pt 미만 0건). PDF 파일명은 `YYYY-MM-DD_이름_정년퇴직준비도_진단결과`이며 날짜는 **완료일**입니다.
+인쇄는 A4·여백 16mm/14mm, 본문 11.5pt 이상·보조 문구 9pt 이상, 쪽 높이 267mm 이내로 검증했습니다(15쪽, 넘침 0, 9pt 미만 0건). PDF 파일명은 `YYYY-MM-DD_이름_U-ACE생애설계진단_결과`이며 날짜는 **완료일**입니다.
 
 ## 문항별 키워드 · 영역별 해석
 
@@ -196,6 +197,11 @@ pinwheel-hero.jpg                 첫 페이지 바람개비 히어로 이미지
 pin-wheel-head.webp/.png          사진 위에서 실제로 회전하는 바람개비 날개
 README.md                         이 문서
 
+preview_auth_v15.png              인증 코드 첫 화면 (U-ACE 생애설계 진단, 2026-12-04)
+preview_auth_v15_mobile.png       인증 코드 첫 화면 (390px)
+preview_intro_v15.png             코드 확인 후 소개 화면
+preview_report_v15_full.pdf       리포트 15쪽 PDF(샘플 응답, 명칭 변경 후)
+preview_report_v15_p01~p15_*.png  명칭 변경 후 리포트 주요 쪽 미리보기
 preview_auth_v9.png               인증 코드 첫 화면 (데스크톱)
 preview_auth_v9_mobile.png        인증 코드 첫 화면 (390px)
 preview_intro_v9.png              코드 확인 후 소개 화면

@@ -1,5 +1,5 @@
 /**
- * 정년퇴직 준비도 진단 · 인증 코드 · 응답 수집용 Google Apps Script
+ * U-ACE 생애설계 진단 · 인증 코드 · 응답 수집용 Google Apps Script
  * 웹앱(index.html)의 인증 코드 검증, 중간 저장(다른 기기 이어하기),
  * 최종 제출·7일 열람, 지현님 전용 관리자 리포트를 담당합니다.
  *
@@ -7,7 +7,7 @@
  * 1) 구글 시트를 새로 만들고, 시트 이름을 'responses'로 바꿉니다. (기존 26열 응답 시트가 있으면 그대로 사용)
  * 2) 시트 메뉴 → 확장 프로그램 → Apps Script 를 엽니다.
  * 3) 이 파일의 내용을 모두 붙여넣고 저장합니다.
- * 4) 시트를 새로고침하면 상단에 「정년퇴직 진단 관리」 메뉴가 생깁니다.
+ * 4) 시트를 새로고침하면 상단에 「U-ACE 생애설계 진단 관리」 메뉴가 생깁니다.
  *    - '설정 시트 열기'로 ADMIN_KEY·EXPIRE_DAYS·RESPONDENT_URL 을 확인합니다.
  *    - '코드 일괄 발급…' 또는 '명단에 코드 채우기'로 인증 코드를 만듭니다.
  *    - 발송 전 '테스트 이메일 1통 보내기…'로 내 메일함에서 모습을 확인한 뒤,
@@ -303,7 +303,7 @@ function doGet(e) {
     return json_({ ok: true, service: 'retirement-readiness', time: new Date().toISOString() });
   }
   return ContentService.createTextOutput(
-    '정년퇴직 준비도 진단 인증·응답 수집 엔드포인트가 실행 중입니다.'
+    'U-ACE 생애설계 진단 인증·응답 수집 엔드포인트가 실행 중입니다.'
   );
 }
 
@@ -465,11 +465,11 @@ function appendResponse_(ss, d, answers, when) {
 }
 
 /* ============================================================
-   시트 메뉴 「정년퇴직 진단 관리」
+   시트 메뉴 「U-ACE 생애설계 진단 관리」
    ============================================================ */
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createMenu('정년퇴직 진단 관리')
+    .createMenu('U-ACE 생애설계 진단 관리')
     .addItem('코드 일괄 발급…', 'menuBatchIssue')
     .addItem('명단(성명·이메일·연락처)에 코드 채우기', 'menuFillRoster')
     .addSeparator()
@@ -671,10 +671,10 @@ function mailContent_(nm, og, code) {
   var url = mailUrl_();
   var days = Number(getSetting_('EXPIRE_DAYS')) || 7;
 
-  var subject = '[휴먼코칭앤컨설팅] ' + (nmT ? nmT + '님, ' : '') + '정년퇴직 준비도 진단 안내';
+  var subject = '[휴먼코칭앤컨설팅] ' + (nmT ? nmT + '님, ' : '') + 'U-ACE 생애설계 진단 안내';
   var hello = nmT ? nmT + '님, 안녕하세요.' : '안녕하세요.';
-  var lead = ogT ? ogT + ' 정년퇴직 준비도 진단 안내를 드립니다.' : '정년퇴직 준비도 진단 안내를 드립니다.';
-  var intro = '진단은 직업/일, 자기계발, 가족·사회관계, 건강, 여가, 자산관리 6개 영역 75문항으로, 약 15~20분이 걸립니다.';
+  var lead = ogT ? ogT + ' U-ACE 생애설계 진단 안내를 드립니다.' : 'U-ACE 생애설계 진단 안내를 드립니다.';
+  var intro = '다시, 에이스. 정년 이후를 위한 6대 영역 준비도 진단입니다. 직업/일, 자기계발, 가족·사회관계, 건강, 여가, 자산관리 6개 영역 75문항으로, 약 15~20분이 걸립니다.';
   var how1 = '진단 주소를 열고 위 인증 코드를 입력하시면 시작됩니다.';
   var how2 = '영역마다 자동으로 저장되어 중간에 멈추셔도 다른 기기에서 이어서 하실 수 있습니다.';
   var how3 = '마지막 문항까지 마치면 개인 리포트가 바로 열리고, 완료 후 ' + days +
@@ -879,7 +879,7 @@ function menuSendEmails() {
 
 function menuHelp() {
   var ui = SpreadsheetApp.getUi();
-  ui.alert('정년퇴직 진단 관리 · 사용 안내',
+  ui.alert('U-ACE 생애설계 진단 관리 · 사용 안내',
     '1) 코드 일괄 발급…\n   회사/기관명·인원수·접두어를 넣으면 codes 시트에 HC-XXXX-XXXX 코드가 생깁니다.\n\n' +
     '2) 명단에 코드 채우기\n   이름·이메일·연락처를 붙여넣은 시트에서 실행하면 빈 코드 칸을 자동으로 채웁니다.\n\n' +
     '3) 응답자는 웹앱 첫 화면에서 코드를 입력합니다.\n   영역이 끝날 때마다 자동 저장되어 다른 기기에서 이어서 할 수 있습니다.\n\n' +
