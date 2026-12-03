@@ -10,6 +10,9 @@
  * 4) 시트를 새로고침하면 상단에 「정년퇴직 진단 관리」 메뉴가 생깁니다.
  *    - '설정 시트 열기'로 ADMIN_KEY·EXPIRE_DAYS·RESPONDENT_URL 을 확인합니다.
  *    - '코드 일괄 발급…' 또는 '명단에 코드 채우기'로 인증 코드를 만듭니다.
+ *    - 발송 전 '테스트 이메일 1통 보내기…'로 내 메일함에서 모습을 확인한 뒤,
+ *      '안내 이메일 일괄 발송…'으로 인증 코드 안내 메일을 보냅니다.
+ *      (메일은 시트 소유 계정에서 발송하므로 SPF/DKIM 이 맞고, 웹앱 재배포는 필요 없습니다)
  * 5) 배포 → 새 배포 → 유형 '웹 앱'
  *    - 실행 계정: 나
  *    - 액세스 권한: 모든 사용자 (익명 포함)
@@ -38,11 +41,13 @@ var RESP_HEADERS = [
 
 var CODE_HEADERS = [
   '코드', '상태', '성명', '회사/기관', '이메일', '연락처',
-  '진행단계', '진행률', '시작시각', '최종저장시각', '완료시각', '열람만료일', '관리자링크', '응답JSON'
+  '진행단계', '진행률', '시작시각', '최종저장시각', '완료시각', '열람만료일', '관리자링크', '응답JSON',
+  '메일발송'
 ];
 
 var COL = { CODE:1, STATUS:2, NAME:3, ORG:4, EMAIL:5, PHONE:6,
-            STEP:7, PCT:8, STARTED:9, SAVED:10, DONE:11, EXPIRE:12, LINK:13, ANS:14 };
+            STEP:7, PCT:8, STARTED:9, SAVED:10, DONE:11, EXPIRE:12, LINK:13, ANS:14,
+            MAIL_SENT:15 };
 
 var SET_DEFAULTS = {
   'EXPIRE_DAYS': '7',
@@ -76,14 +81,35 @@ function ensureCodes_(ss) {
     sh.setColumnWidth(COL.ORG, 150);
     sh.setColumnWidth(COL.LINK, 420);
     sh.setColumnWidth(COL.EXPIRE, 120);
-  } else if (String(sh.getRange(1, 1).getValue()).trim() !== '코드') {
-    /* 다른 시트를 codes 로 이름만 바꾼 경우: 기존 내용을 지우지 않고 머리글 행을 끼워 넣는다 */
-    sh.insertRowBefore(1);
-    sh.getRange(1, 1, 1, CODE_HEADERS.length).setValues([CODE_HEADERS]);
-    sh.getRange(1, 1, 1, CODE_HEADERS.length).setFontWeight('bold').setBackground('#F4F8DA');
-    sh.setFrozenRows(1);
+  } else {
+    ensureGridWidth_(sh);
+    if (String(sh.getRange(1, 1).getValue()).trim() !== '코드') {
+      /* 다른 시트를 codes 로 이름만 바꾼 경우: 기존 내용을 지우지 않고 머리글 행을 끼워 넣는다 */
+      sh.insertRowBefore(1);
+      sh.getRange(1, 1, 1, CODE_HEADERS.length).setValues([CODE_HEADERS]);
+      sh.getRange(1, 1, 1, CODE_HEADERS.length).setFontWeight('bold').setBackground('#F4F8DA');
+      sh.setFrozenRows(1);
+    }
   }
+  ensureMailHeader_(sh);
   return sh;
+}
+
+/* 그리드가 14열뿐인 시트에도 15열을 쓸 수 있게 열을 늘린다 */
+function ensureGridWidth_(sh) {
+  if (sh.getMaxColumns() < COL.MAIL_SENT) {
+    sh.insertColumnsAfter(sh.getMaxColumns(), COL.MAIL_SENT - sh.getMaxColumns());
+  }
+}
+
+/* 이미 만들어 둔 codes 시트(14열)에 [메일발송] 머리글만 덧붙인다. 1~14열은 건드리지 않는다. */
+function ensureMailHeader_(sh) {
+  if (sh.getLastRow() < 1) return;
+  ensureGridWidth_(sh);
+  var cell = sh.getRange(1, COL.MAIL_SENT);
+  if (String(cell.getValue()).trim()) return;
+  cell.setValue('메일발송').setFontWeight('bold').setBackground('#F4F8DA');
+  sh.setColumnWidth(COL.MAIL_SENT, 190);
 }
 
 function ensureSettings_(ss) {
@@ -105,7 +131,11 @@ function ensureSettings_(ss) {
 /* ============================================================
    설정 값
    ============================================================ */
+/* 한 번의 실행 안에서 settings 시트를 반복해 읽지 않도록 기억해 둡니다 */
+var SETTING_CACHE_ = {};
+
 function getSetting_(key) {
+  if (Object.prototype.hasOwnProperty.call(SETTING_CACHE_, key)) return SETTING_CACHE_[key];
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ensureSettings_(ss);
   var last = sh.getLastRow();
@@ -117,12 +147,14 @@ function getSetting_(key) {
         v = newAdminKey_();
         sh.getRange(i + 2, 2).setValue(v);
       }
+      SETTING_CACHE_[key] = v;
       return v;
     }
   }
   var def = SET_DEFAULTS[key] || '';
   if (key === 'ADMIN_KEY' && !def) def = newAdminKey_();
   sh.appendRow([key, def]);
+  SETTING_CACHE_[key] = def;
   return def;
 }
 
@@ -446,6 +478,9 @@ function onOpen() {
     .addItem('관리자 키 보기', 'menuShowAdminKey')
     .addItem('완료 건 열람 기간 연장…', 'menuExtend')
     .addSeparator()
+    .addItem('테스트 이메일 1통 보내기…', 'menuSendTestEmail')
+    .addItem('안내 이메일 일괄 발송…', 'menuSendEmails')
+    .addSeparator()
     .addItem('사용 안내', 'menuHelp')
     .addToUi();
 }
@@ -480,7 +515,7 @@ function menuBatchIssue() {
     if (!first) first = c;
     last = c;
     rows.push([c, '미사용', '', org, '', '', '', '', '', '', '', '',
-      base + '/?code=' + encodeURIComponent(c) + '&admin=' + encodeURIComponent(adminKey), '']);
+      base + '/?code=' + encodeURIComponent(c) + '&admin=' + encodeURIComponent(adminKey), '', '']);
   }
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, CODE_HEADERS.length).setValues(rows);
   ui.alert('완료', org + ' · ' + n + '개 코드를 발급했습니다.\n예: ' + first + ' ~ ' + last +
@@ -521,6 +556,7 @@ function menuFillRoster() {
   var isCodes = (sh.getName() === SHEET_CODES);
   var cStatus = findCol(['상태']);
   var cLink = findCol(['관리자링크']);
+  if (isCodes) ensureMailHeader_(sh);
   if (!cCode) {
     cCode = lastCol + 1;
     sh.getRange(1, cCode).setValue('코드').setFontWeight('bold').setBackground('#F4F8DA');
@@ -552,7 +588,7 @@ function menuFillRoster() {
     }
     if (!isCodes) {
       newRows.push([code, '미사용', nm, og, em, ph, '', '', '', '', '', '',
-        base + '/?code=' + encodeURIComponent(code) + '&admin=' + encodeURIComponent(adminKey), '']);
+        base + '/?code=' + encodeURIComponent(code) + '&admin=' + encodeURIComponent(adminKey), '', '']);
     }
   }
   if (made) {
@@ -602,6 +638,246 @@ function menuExtend() {
   ui.alert(rec.code + ' · 열람만료일을 ' + Utilities.formatDate(exp, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm') + ' 로 바꿨습니다.', ui.ButtonSet.OK);
 }
 
+/* ============================================================
+   안내 이메일 발송
+   - codes 시트 소유 계정(jhlee@huntech.biz)에서 그대로 보내 SPF/DKIM 이 일치합니다.
+   - 발신자 이름은 '휴먼코칭앤컨설팅 이지현', 회신 주소는 jeehyunlee@humancnc.com 입니다.
+   - 제목에 느낌표·광고 문구 없이, 단축 URL·이미지 없이 본문에 주소와 코드를 그대로 적습니다.
+   ============================================================ */
+var MAIL_FROM_NAME = '휴먼코칭앤컨설팅 이지현';
+var MAIL_REPLY_TO = 'jeehyunlee@humancnc.com';
+
+function formatNow_() {
+  return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm');
+}
+
+function esc_(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function mailUrl_() {
+  var url = String(getSetting_('RESPONDENT_URL') || '').trim();
+  if (!/^https?:\/\//i.test(url)) url = 'https://leejeehyun2817.github.io/retirement-readiness/';
+  return url;
+}
+
+/* 제목·본문(plain + 단색 html) 만들기 */
+function mailContent_(nm, og, code) {
+  var nmT = String(nm || '').trim();
+  var ogT = String(og || '').trim();
+  var c = cleanCode_(code);
+  var url = mailUrl_();
+  var days = Number(getSetting_('EXPIRE_DAYS')) || 7;
+
+  var subject = '[휴먼코칭앤컨설팅] ' + (nmT ? nmT + '님, ' : '') + '정년퇴직 준비도 진단 안내';
+  var hello = nmT ? nmT + '님, 안녕하세요.' : '안녕하세요.';
+  var lead = ogT ? ogT + ' 정년퇴직 준비도 진단 안내를 드립니다.' : '정년퇴직 준비도 진단 안내를 드립니다.';
+  var intro = '진단은 직업/일, 자기계발, 가족·사회관계, 건강, 여가, 자산관리 6개 영역 80문항으로, 약 15~20분이 걸립니다.';
+  var how1 = '진단 주소를 열고 위 인증 코드를 입력하시면 시작됩니다.';
+  var how2 = '영역마다 자동으로 저장되어 중간에 멈추셔도 다른 기기에서 이어서 하실 수 있습니다.';
+  var how3 = '마지막 문항까지 마치면 14쪽 분량의 개인 리포트가 바로 열리고, 완료 후 ' + days +
+    '일 동안 같은 코드로 다시 열람하거나 PDF로 저장하실 수 있습니다.';
+  var contact = '문의: ' + MAIL_REPLY_TO;
+
+  var text = [
+    hello,
+    '휴먼코칭앤컨설팅(주) 이지현입니다.',
+    '',
+    lead,
+    intro,
+    '',
+    '■ 진단 주소',
+    url,
+    '',
+    '■ 개인 인증 코드',
+    c,
+    '',
+    how1,
+    how2,
+    how3,
+    '',
+    contact,
+    '',
+    '휴먼코칭앤컨설팅(주) 이지현',
+    'https://humancnc.com'
+  ].join('\n');
+
+  var base = 'font-family:\'Malgun Gothic\',\'Apple SD Gothic Neo\',Dotum,sans-serif;color:#25262B;';
+  var h = [];
+  h.push('<div style="' + base + 'font-size:15px;line-height:1.85;max-width:600px;">');
+  h.push('<p style="margin:0 0 4px;">' + esc_(hello) + '</p>');
+  h.push('<p style="margin:0 0 20px;">휴먼코칭앤컨설팅(주) 이지현입니다.</p>');
+  h.push('<p style="margin:0 0 6px;">' + esc_(lead) + '</p>');
+  h.push('<p style="margin:0 0 20px;">' + esc_(intro) + '</p>');
+  h.push('<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="width:100%;margin:0 0 20px;border:1px solid #DDE1E6;background:#F8F9F5;"><tr><td style="padding:16px 18px;">');
+  h.push('<p style="margin:0 0 4px;font-size:13px;color:#6B7280;">진단 주소</p>');
+  h.push('<p style="margin:0 0 16px;font-size:15px;word-break:break-all;"><a href="' + esc_(url) + '" style="color:#25262B;text-decoration:underline;">' + esc_(url) + '</a></p>');
+  h.push('<p style="margin:0 0 4px;font-size:13px;color:#6B7280;">개인 인증 코드</p>');
+  h.push('<p style="margin:0;font-size:21px;font-weight:bold;letter-spacing:1px;">' + esc_(c) + '</p>');
+  h.push('</td></tr></table>');
+  h.push('<p style="margin:0 0 6px;">' + esc_(how1) + '</p>');
+  h.push('<p style="margin:0 0 6px;">' + esc_(how2) + '</p>');
+  h.push('<p style="margin:0 0 24px;">' + esc_(how3) + '</p>');
+  h.push('<p style="margin:0 0 4px;font-size:14px;">' + esc_(contact) + '</p>');
+  h.push('<p style="margin:18px 0 0;font-size:14px;line-height:1.7;">휴먼코칭앤컨설팅(주) 이지현<br><a href="https://humancnc.com" style="color:#25262B;">https://humancnc.com</a></p>');
+  h.push('</div>');
+
+  return { subject: subject, text: text, html: h.join('') };
+}
+
+/* 1통 발송 (제목·본문·발신자·회신 주소 고정) */
+function sendGuideMail_(nm, og, code, to) {
+  var c = mailContent_(nm, og, code);
+  GmailApp.sendEmail(String(to).trim(), c.subject, c.text, {
+    name: MAIL_FROM_NAME,
+    replyTo: MAIL_REPLY_TO,
+    htmlBody: c.html
+  });
+}
+
+/* 테스트용: 성명이 있는 미사용 코드를 우선 고른다 */
+function firstUnusedCode_(sh) {
+  var last = sh.getLastRow();
+  var out = { code: '', name: '', org: '' };
+  if (last < 2) return out;
+  var vals = sh.getRange(2, 1, last - 1, COL.ORG).getValues();
+  var fallback = null;
+  for (var i = 0; i < vals.length; i++) {
+    var code = cleanCode_(vals[i][COL.CODE - 1]);
+    if (!code) continue;
+    var status = String(vals[i][COL.STATUS - 1] || '').trim();
+    if (status && status !== '미사용') continue;
+    var rec = {
+      code: code,
+      name: String(vals[i][COL.NAME - 1] || '').trim(),
+      org: String(vals[i][COL.ORG - 1] || '').trim()
+    };
+    if (rec.name) return rec;
+    if (!fallback) fallback = rec;
+  }
+  return fallback || out;
+}
+
+/* 테스트 이메일 1통 (시트의 [메일발송] 상태는 건드리지 않음) */
+function menuSendTestEmail() {
+  var ui = SpreadsheetApp.getUi();
+  var r = ui.prompt('테스트 이메일 1통 보내기',
+    '받을 이메일 주소를 입력하세요. (예: 지현님 네이버 메일)\n' +
+    '실제 응답자에게 가는 것과 같은 제목·본문·발신자로 1통만 보냅니다. [메일발송] 상태는 바뀌지 않습니다.',
+    ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  var to = r.getResponseText().trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+    ui.alert('이메일 주소를 확인해 주세요.\n입력값: ' + (to || '(비어 있음)'));
+    return;
+  }
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ensureCodes_(ss);
+  var pick = firstUnusedCode_(sh);
+  var code = pick.code || 'HC-TEST-0000';
+  try {
+    sendGuideMail_(pick.name, pick.org, code, to);
+    ui.alert('테스트 발송 완료',
+      to + ' 으로 1통을 보냈습니다.\n' +
+      '사용한 코드: ' + code + (pick.code ? '' : ' (예시 코드)') + '\n' +
+      '오늘 남은 메일 한도: ' + Math.max(MailApp.getRemainingDailyQuota(), 0) + '통\n\n' +
+      '받은편지함과 스팸함을 함께 확인해 주세요. 모습이 괜찮으면 [안내 이메일 일괄 발송…]을 실행하시면 됩니다.',
+      ui.ButtonSet.OK);
+  } catch (err) {
+    ui.alert('테스트 발송 실패',
+      '오류: ' + ((err && err.message) ? err.message : String(err)) + '\n' +
+      '오늘 남은 메일 한도: ' + Math.max(MailApp.getRemainingDailyQuota(), 0) + '통',
+      ui.ButtonSet.OK);
+  }
+}
+
+/* 안내 이메일 일괄 발송 */
+function menuSendEmails() {
+  var ui = SpreadsheetApp.getUi();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ensureCodes_(ss);
+  var last = sh.getLastRow();
+  if (last < 2) {
+    ui.alert('안내 이메일 일괄 발송', '발송할 대상이 없습니다.\ncodes 시트에 코드·이메일이 있는 행이 있어야 합니다.', ui.ButtonSet.OK);
+    return;
+  }
+
+  var vals = sh.getRange(2, 1, last - 1, CODE_HEADERS.length).getValues();
+  var targets = [];
+  for (var i = 0; i < vals.length; i++) {
+    var code = cleanCode_(vals[i][COL.CODE - 1]);
+    if (!code) continue;
+    var status = String(vals[i][COL.STATUS - 1] || '').trim();
+    if (status !== '미사용') continue;
+    var email = String(vals[i][COL.EMAIL - 1] || '').trim();
+    if (email.indexOf('@') < 0) continue;
+    var sent = String(vals[i][COL.MAIL_SENT - 1] || '').trim();
+    if (sent && sent.indexOf('실패') !== 0) continue;
+    targets.push({
+      row: i + 2,
+      code: code,
+      email: email,
+      name: String(vals[i][COL.NAME - 1] || '').trim(),
+      org: String(vals[i][COL.ORG - 1] || '').trim()
+    });
+  }
+
+  if (!targets.length) {
+    ui.alert('안내 이메일 일괄 발송',
+      '발송할 대상이 없습니다.\n\n' +
+      '대상은 다음을 모두 만족하는 행만 고릅니다.\n' +
+      '· 상태가 「미사용」\n· 이메일 주소가 있음\n· [메일발송] 칸이 비어 있거나 「실패」로 시작',
+      ui.ButtonSet.OK);
+    return;
+  }
+
+  var quota = MailApp.getRemainingDailyQuota();
+  if (quota < targets.length) {
+    ui.alert('발송 한도 부족',
+      '대상: ' + targets.length + '명\n오늘 남은 메일 한도: ' + quota + '통\n\n' +
+      '한도가 모자라 발송을 시작하지 않았습니다. 내일 다시 실행하거나 대상을 줄여 주세요.',
+      ui.ButtonSet.OK);
+    return;
+  }
+
+  var first = targets[0];
+  var sample = first.name ? first.name + ' (' + first.email + ')' : first.email;
+  var res = ui.alert('안내 이메일 일괄 발송',
+    '대상: ' + targets.length + '명 (예: ' + sample + ')\n' +
+    '오늘 남은 메일 한도: ' + quota + '통\n\n' +
+    '발송을 진행할까요?',
+    ui.ButtonSet.OK_CANCEL);
+  if (res !== ui.Button.OK) return;
+
+  var ok = 0, fail = 0, failList = [];
+  var stamp = formatNow_();
+  for (var t = 0; t < targets.length; t++) {
+    var tg = targets[t];
+    try {
+      sendGuideMail_(tg.name, tg.org, tg.code, tg.email);
+      sh.getRange(tg.row, COL.MAIL_SENT).setValue('발송완료 (' + stamp + ')');
+      ok++;
+    } catch (err) {
+      var msg = (err && err.message) ? err.message : String(err);
+      sh.getRange(tg.row, COL.MAIL_SENT).setValue('실패: ' + msg.slice(0, 200));
+      fail++;
+      if (failList.length < 10) failList.push(tg.email);
+    }
+    if (t < targets.length - 1) Utilities.sleep(600);
+  }
+
+  var summary = '성공 ' + ok + '건, 실패 ' + fail + '건\n';
+  if (fail) {
+    summary += '\n실패한 주소: ' + failList.join(', ') + (fail > failList.length ? ' 외' : '') +
+      '\n[메일발송] 칸이 「실패」인 행은 다시 실행하면 재발송됩니다.';
+  } else {
+    summary += '\n오늘 남은 메일 한도: ' + Math.max(MailApp.getRemainingDailyQuota(), 0) + '통';
+  }
+  ui.alert('안내 이메일 일괄 발송 완료', summary, ui.ButtonSet.OK);
+}
+
 function menuHelp() {
   var ui = SpreadsheetApp.getUi();
   ui.alert('정년퇴직 진단 관리 · 사용 안내',
@@ -609,6 +885,10 @@ function menuHelp() {
     '2) 명단에 코드 채우기\n   이름·이메일·연락처를 붙여넣은 시트에서 실행하면 빈 코드 칸을 자동으로 채웁니다.\n\n' +
     '3) 응답자는 웹앱 첫 화면에서 코드를 입력합니다.\n   영역이 끝날 때마다 자동 저장되어 다른 기기에서 이어서 할 수 있습니다.\n\n' +
     '4) 최종 제출 시 완료시각과 열람만료일(기본 7일)이 기록되고, [관리자링크]로 언제든 리포트를 열 수 있습니다.\n\n' +
-    '5) 열람 기간은 설정 시트의 EXPIRE_DAYS로 전체 기본값을, [완료 건 열람 기간 연장…]으로 건별 값을 바꿉니다.',
+    '5) 열람 기간은 설정 시트의 EXPIRE_DAYS로 전체 기본값을, [완료 건 열람 기간 연장…]으로 건별 값을 바꿉니다.\n\n' +
+    '6) 안내 이메일\n   먼저 [테스트 이메일 1통 보내기…]로 내 메일함에서 모습을 확인한 뒤 [안내 이메일 일괄 발송…]을 실행합니다.\n' +
+    '   대상은 상태 「미사용」·이메일 있음·[메일발송] 비어 있음(또는 「실패」)인 행입니다.\n' +
+    '   성공하면 [메일발송]에 발송시각이, 실패하면 「실패: 사유」가 적힙니다.\n' +
+    '   보낸 뒤 0.6초 간격으로 천천히 발송하며, 웹앱 재배포는 필요 없습니다.',
     ui.ButtonSet.OK);
 }
