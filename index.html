@@ -371,8 +371,10 @@ select.big:focus{outline:none;border-color:var(--point);box-shadow:0 0 0 3px rgb
   --fs:16.8px;
   font-size:var(--fs);line-height:1.62;color:#3F4249;
   background:#fff;border:1px solid var(--line);border-radius:18px;
-  padding:1.9em 2em 1.9em;margin:16px 12px;position:relative
+  padding:1.9em 2em 1.9em;margin:16px 12px;position:relative;
+  display:flex;flex-direction:column
 }
+.page > *{flex-shrink:0}
 .doc-top{display:flex;justify-content:space-between;gap:10px;font-size:calc(var(--fs)*.82);color:#8A9088;
   border-bottom:1px solid #EEEFE8;padding-bottom:.5em;margin-bottom:1.1em;letter-spacing:.01em}
 h1.rp{font-size:calc(var(--fs)*1.95);color:var(--ink);letter-spacing:-.03em;margin:0 0 .35em;line-height:1.26;font-weight:800}
@@ -455,7 +457,7 @@ table.rt tr:nth-child(even) td{background:#FCFCF9}
 .dom dt{font-weight:800;color:#6B7280;font-size:calc(var(--fs)*.85);padding-top:.1em}
 .dom dd{margin:0;line-height:1.65;color:#3F4249}
 .muted{color:#8A9088;font-size:calc(var(--fs)*.86);line-height:1.6}
-.pfoot{margin-top:1.1em;padding-top:.5em;border-top:1px solid #E7E8E1;text-align:center;
+.pfoot{margin-top:auto;padding-top:.5em;border-top:1px solid #E7E8E1;text-align:center;
   font-size:calc(var(--fs)*.82);color:#8A9088;font-weight:800;letter-spacing:.06em}
 .pfoot .pn{display:inline-block;min-width:2.4em}
 
@@ -826,7 +828,8 @@ h1.cov-title em{font-style:normal;color:#2F6A61}
   .page{
     --fs:11.5pt;font-size:11.5pt;line-height:1.52;
     border:0;border-radius:0;margin:0;padding:0 0 1mm;box-shadow:none;
-    break-after:page;page-break-after:always;background:#fff;color:#1A1B1F
+    break-after:page;page-break-after:always;background:#fff;color:#1A1B1F;
+    display:flex;flex-direction:column;height:264mm
   }
   .page:last-of-type{break-after:auto;page-break-after:auto}
   /* 표지: A4 한 장에 정확히 (본문 영역 182×267mm 중 264mm 사용) */
@@ -894,17 +897,17 @@ h1.cov-title em{font-style:normal;color:#2F6A61}
   .q1 .none{font-size:9.6pt}
   .bar2{background:#EAEBE4}
   .bar2 i{background:#3F8278}
-  .dom{padding:.3em .9em .25em;margin-bottom:0;border-color:#D8DAD2}
+  .dom{padding:.7em .95em .7em;margin-bottom:5mm;border-color:#D8DAD2}
   .dom .hd .t{font-size:12.6pt}
   .dom .hd{margin-bottom:.42em}
   .dom .hd .t span{font-size:9.6pt}
   .dom .hd .s{font-size:10pt}
   .dom .hd .s b{font-size:14pt}
-  .dom dl{font-size:10pt;grid-template-columns:4.6em 1fr;row-gap:.25em}
+  .dom dl{font-size:10pt;grid-template-columns:4.6em 1fr;row-gap:.95em}
   .dom dt{font-size:9.2pt}
   .dom dd{line-height:1.55}
-  .kwchart{background:#fff;border-color:#E2E4DA;padding:.25em .5em}
-  .kwrow{min-height:.98em}
+  .kwchart{background:#fff;border-color:#E2E4DA;padding:.45em .6em}
+  .kwrow{min-height:1.2em}
   .kwl{flex-basis:7.2em;font-size:9.2pt}
   .kwh{display:flex;justify-content:space-between;align-items:center;font-size:9.2pt;margin-bottom:.2em}
   .kwscale,.kwv{font-size:9pt}
@@ -916,8 +919,8 @@ h1.cov-title em{font-style:normal;color:#2F6A61}
   .info{margin-top:.1em;padding-top:.08em}
   .infotxt{font-size:9.8pt;line-height:1.5}
   .infotxt b{font-size:9.4pt}
-  .interp{font-size:10pt;line-height:1.46;margin-top:.1em;padding-top:.1em}
-  .interp p + p{margin-top:.18em}
+  .interp{font-size:10pt;line-height:1.5;margin-top:.9em;padding-top:.6em}
+  .interp p + p{margin-top:.4em}
   .sumgrid{gap:.45em}
   .sumcard{padding:.45em .65em .5em;border-color:#D8DAD2}
   .sumcard .sh b{font-size:10.8pt}
@@ -1021,7 +1024,7 @@ h1.cov-title em{font-style:normal;color:#2F6A61}
   .hintbox .hint-t{font-size:10.4pt}
   .hintbox li{font-size:9.1pt;line-height:1.5}
   .simp{font-size:9pt}
-  .domtop{margin-bottom:.3em}
+  .domtop{margin-bottom:.55em}
   .domtop .t{font-size:12.5pt}
   .domtop .t span{font-size:9.4pt}
   .domscore{gap:3mm}
@@ -1030,14 +1033,14 @@ h1.cov-title em{font-style:normal;color:#2F6A61}
   .ds .k{font-size:8pt}
   .ds .u{font-size:8.4pt}
   .ds .lv{font-size:8pt}
-  .dombody{grid-template-columns:52% 1fr;column-gap:4mm}
+  .dombody{grid-template-columns:52% 1fr;column-gap:6mm;align-items:center}
   .qrbox{flex:0 0 24mm;padding:2mm 1.8mm;border-color:#D8DAD2}
   .qrbox .lbl{font-size:8.4pt}
   table.prio{font-size:9.6pt}
   table.prio th{font-size:8.6pt}
   table.prio td{padding:.55em .55em}
   .muted{font-size:9.2pt;color:#8A9088;line-height:1.55}
-  .pfoot{font-size:9pt;margin-top:.5em;padding-top:2mm;border-top:1px solid #D8DAD2;text-align:center;color:#8A9088}
+  .pfoot{font-size:9pt;margin-top:auto;padding-top:2mm;border-top:1px solid #D8DAD2;text-align:center;color:#8A9088}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
@@ -2638,45 +2641,45 @@ var STRENGTH_LINE = {
 /* ---------- 영역별 해석 (점수 구간 · 응답 패턴 · 50대 후반의 의미) ---------- */
 var INTERP = {
   job:{
-    hi:'일의 방향과 서류·인맥이 함께 서 있어, 퇴직 후 첫 1년이 빠르게 움직일 수 있는 상태입니다. 다만 자리가 있다는 이유로 조건을 서두르면 낮은 처우에 오래 묶이니, 첫 제안은 조건표로 비교해 보십시오. 이 단계의 과제는 더 갖추는 일이 아니라 먼저 제안하는 쪽에 서는 것입니다.',
-    mid:'무엇을 할지 방향은 잡혔으나 서류·자격·소개망 중 한두 가지가 비어 있습니다. 새 진로를 더 고민하기보다 정한 방향의 증빙을 3개월 안에 채우는 편이 훨씬 빠릅니다. 흔한 지연은 자격 공부를 늘리며 지원 시기를 미루는 것이니, 배움과 지원을 함께 시작하십시오.',
-    low:'일을 계속하겠다는 뜻은 있으나 시장에 보여 줄 준비가 아직 시작 단계입니다. 이대로 퇴직하면 첫 6개월을 정보를 모으는 데 쓰게 되니, 중장년내일센터 상담 한 번으로 방향과 서류를 함께 잡으십시오. 준비는 정보를 더 모으는 일이 아니라, 서류 한 장과 약속 하나를 만드는 일에서 시작됩니다.',
-    bot:'소득과 하루의 구조를 좌우하는 축인데, 손대기 어려워 미뤄 둔 상태입니다. 큰 결정은 잠시 미루고, 하고 싶은 일·할 수 있는 일 각 5개 적기와 상담 예약 두 가지만 이번 달에 해 보십시오. 방향이 서지 않으면 다른 영역의 준비도 흩어지므로, 여기가 출발점입니다.',
+    hi:'일의 방향과 서류·인맥이 함께 서 있어, 퇴직 후 첫 1년이 빠르게 움직일 수 있습니다. 더 갖추기보다 먼저 제안하는 쪽에 서십시오.',
+    mid:'방향은 잡혔으나 서류·자격·소개망 중 한두 가지가 비어 있습니다. 정한 방향의 증빙을 3개월 안에 채우는 편이 훨씬 빠릅니다.',
+    low:'일을 계속할 뜻은 있으나 시장에 보여 줄 준비가 시작 단계입니다. 정보를 더 모으기보다 서류 한 장과 상담 약속 하나를 먼저 만드십시오.',
+    bot:'소득과 하루의 구조를 좌우하는 축인데 손대기 어려워 미뤄 둔 상태입니다. 방향이 서지 않으면 다른 영역도 흩어지므로 여기가 출발점입니다.',
     why:'50대 후반에는 같은 경력도 채용의 문이 좁아지고, 마지막 근무 연도의 인맥이 가장 값진 자산이 됩니다. 그 인맥은 퇴직과 함께 줄어듭니다.'
   },
   self:{
-    hi:'자기이해와 학습 습관이 함께 자리 잡아, 변화가 와도 방향을 다시 잡을 힘이 있습니다. 배운 것을 올해 한 가지 실행 결과로 남겨 두면 다음 단계가 열립니다. 배움이 성과로 이어지는 경험을 한 번 만들어 두면, 퇴직 후에도 배움을 계속할 이유가 생깁니다.',
-    mid:'나를 아는 힘은 있으나, 그것을 퇴직 후의 모습과 학습 계획으로 옮기는 데서 멈춰 있습니다. 더 많이 배우기보다 무엇을 위해 배우는지를 한 문장으로 정하고, 그 문장에 맞는 과정 하나만 고르십시오. 계획 없는 학습은 시간만 쓰고 방향은 남기지 못합니다.',
-    low:'강점·가치·비전의 정리가 얕고 최근 1년의 학습도 뜸했습니다. 시간이 생겨도 무엇을 할지 모르는 상태가 오래 갈 수 있으니, 관심 강좌 하나와 ‘퇴직 5년 뒤 나의 하루’를 그려 보는 것부터 시작하십시오. 이 영역은 돈이 들지 않고 오늘 시작할 수 있습니다.',
-    bot:'이 영역이 비면 여가·관계·건강의 계획도 남의 것을 따라가게 됩니다. 무엇을 하고 싶고 무엇을 잘하는지 모르는 채로 시간이 늘어나면, 퇴직 후의 공백이 길어집니다. 강점 5가지와 가치 3개를 적는 정리부터 하고, 변화 관리·심리 상담을 함께 받아 보십시오.',
+    hi:'자기이해와 학습 습관이 함께 자리 잡아 변화가 와도 방향을 다시 잡을 힘이 있습니다. 배운 것을 올해 실행 결과 하나로 남겨 두십시오.',
+    mid:'나를 아는 힘은 있으나 퇴직 후의 모습과 학습 계획으로 옮기는 데서 멈춰 있습니다. 무엇을 위해 배우는지 한 문장으로 정하십시오.',
+    low:'강점·가치·비전의 정리가 얕고 최근 1년의 학습도 뜸했습니다. 관심 강좌 하나와 ‘퇴직 5년 뒤 나의 하루’부터 시작하십시오.',
+    bot:'이 영역이 비면 여가·관계·건강의 계획도 남의 것을 따라가게 됩니다. 강점 5가지와 가치 3개를 적는 정리부터 하십시오.',
     why:'직함이 사라진 자리에 무엇을 세울지 준비한 사람이, 퇴직 전후의 흔들림을 상실이 아니라 시작으로 바꿉니다.'
   },
   family:{
-    hi:'배우자와의 대화, 집안일, 직장 밖 인맥과 지역 활동이 함께 서 있어 고립될 위험이 낮습니다. 자주 보는 사람에서 함께 하는 일이 있는 사람으로 한두 명만 바꿔도 퇴직 후 만족도가 달라집니다. 지금의 관계를 ‘무엇을 함께 하는가’로 다시 묶어 두십시오.',
-    mid:'가까운 가족과의 관계는 유지되나 직장 밖 지지자와 정기 모임이 얇습니다. 직장 중심의 관계는 퇴직과 함께 빠르게 줄어드니, 모임 하나와 털어놓을 사람 두 명을 지금 정해 두십시오. 관계는 시간이 아니라 반복되는 만남으로 유지됩니다.',
-    low:'가족과의 대화·집안일·직장 밖 관계 중 여러 곳이 비어 있습니다. 퇴직 후에는 대화의 양과 상대가 갑자기 달라지므로, 준비 없이 지나가면 부부 갈등이나 고립으로 이어지기 쉽습니다. 배우자와 하루 시간표를 함께 그리고, 지역 활동 하나를 이번 달에 찾아가 보십시오.',
-    bot:'관계가 비면 외로움이 건강과 여가까지 끌어내립니다. 넓히기보다 가까운 한 사람과의 대화를 먼저 회복하십시오. 주 1회 30분 가족 대화를 달력에 넣고, 가족센터 상담(1577-9337)이나 1365 봉사로 집 밖의 접점을 하나 만드십시오.',
+    hi:'배우자와의 대화, 집안일, 직장 밖 인맥과 지역 활동이 함께 서 있어 고립될 위험이 낮습니다. 관계를 ‘무엇을 함께 하는가’로 다시 묶어 두십시오.',
+    mid:'가까운 가족과의 관계는 유지되나 직장 밖 지지자와 정기 모임이 얇습니다. 모임 하나와 털어놓을 사람 두 명을 지금 정해 두십시오.',
+    low:'가족과의 대화·집안일·직장 밖 관계 중 여러 곳이 비어 있습니다. 배우자와 하루 시간표를 함께 그리고 지역 활동 하나를 찾아가 보십시오.',
+    bot:'관계가 비면 외로움이 건강과 여가까지 끌어내립니다. 넓히기보다 가까운 한 사람과의 대화를 먼저 회복하십시오.',
     why:'직장 인맥은 퇴직 후 1년 안에 절반이 사라집니다. 지금 관계를 직장 밖으로 옮겨 두는 일이 노후의 외로움을 막습니다.'
   },
   health:{
-    hi:'검진·운동·수면·마음이 고르게 서 있어 새 활동을 시작할 체력과 회복력이 있습니다. 같은 습관도 50대 후반에는 효과가 달라지므로, 검진 수치를 기록으로 남겨 두십시오. 지금의 균형이 다른 영역의 준비를 가능하게 하는 토대입니다.',
-    mid:'건강에 대한 인식과 실제 습관 사이에 간격이 있습니다. 운동이나 검진 중 하나는 하고 있으나 수면·식사·음주·정서 중 일부가 비어 있으니, 새 운동을 늘리기보다 하는 것을 주 3회·시간 고정으로 만드십시오. 이 단계에서 중요한 것은 강도가 아니라 지속입니다.',
-    low:'검진·운동·수면·정서 중 여러 항목이 관리되지 않고 있습니다. 이대로 퇴직하면 늘어난 시간이 생활 리듬을 무너뜨려 1~2년 안에 만성질환이 드러나기 쉽습니다. 올해 검진 결과에서 확인할 수치 3개를 적고, 걷기 30분을 주 3회 요일과 시간으로 정해 보십시오.',
-    bot:'다른 준비를 해도 그것을 누릴 체력이 없다는 뜻입니다. 계획을 늘리기보다 수면·식사·걷기로 몸의 기본을 되돌리십시오. 보건소 건강증진 프로그램과 국민체력100 무료 측정을 쓰고, 우울감이 2주 넘게 이어지면 전문 상담을 받으십시오.',
+    hi:'검진·운동·수면·마음이 고르게 서 있어 새 활동을 시작할 체력과 회복력이 있습니다. 검진 수치를 기록으로 남겨 두십시오.',
+    mid:'건강에 대한 인식과 실제 습관 사이에 간격이 있습니다. 새 운동을 늘리기보다 하는 것을 주 3회·시간 고정으로 만드십시오.',
+    low:'검진·운동·수면·정서 중 여러 항목이 관리되지 않고 있습니다. 늘어난 시간이 생활 리듬을 무너뜨리기 전에 수치 3개와 걷기 30분부터 정하십시오.',
+    bot:'다른 준비를 해도 그것을 누릴 체력이 없다는 뜻입니다. 계획을 늘리기보다 수면·식사·걷기로 몸의 기본을 되돌리십시오.',
     why:'퇴직 후 10년의 활동량은 50대 후반에 만든 습관이 정합니다. 지금의 검진·운동·수면이 은퇴 후 활동의 폭을 그대로 결정합니다.'
   },
   leisure:{
-    hi:'혼자와 함께 즐기는 활동, 퇴직 후 시간 계획, 여가 비용까지 갖춰져 늘어난 시간이 활력이 되는 상태입니다. 여가 비용이 생활비 계획과 따로 놀지 않는지만 한 번 맞춰 보십시오. 여기서 만든 활동은 관계와 건강을 함께 받쳐 줍니다.',
-    mid:'취미는 있으나 퇴직 후 늘어날 시간의 계획과 비용 반영이 약합니다. 주말의 여가를 평일로 옮겨 보면 준비가 얼마나 더 필요한지 드러납니다. 1년 이상 이어갈 취미 하나를 정해 첫 모임을 예약하고, 월 예상 비용을 생활비에 넣어 보십시오.',
-    low:'꾸준한 취미와 퇴직 후 시간 계획이 아직 자리 잡지 않았습니다. 일이 사라진 자리를 채우지 않으면 이후의 시간이 길고 무겁게 느껴집니다. 혼자 할 수 있는 활동 3가지를 적고, 평생학습관·문화센터 강좌 하나를 이번 달에 신청해 보십시오.',
-    bot:'여가가 비면 퇴직 후의 시간이 곧 고립과 무기력으로 이어집니다. 새로 배우기보다 예전에 즐겼던 일 하나를 다시 꺼내는 것으로 충분합니다. 퇴직 후 일주일 시간표를 그리고, 50플러스포털이나 평생학습관에서 첫 강좌를 신청하십시오.',
+    hi:'혼자와 함께 즐기는 활동, 시간 계획, 여가 비용까지 갖춰져 늘어난 시간이 활력이 되는 상태입니다. 여가 비용만 생활비 계획과 맞춰 보십시오.',
+    mid:'취미는 있으나 퇴직 후 늘어날 시간의 계획과 비용 반영이 약합니다. 1년 이상 이어갈 취미 하나를 정해 첫 모임을 예약하십시오.',
+    low:'꾸준한 취미와 퇴직 후 시간 계획이 아직 자리 잡지 않았습니다. 혼자 할 수 있는 활동 3가지를 적고 강좌 하나를 신청해 보십시오.',
+    bot:'여가가 비면 퇴직 후의 시간이 곧 고립과 무기력으로 이어집니다. 새로 배우기보다 예전에 즐겼던 일 하나를 다시 꺼내는 것으로 충분합니다.',
     why:'퇴직 후 하루는 8~10시간이 비어 있는 상태로 시작됩니다. 그 시간을 미리 채운 사람만이 여가를 의미 있는 시간으로 씁니다.'
   },
   money:{
-    hi:'수입·지출·순자산·연금·공백기 대책이 숫자로 서 있어 노후의 불안이 가장 작습니다. 다른 영역의 선택을 돈 걱정 없이 할 수 있으니, 매년 표를 갱신하고 배우자와 함께 보십시오. 숫자는 한 번 맞춘 뒤 방치하면 금방 어긋납니다.',
-    mid:'생활비와 연금 같은 큰 항목은 파악했으나 순자산·부채·비상자금·운용 방향 중 일부가 비어 있습니다. 수익률보다 퇴직부터 연금 수령까지의 연도별 현금흐름표 한 장이 먼저입니다. 그것이 서면 다른 결정의 기준이 생깁니다.',
-    low:'수입·지출이나 연금·생활비 같은 핵심 항목의 파악이 부족합니다. 소득이 끊긴 뒤 지출 구조를 처음 보면 작은 변화에도 계획이 흔들립니다. 최근 3개월 내역으로 월 지출을 정리하고, 국민연금 예상 수령액과 시기를 조회해 적어 두십시오.',
-    bot:'퇴직 후 첫 1~2년이 가장 위험한 상태입니다. 투자·창업·큰 이사 같은 결정을 미루고, 국민연금공단 무료 상담으로 현재를 숫자로 확인하십시오. 6개월치 생활비 비상자금 목표를 세우면, 다른 결정을 판단할 기준이 생깁니다.',
+    hi:'수입·지출·순자산·연금·공백기 대책이 숫자로 서 있어 노후의 불안이 가장 작습니다. 매년 표를 갱신하고 배우자와 함께 보십시오.',
+    mid:'생활비와 연금은 파악했으나 순자산·부채·비상자금 중 일부가 비어 있습니다. 퇴직부터 연금 수령까지의 현금흐름표 한 장이 먼저입니다.',
+    low:'수입·지출이나 연금·생활비 같은 핵심 항목의 파악이 부족합니다. 최근 3개월 내역으로 월 지출을 정리하고 연금 예상액을 조회하십시오.',
+    bot:'퇴직 후 첫 1~2년이 가장 위험한 상태입니다. 투자·창업·큰 이사는 미루고, 6개월치 생활비 비상자금 목표부터 세우십시오.',
     why:'정년퇴직부터 국민연금 수령까지 5~10년의 소득 공백이 가장 큰 재무 위험입니다. 그 기간을 버틸 현금흐름이 노후 30년의 출발점입니다.'
   }
 };
@@ -2945,19 +2948,19 @@ function computeResult(a){
     var lows = its.filter(function(x){ return x.s === minS; }).slice(0, 3);
     var good = '';
     if(five.length){
-      good = '5점 문항 ' + five.length + '개(' + five.slice(0, 3).map(function(x){ return x.short; }).join('·') + (five.length > 3 ? ' 등' : '') + ') · 4점 ' + four.length + '개.';
+      good = '5점 문항 ' + five.length + '개(' + five.slice(0, 3).map(function(x){ return x.short; }).join('·') + (five.length > 3 ? ' 등' : '') + ')' + (four.length ? ' · 4점 ' + four.length + '개' : '') + '.';
     } else if(four.length){
-      good = '5점 문항은 아직 없고, 4점 ' + four.length + '개(' + four.slice(0, 3).map(function(x){ return x.short; }).join('·') + (four.length > 3 ? ' 등' : '') + ').';
+      good = '4점 문항 ' + four.length + '개(' + four.slice(0, 3).map(function(x){ return x.short; }).join('·') + (four.length > 3 ? ' 등' : '') + ').';
     } else {
-      good = '아직 4점 이상 문항이 없습니다. 지금은 출발점을 확인하는 단계입니다.';
+      good = '4점 이상 문항이 아직 없습니다.';
     }
     var watch = '';
     if(minS <= 3){
-      watch = minS + '점 문항은 ' + lows.map(refOf).join(', ') + '입니다. ' + BENEFIT[d.key] + '.';
+      watch = '가장 낮은 ' + minS + '점 · ' + lows.map(function(x){ return x.short + '(' + x.no + ')'; }).join(', ') + '.';
     } else if(minS === 4){
-      watch = '4점 미만 문항이 없습니다. 이 영역은 지금 수준을 유지하면서 다른 영역과의 균형을 점검해 보세요.';
+      watch = '4점 미만 문항이 없습니다. 지금 수준을 유지하며 균형을 보십시오.';
     } else {
-      watch = '8문항이 모두 5점입니다. 이 영역은 강점으로 활용하고, 다른 영역에 시간을 옮겨 보세요.';
+      watch = '8문항 모두 5점입니다. 강점으로 활용하십시오.';
     }
     if(d.key === 'money' && q21.indexOf('소득·생활비') >= 0) watch += (q21[0] === '소득·생활비' ? ' 퇴직 후 걱정 1순위가 \'소득·생활비\'입니다.' : ' 퇴직 후 걱정으로 \'소득·생활비\'를 고르셨습니다.');
     if(d.key === 'health' && q21.indexOf('건강') >= 0) watch += ' 퇴직 후 걱정으로 \'건강\'을, 받고 싶은 지원으로 ' + (q22.indexOf('건강 관리') >= 0 ? '\'건강 관리\'를 고르셨습니다.' : '건강 관련 지원은 고르지 않으셨습니다.');
@@ -2968,7 +2971,7 @@ function computeResult(a){
     if(sel && sel.key === d.key && d.pct1 >= 60 && minS >= 4){
       watch += ' 이 영역을 가장 먼저 준비하고 싶다고 하셨으므로, 더 채우고 싶은 부분이 무엇인지 상담에서 확인합니다.';
     }
-    var tips = asc.slice(0, 2).map(function(x){ return x.tip; }).filter(Boolean);
+    var tips = asc.slice(0, 1).map(function(x){ return x.tip; }).filter(Boolean);
     var linkItem = asc.filter(function(x){ return x.link; })[0];
     var org = linkItem ? linkItem.link : DOMAINS[d.di].org;
     return { di:d.di, key:d.key, name:d.name, slogan:d.slogan, pct:d.pct, level:d.level, imp:d.imp, scores:d.scores,
@@ -3406,10 +3409,6 @@ function renderReport(){
       + '<div class="kwgrid">' + rows + '</div>'
       + '</div>';
   }
-  function infoBlock(key){
-    var info = AREA_INFO[key] || { help:'' };
-    return '<div class="info"><div class="infotxt"><b>지원 창구</b>' + esc(info.help) + '</div></div>';
-  }
   function interpBlock(c){
     var t = INTERP[c.key] || INTERP.job;
     var alt = INTERP_ALT[c.key] || {};
@@ -3426,7 +3425,6 @@ function renderReport(){
       + '</div>';
   }
   function cardHtml(c){
-    var key = DOMAINS[c.di] ? DOMAINS[c.di].key : '';
     return '<div class="dom">'
       + '<div class="domtop">'
       +   '<div class="t">' + esc(c.name) + '<span>' + esc(c.slogan) + '</span></div>'
@@ -3442,7 +3440,6 @@ function renderReport(){
       + '<dt>실천 제안</dt><dd>' + c.tips.join(' · ') + '</dd></dl>'
       + '</div>'
       + interpBlock(c)
-      + infoBlock(key)
       + '</div>';
   }
   var p4 = head()
