@@ -435,6 +435,7 @@ table.rt tr:nth-child(even) td{background:#FCFCF9}
 .q1 b{display:block;font-size:calc(var(--fs)*.98);margin-bottom:.45em;line-height:1.45;color:var(--ink);font-weight:800}
 .q1 b span{font-weight:600;color:#5E6360;font-size:calc(var(--fs)*.84);display:block;margin-top:.1em}
 .q1 .none{font-size:calc(var(--fs)*.88);color:#8A9088}
+.q1 .qhint{margin:.55em 0 0;padding-top:.45em;border-top:1px dashed #DDE0D4;font-size:calc(var(--fs)*.86);color:#4B4F58;line-height:1.6;font-weight:500}
 
 .note{background:var(--bg);border:1px solid #EDEEE7;border-left:4px solid var(--accent);
   padding:.7em 1em;border-radius:10px;font-size:calc(var(--fs)*.95);margin-bottom:.6em;line-height:1.72;color:#3F4249}
@@ -449,12 +450,14 @@ table.rt tr:nth-child(even) td{background:#FCFCF9}
 .dom .hd .t span{display:block;font-weight:600;color:#6B7280;font-size:calc(var(--fs)*.85);margin-top:.15em;letter-spacing:0}
 .dom .hd .s{font-size:calc(var(--fs)*.9);color:#5E6360;white-space:nowrap;padding-top:.2em}
 .dom .hd .s b{font-size:calc(var(--fs)*1.5);color:var(--point);margin-right:.05em;font-weight:800}
-.dombody{display:grid;grid-template-columns:40% 1fr;column-gap:1em;align-items:start}
+.dombody{display:grid;grid-template-columns:50% 1fr;column-gap:1.05em;align-items:start}
 .dom dl{margin:0;display:grid;grid-template-columns:4.4em 1fr;row-gap:.4em;column-gap:.5em;font-size:calc(var(--fs)*.92)}
 .dom dt{font-weight:800;color:#6B7280;font-size:calc(var(--fs)*.85);padding-top:.1em}
 .dom dd{margin:0;line-height:1.65;color:#3F4249}
 .muted{color:#8A9088;font-size:calc(var(--fs)*.86);line-height:1.6}
-.pfoot{display:flex;justify-content:space-between;gap:10px;margin-top:1.1em;padding-top:.6em;border-top:1px solid #F0F1EA;font-size:calc(var(--fs)*.8);color:#A2A79E}
+.pfoot{margin-top:1.1em;padding-top:.5em;border-top:1px solid #E7E8E1;text-align:center;
+  font-size:calc(var(--fs)*.82);color:#8A9088;font-weight:800;letter-spacing:.06em}
+.pfoot .pn{display:inline-block;min-width:2.4em}
 
 table.ws td{height:2.8em}
 .wsline{border-bottom:1px solid var(--line);height:2.4em}
@@ -475,7 +478,8 @@ table.plan .hint{display:block;font-size:calc(var(--fs)*.82);color:#B0B5AA;font-
 .plan-extra{display:grid;grid-template-columns:1.35fr 1fr;gap:.7em;margin-top:.8em}
 .plan-box{border:1px solid #D8DAD2;border-radius:10px;padding:.6em .8em .7em;background:#fff}
 .plan-box b{display:block;font-size:calc(var(--fs)*.86);color:#5E6360;font-weight:800;margin-bottom:.35em}
-.plan-box .lines{background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.9em - 1px),#EFF0E8 calc(1.9em - 1px),#EFF0E8 1.9em);height:calc(1.9em*3)}
+.plan-box .lines{display:block;margin-top:.2em}
+.lines .ln{display:block;height:1.9em;border-bottom:1px solid #E2E4DA}
 .plan-check{display:grid;grid-template-columns:1fr 1fr;gap:.25em .8em;margin:.2em 0 0;padding:0;list-style:none}
 .plan-check li{font-size:calc(var(--fs)*.84);color:#4B4F58;line-height:1.9;display:flex;gap:.45em;align-items:baseline}
 .plan-check li::before{content:"☐";font-size:1.15em;color:#8A9088;line-height:1}
@@ -558,7 +562,7 @@ table.lv .stg{font-weight:800;color:var(--point)}
 .kwscale{font-weight:600;color:#A2A79E;font-size:calc(var(--fs)*.8)}
 .kwgrid{display:grid;grid-auto-flow:row;grid-template-columns:1fr;gap:.05em}
 .kwrow{display:flex;align-items:center;gap:.35em;min-height:1.35em}
-.kwl{flex:0 0 7.8em;font-size:calc(var(--fs)*.8);color:#545862;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kwl{flex:0 0 6.6em;font-size:calc(var(--fs)*.8);color:#545862;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kwb{flex:1;height:.42em;background:#E7E9E0;border-radius:3px;overflow:hidden;min-width:1em}
 .kwb i{display:block;height:100%;background:#C2C8B8;border-radius:3px}
 .kwv{flex:none;width:1.15em;text-align:right;font-size:calc(var(--fs)*.8);font-weight:700;color:#8A9088}
@@ -594,6 +598,104 @@ table.lv .stg{font-weight:800;color:var(--point)}
 .baseinfo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.3em .9em;border:1px solid var(--line);border-radius:11px;padding:.6em .9em;margin-bottom:.9em;font-size:calc(var(--fs)*.9);color:#3F4249}
 .baseinfo b{color:#6B7280;font-weight:800;margin-right:.4em;font-size:calc(var(--fs)*.82)}
 .baseinfo .wide{grid-column:span 2}
+
+/* --- 리포트 안내: 구성 · 이 진단이 보는 것 --- */
+.mt{margin-top:1.15em !important}
+.pillars{display:grid;grid-template-columns:1fr 1fr;gap:.7em;margin-top:.35em}
+.pillar{border:1px solid var(--line);border-radius:13px;padding:.8em 1em;background:#fff;min-width:0}
+.pillar .tag{display:inline-block;font-size:calc(var(--fs)*.76);font-weight:800;color:var(--point);letter-spacing:.08em;border:1px solid #D6E4E1;border-radius:5px;padding:0 .4em;line-height:1.9}
+.pillar b{display:block;font-size:calc(var(--fs)*1.1);color:var(--ink);font-weight:800;margin-top:.4em;letter-spacing:-.02em}
+.pillar p{font-size:calc(var(--fs)*.9);color:#4B4F58;line-height:1.62;margin:.3em 0 0}
+.pillar .pg{display:block;font-size:calc(var(--fs)*.82);color:var(--point);font-weight:800;margin-top:.45em}
+.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:.35em;margin-top:.8em}
+.flow div{border-top:3px solid var(--accent);padding-top:.4em;font-size:calc(var(--fs)*.76);color:#6B7280;line-height:1.4}
+.flow b{display:block;color:var(--ink);font-weight:800;font-size:calc(var(--fs)*.8);margin-bottom:.1em}
+.focusbox{border:1px solid var(--line);border-left:4px solid var(--point);border-radius:11px;background:#fff;padding:.7em 1em;margin-top:.7em}
+.focusbox > b{display:block;font-size:calc(var(--fs)*1);color:var(--ink);font-weight:800;letter-spacing:-.02em}
+.focusbox p{font-size:calc(var(--fs)*.92);color:#4B4F58;line-height:1.68;margin:.3em 0 0}
+.arealine{margin:.75em 0 0;font-size:calc(var(--fs)*.86);color:#6B7280;line-height:2.1}
+.arealine b{color:var(--ink);font-weight:800;margin-right:.4em}
+
+/* --- 점수 네 단계 --- */
+.lvrow{display:grid;grid-template-columns:repeat(4,1fr);gap:.45em;margin-top:.4em}
+.lvb{border:1px solid var(--line);border-radius:10px;padding:.45em .6em .5em;background:#fff;min-width:0}
+.lvb b{display:block;font-size:calc(var(--fs)*.88);color:var(--ink);font-weight:800;letter-spacing:-.01em}
+.lvb span{display:block;font-size:calc(var(--fs)*.8);font-weight:800;color:var(--point);margin-top:.08em}
+.lvb p{font-size:calc(var(--fs)*.8);color:#545862;line-height:1.45;margin:.2em 0 0}
+
+/* --- 준비 유형 표 --- */
+table.ty{border-collapse:collapse;width:100%;font-size:calc(var(--fs)*.9);margin-top:.3em}
+table.ty th,table.ty td{border:1px solid var(--line);padding:.5em .6em;vertical-align:top;text-align:left;line-height:1.58}
+table.ty th{background:var(--bg);color:var(--ink);font-weight:800;font-size:calc(var(--fs)*.82);text-align:center}
+table.ty th .th-s{display:block;font-weight:600;color:#8A9088;font-size:calc(var(--fs)*.76);margin-top:.1em}
+table.ty td:first-child{text-align:center;font-weight:800;color:var(--ink);white-space:nowrap;background:#FCFCF9;font-size:calc(var(--fs)*.84);vertical-align:middle}
+table.ty td:first-child b{display:block;font-size:calc(var(--fs)*.86);color:var(--ink);font-weight:800}
+table.ty td:first-child span{display:block;font-size:calc(var(--fs)*.78);color:var(--point);font-weight:800;margin-top:.1em}
+table.ty .tn{display:block;font-weight:800;color:var(--point);margin-bottom:.18em;font-size:calc(var(--fs)*.92)}
+
+/* --- 기본 정보 · 진로 프로필 표(비고 칸) --- */
+table.pf{border-collapse:collapse;width:100%;font-size:calc(var(--fs)*.9);margin-top:.4em}
+table.pf th,table.pf td{border:1px solid var(--line);padding:.3em .6em;text-align:left;vertical-align:middle;line-height:1.5}
+table.pf th{background:var(--bg);color:var(--ink);font-weight:800;font-size:calc(var(--fs)*.82);text-align:center;padding:.45em .6em}
+table.pf td.q{color:#5E6360;font-weight:700;font-size:calc(var(--fs)*.86);white-space:nowrap}
+table.pf td.q .qq{color:#B0B5AA;font-weight:700;font-size:calc(var(--fs)*.76);margin-left:.2em}
+table.pf td.a{color:#25262B;font-weight:600;font-size:calc(var(--fs)*.9)}
+table.pf td.memo{background:#FCFCF9}
+table.pf tr.grp td{background:var(--accent-soft);color:#4A5208;font-weight:800;font-size:calc(var(--fs)*.84);letter-spacing:.02em;padding:.28em .6em}
+
+/* --- 진로 점검 포인트(메모 칸) --- */
+table.pnt{border-collapse:collapse;width:100%;font-size:calc(var(--fs)*.9);margin-top:.4em}
+table.pnt th,table.pnt td{border:1px solid var(--line);padding:.55em .65em;vertical-align:top;text-align:left;line-height:1.62}
+table.pnt th{background:var(--bg);color:var(--ink);font-weight:800;font-size:calc(var(--fs)*.82);text-align:center;padding:.45em .6em}
+table.pnt td.t b{color:var(--ink);font-weight:800;font-size:calc(var(--fs)*.92);line-height:1.5}
+table.pnt td.body{color:#3F4249;font-size:calc(var(--fs)*.88)}
+table.pnt td.memo{background:#FCFCF9;
+  background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.7em - 1px),#E6E8DE calc(1.7em - 1px),#E6E8DE 1.7em);
+  background-position:0 .55em}
+.memo-wide{border:1px solid var(--line);border-radius:11px;padding:.6em .9em .2em;margin-top:.8em;background:#fff}
+.memo-wide b{display:block;font-size:calc(var(--fs)*.86);color:#5E6360;font-weight:800;margin-bottom:.35em}
+.memo-wide .lines{display:block;margin-top:.15em}
+
+/* --- Hint(팁) 박스 --- */
+.hintbox{border:1px solid #E6EFC0;background:var(--accent-soft);border-radius:12px;padding:.75em 1em;margin-top:.8em}
+.hintbox .hint-t{display:flex;align-items:center;gap:.45em;font-size:calc(var(--fs)*1);color:#3F4A0B;font-weight:800;letter-spacing:-.02em;margin:0 0 .4em}
+.hintbox .hint-t::before{content:"TIP";font-size:calc(var(--fs)*.66);letter-spacing:.1em;background:var(--accent);color:var(--ink);border-radius:4px;padding:.18em .45em;font-weight:800}
+.hintbox ul{margin:0;padding-left:1.05em}
+.hintbox li{font-size:calc(var(--fs)*.9);color:#3F4249;line-height:1.62;margin-bottom:.3em}
+.hintbox li:last-child{margin-bottom:0}
+.hintbox b{color:var(--ink)}
+
+/* --- 영역 카드: 큰 점수 · 넓은 그래프 --- */
+.radarwrap{text-align:center}
+.simp{font-size:calc(var(--fs)*.8);color:#8A9088;font-weight:700;margin-top:.3em}
+.simp b{color:#5A6608;font-weight:800}
+.domtop{display:flex;align-items:flex-start;justify-content:space-between;gap:.8em;margin-bottom:.55em}
+.domtop .t{font-size:calc(var(--fs)*1.32);font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.3;min-width:0}
+.domtop .t span{display:block;font-weight:600;color:#6B7280;font-size:calc(var(--fs)*.84);margin-top:.1em;letter-spacing:0}
+.domscore{display:flex;gap:.45em;flex:none}
+.ds{border:1px solid var(--line);border-radius:11px;padding:.3em .65em .4em;text-align:center;min-width:4.8em;background:#fff}
+.ds .k{display:block;font-size:calc(var(--fs)*.74);font-weight:800;color:#8A9088;letter-spacing:.08em}
+.ds b{display:inline-block;font-size:calc(var(--fs)*2.15);line-height:1.05;font-weight:800;letter-spacing:-.05em;color:var(--point);margin-top:.02em}
+.ds .u{font-size:calc(var(--fs)*.76);font-weight:700;color:var(--muted);margin-left:.05em}
+.ds .lv{display:block;font-size:calc(var(--fs)*.72);font-weight:800;color:#5E6360;margin-top:.1em;letter-spacing:-.01em}
+.ds.ready{background:var(--point-soft);border-color:#D6E6E2}
+.ds.imp{background:var(--accent-soft);border-color:#E6EFC0}
+.ds.imp b{color:#5A6608}
+
+/* --- 우선순위 첫 행동 --- */
+table.prio{border-collapse:collapse;width:100%;font-size:calc(var(--fs)*.92);margin-top:.2em}
+table.prio th,table.prio td{border:1px solid var(--line);padding:.5em .6em;vertical-align:middle;text-align:left;line-height:1.55}
+table.prio th{background:var(--bg);color:var(--ink);font-weight:800;font-size:calc(var(--fs)*.82);text-align:center}
+table.prio td.no{text-align:center;font-weight:800;color:var(--point);background:#FCFCF9;width:2.6em}
+table.prio td.c{text-align:center;font-weight:700;color:#4B4F58}
+table.prio td.nm b{color:var(--ink);font-weight:800}
+
+/* --- QR 네모칸 --- */
+.qrbox{flex:0 0 24mm;align-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2mm;
+  border:1px solid #D8DAD2;border-radius:9px;background:#FCFCF9;padding:2.4mm 2mm;text-decoration:none;color:inherit}
+.qrbox svg{width:100%;height:auto;display:block;background:#fff;border-radius:4px}
+.qrbox .lbl{font-size:calc(var(--fs)*.75);color:#5E6360;font-weight:800;line-height:1.2;text-align:center;white-space:nowrap}
+.qrbox:hover{border-color:var(--point)}
 
 /* ---------- modal / toast ---------- */
 .modal{position:fixed;inset:0;background:rgba(25,26,30,.42);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
@@ -657,6 +759,11 @@ table.lv .stg{font-weight:800;color:var(--point)}
   .sumcard .sv{font-size:calc(var(--fs)*1.4)}
   .sumcard .sv span{display:block;margin-left:0;font-size:calc(var(--fs)*.76)}
   .baseinfo{grid-template-columns:1fr}
+  .pillars{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr 1fr 1fr}
+  .domtop{flex-wrap:wrap}
+  table.pf td.q{white-space:normal}
+  table.ty,table.pf,table.pnt{font-size:calc(var(--fs)*.86)}
   .bar .brand{display:none}
 }
 @media (max-width:380px){
@@ -690,7 +797,6 @@ h1.cov-title em{font-style:normal;color:#2F6A61}
 .cov-person{margin-top:calc(var(--fs)*2.3);border:1px solid #E0E3D6;border-radius:13px;background:rgba(255,255,255,.78);display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
 .cov-cell{padding:.85em 1.15em .9em;min-width:0}
 .cov-cell:nth-child(odd){border-right:1px solid #E7E9DF}
-.cov-cell:nth-child(-n+2){border-bottom:1px solid #E7E9DF}
 .cov-cell .k{display:block;font-size:calc(var(--fs)*.8);font-weight:800;color:#8A9088;letter-spacing:.1em;margin-bottom:.32em}
 .cov-cell .v{display:block;font-size:calc(var(--fs)*1.42);font-weight:800;color:var(--ink);letter-spacing:-.03em;line-height:1.28;overflow-wrap:anywhere}
 .cov-cell .v small{font-size:calc(var(--fs)*.8);font-weight:700;color:var(--muted);letter-spacing:0}
@@ -788,29 +894,29 @@ h1.cov-title em{font-style:normal;color:#2F6A61}
   .q1 .none{font-size:9.6pt}
   .bar2{background:#EAEBE4}
   .bar2 i{background:#3F8278}
-  .dom{padding:.5em .95em .45em;margin-bottom:.12em;border-color:#D8DAD2}
+  .dom{padding:.3em .9em .25em;margin-bottom:0;border-color:#D8DAD2}
   .dom .hd .t{font-size:12.6pt}
   .dom .hd{margin-bottom:.42em}
   .dom .hd .t span{font-size:9.6pt}
   .dom .hd .s{font-size:10pt}
   .dom .hd .s b{font-size:14pt}
-  .dom dl{font-size:10pt;grid-template-columns:4.6em 1fr;row-gap:.3em}
+  .dom dl{font-size:10pt;grid-template-columns:4.6em 1fr;row-gap:.25em}
   .dom dt{font-size:9.2pt}
   .dom dd{line-height:1.55}
-  .kwchart{background:#fff;border-color:#E2E4DA;padding:.5em .6em}
-  .kwrow{min-height:1.2em}
-  .kwl{flex-basis:8.2em;font-size:9.2pt}
-  .kwh{font-size:9.2pt}
+  .kwchart{background:#fff;border-color:#E2E4DA;padding:.25em .5em}
+  .kwrow{min-height:.98em}
+  .kwl{flex-basis:7.2em;font-size:9.2pt}
+  .kwh{display:flex;justify-content:space-between;align-items:center;font-size:9.2pt;margin-bottom:.2em}
   .kwscale,.kwv{font-size:9pt}
   .kwtag{font-size:9pt}
   .two-radar{grid-template-columns:1.12fr 1fr}
   .sgrid{display:block}
   .sgrp{margin-bottom:.6em}
   .scard-list{grid-template-columns:1fr 1fr;gap:.4em}
-  .info{margin-top:.25em;padding-top:.22em}
+  .info{margin-top:.1em;padding-top:.08em}
   .infotxt{font-size:9.8pt;line-height:1.5}
   .infotxt b{font-size:9.4pt}
-  .interp{font-size:10.4pt;line-height:1.56;margin-top:.3em;padding-top:.3em}
+  .interp{font-size:10pt;line-height:1.46;margin-top:.1em;padding-top:.1em}
   .interp p + p{margin-top:.18em}
   .sumgrid{gap:.45em}
   .sumcard{padding:.45em .65em .5em;border-color:#D8DAD2}
@@ -832,7 +938,7 @@ h1.cov-title em{font-style:normal;color:#2F6A61}
   .gbox{border-color:#D8DAD2}
   .gbox h3{font-size:11pt}
   .gbox p,.gbox li{font-size:9.8pt;line-height:1.55}
-  .gsteps li{font-size:10.2pt;line-height:1.62}
+  .gsteps li{font-size:9.8pt;line-height:1.52}
   .gsteps .n{font-size:9.6pt}
   .plan-wrap{background:#fff;border-color:#E2E4DA}
   table.ws td{height:3.4em}
@@ -876,8 +982,62 @@ h1.cov-title em{font-style:normal;color:#2F6A61}
   .cov-brand{font-size:10pt}
   .cov-brand .sub{font-size:9.4pt}
   .radar-legend{font-size:9.2pt}
+  /* 안내·프로필·유형 표·큰 점수·QR 박스 */
+  .pillars{gap:4mm}
+  .pillar{border-color:#D8DAD2;padding:.65em .85em}
+  .pillar .tag{font-size:8.4pt}
+  .pillar b{font-size:11pt}
+  .pillar p{font-size:9.6pt;line-height:1.5}
+  .pillar .pg{font-size:9pt}
+  .flow{gap:1.6mm;margin-top:3mm}
+  .flow div{font-size:8.4pt;padding-top:1.6mm;border-top-width:2.5pt}
+  .flow b{font-size:8.8pt}
+  .focusbox{padding:.55em .85em}
+  .focusbox b{font-size:10.4pt}
+  .focusbox p{font-size:9.6pt;line-height:1.55}
+  .arealine{font-size:9.2pt;line-height:2}
+  table.ty{font-size:9.2pt}
+  table.ty th{font-size:8.6pt}
+  table.ty td{padding:.25em .5em;line-height:1.48}
+  table.ty .tn{font-size:9.4pt}
+  table.pf{font-size:9.4pt}
+  table.pf th{font-size:8.6pt}
+  table.pf td{padding:.9em .5em;line-height:1.45}
+  table.pf td.q{font-size:9pt}
+  table.pf td.q .qq{font-size:8pt}
+  table.pf td.a{font-size:9.4pt}
+  table.pf tr.grp td{font-size:8.8pt;padding:.2em .5em}
+  table.pnt{font-size:9.2pt}
+  table.pnt th{font-size:8.6pt}
+  table.pnt td{padding:1.9em .55em}
+  table.pnt td.t b{font-size:9.6pt}
+  table.pnt td.body{font-size:9.2pt;line-height:1.55}
+  table.pnt td.memo{background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(7mm - 1px),#E6E8DE calc(7mm - 1px),#E6E8DE 7mm)}
+  .memo-wide{padding:.5em .8em .1em;margin-top:4mm}
+  .memo-wide b{font-size:9pt}
+  .memo-wide .lines .ln{height:6mm}
+  .plan-box .lines .ln{height:5mm}
+  .hintbox{padding:.5em .8em;margin-top:3mm}
+  .hintbox .hint-t{font-size:10.4pt}
+  .hintbox li{font-size:9.1pt;line-height:1.5}
+  .simp{font-size:9pt}
+  .domtop{margin-bottom:.3em}
+  .domtop .t{font-size:12.5pt}
+  .domtop .t span{font-size:9.4pt}
+  .domscore{gap:3mm}
+  .ds{padding:.2em .5em .25em;min-width:0}
+  .ds b{font-size:19.5pt}
+  .ds .k{font-size:8pt}
+  .ds .u{font-size:8.4pt}
+  .ds .lv{font-size:8pt}
+  .dombody{grid-template-columns:52% 1fr;column-gap:4mm}
+  .qrbox{flex:0 0 24mm;padding:2mm 1.8mm;border-color:#D8DAD2}
+  .qrbox .lbl{font-size:8.4pt}
+  table.prio{font-size:9.6pt}
+  table.prio th{font-size:8.6pt}
+  table.prio td{padding:.55em .55em}
   .muted{font-size:9.2pt;color:#8A9088;line-height:1.55}
-  .pfoot{font-size:9pt;margin-top:.15em;border-top:1px solid #E2E4DA}
+  .pfoot{font-size:9pt;margin-top:.5em;padding-top:2mm;border-top:1px solid #D8DAD2;text-align:center;color:#8A9088}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
@@ -2892,10 +3052,14 @@ function reportDocTitle(){
 
 /* ---------- 리포트 렌더 ---------- */
 var QUAD_DEF = {
-  A:{ name:'A. 우선 개선', desc:'중요도 70점 이상 · 준비도 60점 미만', bg:'#F4F8DA', bd:'#E4EDB6' },
-  B:{ name:'B. 강점 유지', desc:'중요도 70점 이상 · 준비도 60점 이상', bg:'#E9F2F0', bd:'#D6E6E2' },
-  C:{ name:'C. 인식 전환', desc:'중요도 69점 이하 · 준비도 60점 미만', bg:'#F4F1FE', bd:'#E4DBFB' },
-  D:{ name:'D. 현상 유지', desc:'중요도 69점 이하 · 준비도 60점 이상', bg:'#F3F4EF', bd:'#E4E4DC' }
+  A:{ name:'A. 우선 개선', desc:'중요도 70점 이상 · 준비도 60점 미만', bg:'#F4F8DA', bd:'#E4EDB6',
+      hint:'가장 먼저 손댈 자리입니다. 이 영역의 첫 실천 하나를 이번 달 안에 시작하십시오.' },
+  B:{ name:'B. 강점 유지', desc:'중요도 70점 이상 · 준비도 60점 이상', bg:'#E9F2F0', bd:'#D6E6E2',
+      hint:'중요하면서 준비도 된 영역입니다. 지금 수준을 유지하며 남는 시간을 다른 영역으로 옮기십시오.' },
+  C:{ name:'C. 인식 전환', desc:'중요도 69점 이하 · 준비도 60점 미만', bg:'#F4F1FE', bd:'#E4DBFB',
+      hint:'중요도는 낮게 보셨지만 준비도도 낮습니다. 퇴직 뒤에 먼저 부딪힐 지점이니 작게 시작하십시오.' },
+  D:{ name:'D. 현상 유지', desc:'중요도 69점 이하 · 준비도 60점 이상', bg:'#F3F4EF', bd:'#E4E4DC',
+      hint:'지금은 급히 손댈 자리는 아닙니다. 1년에 한 번만 점검하십시오.' }
 };
 function radarSvg(domains){
   var cx = 170, cy = 150, R = 100, n = 6;
@@ -2932,42 +3096,36 @@ function chipFor(d){ return '<span class="chip" style="background:#fff">' + esc(
 function renderReport(){
   var r = state.result;
   if(!r){ renderIntro(); return; }
+  var a = state.answers || {};
   document.title = reportDocTitle();
-  var tid = reportTitleInfo();
-  var whoShort = state.sample ? '샘플' : (r.name || '응답자');
   var who = state.sample ? '샘플 응답 (미리보기)' : (r.name || '응답자');
-  var contact = [r.email, r.phone].filter(Boolean).join(' · ');
   var pageNo = 0;
   /* 쪽수 표기 단일 기준 — 레이아웃이 바뀌면 이 값만 고친다 */
-  var PG = { total:14, guide:'2~4', summary:5, domains:6, priority:7, profile:8,
-             detailFrom:9, detailTo:11, sitesFrom:12, sitesTo:13, plan:14 };
+  var PG = { total:15, guide:'2~4', result:5, profile:6, points:7, domains:8, priority:9,
+             detailFrom:10, detailTo:12, sitesFrom:13, sitesTo:14, plan:15 };
   var PG_DETAIL = PG.detailFrom + '~' + PG.detailTo;
   var PG_SITES = PG.sitesFrom + '~' + PG.sitesTo;
+  function arr(v){ return Array.isArray(v) ? v : (v == null || v === '' ? [] : [v]); }
 
-  var AREA_ONE = [
-    '퇴직 후 무엇으로 일할지, 이력서·자격·인맥이 준비돼 있는지 봅니다.',
-    '내 강점과 가치를 알고, 배움과 디지털 도구를 계속 쓰는 힘을 봅니다.',
-    '배우자와의 대화, 집안일, 직장 밖 사람과 지역 활동을 봅니다.',
-    '검진·운동·수면·마음이 퇴직 후 활동을 받쳐 줄 수 있는지 봅니다.',
-    '꾸준한 취미와 퇴직 후 시간 계획, 여가 비용이 잡혀 있는지 봅니다.',
-    '수입·지출, 연금, 생활비, 소득 공백기 대책이 숫자로 서 있는지 봅니다.'
-  ];
-  var AREA_ORG = [
-    '중장년내일센터 · 고용24',
-    'K-MOOC · 온국민평생배움터',
-    '가족센터 1577-9337 · 1365',
-    '건강보험 1577-1000 · 보건소',
-    '50플러스포털 · 평생학습관',
-    '국민연금 1355 · 통합연금포털'
+  /* 6개 영역이 무엇을 다루는지 — 안내 3쪽 */
+  var AREA_DESC = [
+    '퇴직 후에도 일을 이어갈지, 이어간다면 무엇으로 이어갈지를 봅니다. 하고 싶은 일과 할 수 있는 일을 말할 수 있는지, 경력을 핵심역량으로 정리했는지, 이력서·자격·인맥이 실제로 준비돼 있는지, 낮은 직급과 보수도 받아들일 마음이 있는지를 확인합니다. 일을 하지 않기로 했더라도 이 영역은 무엇으로 사회와 연결될 것인가로 다시 읽습니다.',
+    '나의 강점과 약점, 삶에서 중요하게 여기는 가치, 퇴직 후 살고 싶은 모습을 알고 있는지 봅니다. 최근 1년 동안 배움에 시간을 썼는지, 배우고 싶은 분야와 학습 계획이 있는지, 스마트폰과 AI 같은 디지털 도구를 일상에서 쓸 수 있는지, 직함이 사라져도 정체성과 자존감을 지킬 수 있는지를 함께 확인합니다.',
+    '배우자와 퇴직 후 생활·역할분담·함께 보낼 시간을 이야기했는지, 집안일을 스스로 할 수 있는지, 자녀 지원과 부모 부양의 범위를 가족과 합의했는지 봅니다. 직장 밖에서 고민을 털어놓을 사람이 있는지, 회사와 무관한 모임에 정기적으로 나가는지, 봉사나 재능기부로 지역과 이어지는지도 봅니다. 직장 인맥은 퇴직과 함께 줄어들기 때문입니다.',
+    '퇴직 후의 활동을 받쳐 줄 몸과 마음을 봅니다. 건강검진과 만성질환 관리, 주 3회 30분 운동, 규칙적인 식사와 수면, 흡연·음주, 스트레스 해소, 최근 한 달의 정서 상태까지 8문항으로 확인합니다. 건강은 나머지 다섯 영역이 서 있기 위한 전제 조건입니다.',
+    '퇴직 후 하루는 8~10시간이 비어 있습니다. 꾸준히 즐기는 취미가 있는지, 혼자서도 즐겁게 지낼 수 있는지, 함께하는 모임이 있는지, 늘어난 시간을 어떻게 보낼지 계획했는지, 해보고 싶은 활동을 미리 시작했는지, 여가 비용을 생활비에 넣어 두었는지, 여가를 삶의 활력과 의미로 여기는지를 봅니다.',
+    '수입과 지출의 흐름, 순자산, 국민연금·퇴직연금·개인연금의 예상 수령액과 시기, 퇴직 후 한 달 생활비, 퇴직부터 연금 수령까지의 소득 공백기 대책, 남은 부채의 상환계획, 의료비와 비상자금, 주택 활용과 상속·증여 방향을 확인합니다. 연금까지 5~10년의 소득 공백이 가장 위험합니다.'
   ];
 
   function head(kind){
     pageNo++;
+    var lbl = kind === 'guide' ? '정년퇴직 준비도 진단 · 리포트 안내' : '정년퇴직 준비도 진단 · 개인 리포트';
     return '<div class="page">'
-      + '<div class="doc-top"><span>정년퇴직 준비도 진단 · 개인 리포트</span><span>휴먼코칭앤컨설팅(주)</span></div>';
+      + '<div class="doc-top"><span>' + lbl + '</span><span>휴먼코칭앤컨설팅(주)</span></div>';
   }
-  function foot(note){
-    return '<div class="pfoot"><span>' + (note || '') + '</span><span>' + pageNo + '</span></div></div>';
+  /* 푸터: 위 구분선 + 페이지 번호만 */
+  function foot(){
+    return '<div class="pfoot"><span class="pn">' + pageNo + '</span></div></div>';
   }
 
   /* ── 1쪽 · 표지 ── */
@@ -2987,99 +3145,106 @@ function renderReport(){
       +   '<p class="cov-areas">' + DOMAINS.map(function(d){ return '<span>' + esc(d.name) + '</span>'; }).join('') + '</p>'
       + '</div>'
       + '<div class="cov-person">'
-      +   '<div class="cov-cell"><span class="k">성명</span><span class="v">' + esc(who) + '</span>' + (r.org ? '<span class="s">' + esc(r.org) + '</span>' : '') + '</div>'
+      +   '<div class="cov-cell"><span class="k">성명</span><span class="v">' + esc(who) + '</span></div>'
       +   '<div class="cov-cell"><span class="k">진단일</span><span class="v">' + esc(r.date) + '</span></div>'
-      +   '<div class="cov-cell"><span class="k">종합 준비도</span><span class="v">' + r.overall + '<small> / 100</small></span><span class="s">' + levelOf(r.overall) + ' 구간 · 6개 영역 평균</span></div>'
-      +   '<div class="cov-cell"><span class="k">준비 유형</span><span class="v soft">' + esc(r.type) + '</span><span class="s">영역 격차 ' + r.gap + '점</span></div>'
       + '</div>'
       + '<p class="cov-note">본 리포트는 응답자 본인의 인식을 바탕으로 한 자기진단 결과로, 객관적 평가나 의학적·재무적 판단을 대신하지 않습니다.</p>'
       + '<div class="cov-foot">'
       +   '<div class="cov-foot-l">' + logoSvg()
       +     '<div><b>휴먼코칭앤컨설팅(주)</b><span>대표 이지현 (인력개발학박사 · KSC · PCC)</span></div></div>'
-      +   '<div class="cov-foot-r">https://humancnc.com</div>'
+      +   '<div class="cov-foot-r">www.humancnc.com</div>'
       + '</div>'
       + '</div></div>';
   }
 
-  /* ── 2쪽 · 리포트 안내 ── */
+  /* ── 2쪽 · 리포트 안내 (구성 · 이 진단이 보는 것) ── */
   var pc = coverPage();
-  var p0 = head()
+  var p0 = head('guide')
     + '<h1 class="rp">리포트 안내</h1>'
-    + '<p class="rp-id"><b>' + esc(tid.date) + ' · ' + esc(whoShort) + '</b> · 정년퇴직 준비도 진단 결과</p>'
-    + '<p class="lead">1쪽 표지 다음 ' + PG.guide + '쪽에서 읽는 법을 먼저 익히고 '
-    + PG.summary + '쪽부터 내 결과를 보시면 됩니다. '
-    + '15분이면 다 읽고 오늘 할 일 한두 개를 고를 수 있습니다.</p>'
-    + '<h3 class="gh">① 이 진단이 보는 것</h3>'
-    + '<div class="statrow">'
-    +   '<div class="stat"><b>6<small>개 영역</small></b><span>생애설계의 여섯 축을 따로 봅니다</span></div>'
-    +   '<div class="stat"><b>75<small>문항</small></b><span>기본·진로 27문항 + 영역별 48문항, 약 15분</span></div>'
-    +   '<div class="stat"><b>5<small>점 척도</small></b><span>준비도는 5점, 영역 중요도는 1~100점으로 묻습니다</span></div>'
+    + '<p class="lead">이 리포트는 두 가지를 함께 봅니다. <b>무엇을 하며 살 것인가</b>(퇴직 후 진로)와, 그 삶을 받쳐 줄 <b>준비가 얼마나 서 있는가</b>(생애설계 6대 영역)입니다. 두 축을 나란히 읽어야 지금 어디에 서 있는지 보입니다.</p>'
+    + '<h2 class="rp mt">1. 이 리포트의 구성</h2>'
+    + '<div class="pillars">'
+    +   '<div class="pillar"><span class="tag">첫째 축</span><b>퇴직 후 진로 프로필</b>'
+    +     '<p>무엇을 하며 살 것인지를 봅니다. 진로 1·2순위와 구체화 수준, 일하려는 이유와 기대, 지금까지 해 본 준비, 걱정과 필요한 지원을 문항별로 정리합니다.</p>'
+    +     '<span class="pg">' + PG.result + '쪽 종합 · ' + PG.profile + '~' + PG.points + '쪽 상세</span></div>'
+    +   '<div class="pillar"><span class="tag">둘째 축</span><b>생애설계 6대 영역</b>'
+    +     '<p>그 삶을 받쳐 줄 준비를 봅니다. 직업/일 · 자기계발 · 가족·사회관계 · 건강 · 여가 · 자산관리 여섯 축을 8문항씩 점수로 확인합니다.</p>'
+    +     '<span class="pg">' + PG.domains + '~' + PG.detailTo + '쪽</span></div>'
     + '</div>'
-    + '<p class="formula"><b>준비도</b> = (영역 8문항 합계 − 8) ÷ 32 × 100 · <b>종합 준비도</b> = 6개 영역 평균<br>'
-    + '<b>중요도</b>는 응답자가 1~100점으로 매긴 값으로, 준비의 양이 아니라 <b>무엇부터 손댈지</b> 순서를 정합니다.</p>'
-    + '<h3 class="gh">② 6개 핵심 영역 한눈에 보기</h3>'
+    + '<div class="flow">'
+    +   '<div><b>표지</b>1쪽</div>'
+    +   '<div><b>안내</b>' + PG.guide + '쪽</div>'
+    +   '<div><b>종합 결과</b>' + PG.result + '쪽</div>'
+    +   '<div><b>진로 프로필</b>' + PG.profile + '~' + PG.points + '쪽</div>'
+    +   '<div><b>6개 영역</b>' + PG.domains + '~' + PG.priority + '쪽</div>'
+    +   '<div><b>영역별 해석</b>' + PG_DETAIL + '쪽</div>'
+    +   '<div><b>추가 정보·계획</b>' + PG.sitesFrom + '~' + PG.plan + '쪽</div>'
+    + '</div>'
+    + '<h2 class="rp mt">2. 이 진단이 보는 것</h2>'
+    + '<div class="statrow">'
+    +   '<div class="stat"><b>2<small>개 축</small></b><span>퇴직 후 진로와 생애설계 6대 영역을 함께 봅니다</span></div>'
+    +   '<div class="stat"><b>75<small>문항</small></b><span>기본·진로 27문항 + 영역별 48문항, 약 15분</span></div>'
+    +   '<div class="stat"><b>5<small>점 척도</small></b><span>영역 준비도는 5점, 영역 중요도는 1~100점으로 묻습니다</span></div>'
+    + '</div>'
+    + '<div class="focusbox">'
+    +   '<b>퇴직 후 진로 프로필을 먼저 보는 이유</b>'
+    +   '<p>무엇을 하며 살지 방향이 먼저 서야 6개 영역의 준비 기준도 잡힙니다. 재취업인지, 창업인지, 귀농·귀촌인지, 배움과 여가인지에 따라 필요한 자격과 인맥, 건강 관리, 생활비, 관계의 모양이 달라지기 때문입니다. 그래서 이 진단은 <b>진로, 무엇을 하며 살지를 먼저 묻고</b>, 그 위에서 <b>6대 영역, 무엇을 갖출지를 8문항씩</b> 확인합니다.</p>'
+    + '</div>'
+    + '<p class="arealine"><b>생애설계 6대 영역</b> '
+    +   DOMAINS.map(function(d){ return '<span class="chip b">' + esc(d.name) + '</span>'; }).join('') + '</p>'
+    + foot();
+
+  /* ── 3쪽 · 6개 핵심 영역 ── */
+  var p0a = head('guide')
+    + '<h2 class="rp">3. 6개 핵심 영역</h2>'
+    + '<p class="lead">여섯 영역은 서로 다른 질문에 답합니다. 한 영역이 비면 다른 영역이 그만큼 무거워지므로, 여섯을 함께 봅니다.</p>'
     + '<div class="areagrid">'
     + DOMAINS.map(function(d, i){
         return '<div class="areacard"><div class="no">' + (i + 1) + '</div><div class="bd">'
           + '<b>' + esc(d.name) + '</b><span class="sg">' + esc(d.slogan) + '</span>'
-          + '<p>' + AREA_ONE[i] + '</p>'
-          + '<p class="org">' + AREA_ORG[i] + '</p></div></div>';
+          + '<p>' + AREA_DESC[i] + '</p></div></div>';
       }).join('')
     + '</div>'
-    + foot('정년퇴직 준비도 진단 · 개인 리포트');
+    + foot();
 
-  /* ── 3쪽 · 리포트 구성 + 점수 읽는 법(1/2) ── */
-  var p0a = head()
-    + '<h2 class="rp" style="margin-top:.2em">③ 이 리포트의 구성</h2>'
-    + '<div class="gidx">'
-    +   '<div><b>1쪽</b><span>표지</span></div>'
-    +   '<div><b>' + PG.guide + '쪽</b><span>리포트 안내 · 읽는 법</span></div>'
-    +   '<div><b>' + PG.summary + '쪽</b><span>종합 결과 한눈에</span></div>'
-    +   '<div><b>' + PG.domains + '~' + PG.priority + '쪽</b><span>영역 상세 · 우선순위</span></div>'
-    +   '<div><b>' + PG.profile + '쪽</b><span>진로·기본 정보 · 점검</span></div>'
-    +   '<div><b>' + PG_DETAIL + '쪽</b><span>영역별 상세 해석</span></div>'
-    +   '<div><b>' + PG_SITES + '쪽</b><span>6대 영역 추가 정보·추천 사이트</span></div>'
-    +   '<div><b>' + PG.plan + '쪽</b><span>나의 실천 계획</span></div>'
-    + '</div>'
-    + '<p class="gfoot-note">※ 본 리포트는 응답자 본인의 인식을 바탕으로 한 자기진단이며, 객관적 평가나 의학적·재무적 판단을 대신하지 않습니다.</p>'
-    + '<h1 class="rp" style="margin-top:1.15em">점수와 유형 읽는 법 (1/2)</h1>'
-    + '<p class="lead">점수는 <b>준비의 양</b>, 유형은 <b>어디가 강하고 어디가 비었는지</b>입니다. '
-    + '아래 네 가지만 기억하시면 리포트가 쉽게 읽힙니다.</p>'
-    + '<h3 class="gh">① 내 점수는 어느 단계인가</h3>'
-    + '<table class="lv"><tr><th style="width:20%">점수</th><th style="width:24%">단계</th><th>지금 할 일</th></tr>'
-    +   '<tr><td>80 ~ 100점</td><td class="stg">잘 준비됨</td><td>이미 선 축입니다. 가장 낮은 문항 하나만 다듬으십시오.</td></tr>'
-    +   '<tr><td>60 ~ 79점</td><td class="stg">보통</td><td>첫 행동을 정해 3개월 안에 실행하십시오.</td></tr>'
-    +   '<tr><td>40 ~ 59점</td><td class="stg">보완 필요</td><td>이번 달에 지원 창구 한 곳에 연락하십시오.</td></tr>'
-    +   '<tr><td>0 ~ 39점</td><td class="stg">우선 관리</td><td>가장 낮은 문항부터, 상담·교육과 함께 시작하십시오.</td></tr>'
+  /* ── 4쪽 · 점수와 유형 읽는 법 · 활용 방법 ── */
+  var p0b = head('guide')
+    + '<h2 class="rp">4. 점수와 유형 읽는 법</h2>'
+    + '<h3 class="gh">1) 점수 — 어느 단계인지 봅니다</h3>'
+    + '<p class="lead" style="margin-top:.2em">각 영역(8문항, 5점 척도)의 응답을 <b>0~100점 만점으로 환산</b>합니다. 여섯 영역을 평균한 값이 <b>종합 준비도</b>이고, 구간은 <b>80점 이상 잘 준비됨 · 60~79점 보통 · 40~59점 보완 필요 · 40점 미만 우선 관리</b>로 나눕니다. 중요도는 응답자가 1~100점으로 매긴 값으로, 준비의 양이 아니라 <b>무엇부터 손댈지</b> 순서를 정합니다.</p>'
+    + '<h3 class="gh">2) 유형 — 그래서 어떻게 준비할지 봅니다</h3>'
+    + '<p class="lead" style="margin-top:.2em">유형은 <b>준비도의 수준</b>(네 단계)과 <b>영역 간 차이</b>(20점 이상이면 격차형, 20점 미만이면 균형형)로 정해집니다. ○○ 자리에는 가장 높은(격차형은 가장 낮은) 영역 이름이 들어갑니다.</p>'
+    + '<table class="ty"><tr><th style="width:13%">점수 · 단계</th><th>균형형 <span class="th-s">영역 차이 20점 미만</span></th><th>격차형 <span class="th-s">영역 차이 20점 이상</span></th></tr>'
+    +   '<tr><td><b>80 ~ 100점</b><span>잘 준비됨</span></td>'
+    +     '<td><span class="tn">균형 완성형</span>여섯 영역이 고르게 80점을 넘습니다. 가장 낮은 문항 하나만 다듬고, 경험을 나눌 자리를 만드십시오.</td>'
+    +     '<td><span class="tn">○○ 강점형</span>한 영역이 특히 강합니다. 강점을 강의·자문·봉사로 연결하고, 가장 낮은 영역을 끌어올리십시오.</td></tr>'
+    +   '<tr><td><b>60 ~ 79점</b><span>보통</span></td>'
+    +     '<td><span class="tn">균형 준비형</span>큰 약점 없이 고르게 60점대입니다. 가장 낮은 영역 하나를 골라 3개월 목표와 첫 실천을 정하십시오.</td>'
+    +     '<td><span class="tn">○○ 중심 준비형</span>한 영역에 힘이 쏠려 있습니다. 그 영역을 진로의 축으로 삼고, 가장 낮은 영역의 첫 실천을 이번 달에 하십시오.</td></tr>'
+    +   '<tr><td><b>40 ~ 59점</b><span>보완 필요</span></td>'
+    +     '<td><span class="tn">기반 다지기형</span>기초가 전반적으로 서지 않았습니다. 자산관리(현금흐름표)와 건강(검진·운동)부터 6개월간 채우십시오.</td>'
+    +     '<td><span class="tn">○○ 보완 집중형</span>한 영역이 크게 비어 있습니다. 그 한 영역만 3개월 집중하고, 지원 창구 한 곳에 먼저 연락하십시오.</td></tr>'
+    +   '<tr><td><b>0 ~ 39점</b><span>우선 관리</span></td>'
+    +     '<td><span class="tn">전반 보완형</span>결정보다 안전 확보가 먼저입니다. 소득 공백기 대책·비상자금·건강검진을 우선하고 상담을 받으십시오.</td>'
+    +     '<td><span class="tn">○○ 우선 관리형</span>가장 취약한 영역이 전체를 끌어내립니다. 그 영역의 가장 낮은 문항부터 상담·교육과 함께 시작하십시오.</td></tr>'
     + '</table>'
-    + '<p class="muted" style="margin:.55em 0 0">중요도는 1~100점으로 따로 받습니다. 70점 이상을 ‘중요도 높음’으로 보고, 준비도 60점과 함께 ' + PG.domains + '쪽 네 칸 매트릭스에 놓습니다. ' + PG.domains + '쪽 레이더 차트는 준비도(실선)와 중요도(점선)를 같은 눈금에 겹쳐 그립니다.</p>'
-    + foot('※ 해석 구간과 매트릭스 기준은 잠정 기준입니다.');
-
-  /* ── 4쪽 · 점수와 유형 읽는 법(2/2) ── */
-  var p0b = head()
-    + '<h1 class="rp">점수와 유형 읽는 법 (2/2)</h1>'
-    + '<p class="lead">앞 쪽에서 내 점수 단계를 확인하셨다면, 이어서 준비 유형과 활용 순서를 보십시오.</p>'
-    + '<h3 class="gh">② 준비 유형은 두 가지로 정해집니다</h3>'
-    + '<div class="gbox"><p>유형은 <b>① 종합 준비도(수준)</b>와 <b>② 가장 높은 영역과 가장 낮은 영역의 차이(격차)</b>로 정해집니다. '
-    + '격차가 20점 이상이면 한 영역이 두드러진 유형, 20점 미만이면 균형 유형입니다.</p>'
-    + '<ul><li><b>균형 준비형</b> — 60~79점이면서 영역 차이가 20점 미만인 경우</li>'
-    + '<li><b>직업/일 중심 준비형</b> — 60~79점이면서 가장 높은 영역이 직업/일인 경우</li>'
-    + '<li><b>기반 다지기형</b> — 40~59점이면서 영역 차이가 20점 미만인 경우</li></ul></div>'
-    + '<h3 class="gh">③ 리포트 활용 3단계</h3>'
+    + '<h2 class="rp mt">5. 리포트 활용 방법</h2>'
     + '<ol class="gsteps">'
-    +   '<li><span class="n">1</span><div><b>내 점수와 유형을 확인합니다.</b> ' + PG.summary + '쪽에서 종합 준비도·유형·6대 영역을 한눈에 보고, ' + PG.domains + '쪽 ‘A. 우선 개선’에서 가장 먼저 손댈 자리를 찾습니다.</div></li>'
-    +   '<li><span class="n">2</span><div><b>첫 행동을 하나 고릅니다.</b> ' + PG_DETAIL + '쪽에서 가장 낮은 영역의 ‘실천 제안’ 첫 줄을 오늘 하나 실행합니다. (예: 검진 예약 전화 1통)</div></li>'
-    +   '<li><span class="n">3</span><div><b>추가 정보를 확인하고 계획을 적습니다.</b> ' + PG_SITES + '쪽에서 영역별 QR 코드로 humancnc.com 안내 페이지를 열거나 공식 사이트를 찾아보고, ' + PG.plan + '쪽 ‘나의 실천 계획’에 영역·목표·첫 실천·시기를 한 줄 적습니다.</div></li>'
+    +   '<li><span class="n">1</span><div><b>점수와 유형을 확인합니다.</b> ' + PG.result + '쪽 종합 결과에서 종합 준비도·유형·6대 영역을 보고, ' + PG.priority + '쪽 ‘A. 우선 개선’에서 가장 먼저 손댈 자리를 찾습니다.</div></li>'
+    +   '<li><span class="n">2</span><div><b>실행 가능한 방안을 찾습니다.</b> ' + PG.points + '쪽 진로 점검 포인트와 ' + PG_DETAIL + '쪽 영역별 ‘실천 제안’에서 오늘 할 첫 줄을 하나 고릅니다.</div></li>'
+    +   '<li><span class="n">3</span><div><b>추가 정보를 확인하고 계획을 적습니다.</b> ' + PG_SITES + '쪽 QR과 공식 사이트를 보고, ' + PG.plan + '쪽 ‘나의 실천 계획’에 영역·목표·첫 실천·시기를 적습니다.</div></li>'
     + '</ol>'
-    + '<h3 class="gh">④ 코칭·재취업지원서비스와 함께 쓰기</h3>'
-    + '<div class="gbox"><ul style="margin:0;padding-left:1.1em">'
-    +   '<li>상담 전에 <b>' + PG.profile + '쪽(진로 프로필)</b>과 <b>' + PG.plan + '쪽(실천 계획)</b>만 먼저 보내면 상담 시간을 진단이 아니라 실행에 쓸 수 있습니다.</li>'
-    +   '<li>정년퇴직이 비자발적 이직이고 50세 이상이며 회사가 고용보험 피보험자 1,000명 이상이면, 회사는 <b>재취업지원서비스</b>(진로설계 16시간 이상·취업알선·재취업교육)를 제공할 의무가 있습니다(2027년 7월부터 500명 이상).</li>'
-    +   '<li>회사 지원이 없으면 <b>중장년내일센터 전직지원서비스</b>(무료·6개월)와 <b>국민연금공단 노후준비 상담</b>(1355)을 함께 쓰십시오. 제도 문의 1350.</li>'
-    + '</ul></div>'
-    + foot('※ 제도와 기준은 2026년 12월 확인한 내용입니다.');
+    + '<div class="hintbox">'
+    +   '<p class="hint-t">코칭·재취업지원서비스와 함께 쓰기</p>'
+    +   '<ul>'
+    +   '<li><b>국가에서 지원하는 서비스</b>가 있습니다. 고용24의 취업지원, 중장년내일센터의 생애경력설계·전직지원, 국민연금공단의 노후준비 상담은 무료입니다.</li>'
+    +   '<li><b>일반 컨설팅 회사</b>에서도 진로·재무·관계 코칭과 기업 대상 재취업지원서비스를 제공합니다.</li>'
+    +   '<li><b>휴먼코칭앤컨설팅(주)</b>에서도 이러한 코칭·재취업지원서비스를 제공하고 있습니다. 이 리포트를 가지고 오시면 상담 시간을 진단이 아니라 실행에 쓰실 수 있습니다.</li>'
+    +   '</ul>'
+    + '</div>'
+    + foot();
 
-  /* ── 4쪽 · 종합 결과(종합판) ── */
+  /* ── 5쪽 · 진단자 프로필 + 종합 진단 결과 ── */
   var sortedD = r.domains.slice().sort(function(a,b){ return b.pct1 - a.pct1 || a.di - b.di; });
   var topD = sortedD[0], botD = sortedD[5];
   var hasTop = topD.pct1 > sortedD[1].pct1, hasBot = botD.pct1 < sortedD[4].pct1;
@@ -3089,46 +3254,93 @@ function renderReport(){
       + '<div class="sh"><b>' + esc(d.name) + '</b>' + (tag ? '<em>' + tag + '</em>' : '') + '</div>'
       + '<div class="sv">' + d.pct + '<small>점</small><span class="lv-' + (d.pct >= 80 ? 'hi' : d.pct >= 60 ? 'mid' : 'low') + '">' + esc(d.level) + '</span></div>'
       + '<div class="bar2"><i class="' + (d.pct < 75 ? 'lo' : '') + '" style="width:' + d.pct + '%"></i></div>'
+      + '<div class="simp">중요도 <b>' + d.imp + '</b>점</div>'
       + '</div>';
   }).join('');
   var p1 = head()
-    + '<h1 class="rp">정년퇴직 준비도 진단 결과</h1>'
-    + '<div class="rp-sub"><b>' + esc(tid.date) + ' · ' + esc(whoShort) + '</b> · 생애설계 6대 영역: 직업/일 · 자기계발 · 가족·사회관계 · 건강 · 여가 · 자산관리</div>'
-    + '<div class="meta"><div><b>응답자</b>' + esc(who) + '</div>'
+    + '<h2 class="rp">진단자 프로필</h2>'
+    + '<div class="meta">'
+    +   '<div><b>성명</b>' + esc(who) + (r.org ? '<span class="meta-sub">' + esc(r.org) + '</span>' : '') + '</div>'
     +   '<div><b>진단일</b>' + esc(r.date) + '</div>'
     +   '<div><b>연령 · 성별</b>만 ' + esc(r.age) + '세 · ' + esc(r.gender) + '</div>'
-    +   '<div><b>퇴직 예정</b>' + esc(r.retire) + '</div></div>'
+    +   '<div><b>퇴직 예정</b>' + esc(r.retire) + '</div>'
+    + '</div>'
+    + '<h2 class="rp mt">종합 진단 결과</h2>'
     + '<div class="kpis">'
     +   '<div class="kpi lead-kpi"><div class="l">종합 준비도</div><div class="v">' + r.overall + '<small> / 100</small></div><div class="d">' + levelOf(r.overall) + ' 구간 · 6개 영역 평균</div></div>'
     +   '<div class="kpi"><div class="l">준비 유형</div><div class="v s">' + esc(r.type) + '</div><div class="d">가장 높은 영역과 낮은 영역의 차이 ' + r.gap + '점</div></div>'
     +   '<div class="kpi"><div class="l">퇴직 후 진로</div><div class="v s">' + esc(r.c1) + '</div><div class="d">2순위 ' + esc(r.c2) + ' · 진로 구체화 5단계 중 ' + r.q10num + '단계</div></div>'
     + '</div>'
-    + '<h2 class="rp" style="margin-top:1em">6대 영역 한눈에</h2>'
+    + '<h3 class="gh">6대 영역 한눈에</h3>'
     + '<div class="sumgrid">' + sumCards + '</div>'
-    + '<p class="muted" style="margin-top:.5em">80점 이상 잘 준비됨 · 60~79점 보통 · 40~59점 보완 필요 · 40점 미만 우선 관리 (잠정 기준)</p>'
-    + '<div class="summary" style="margin-top:.75em"><h3>한눈에 보기</h3><ol>'
+    + '<p class="muted" style="margin-top:.45em">80점 이상 잘 준비됨 · 60~79점 보통 · 40~59점 보완 필요 · 40점 미만 우선 관리 (잠정 기준)</p>'
+    + '<div class="summary" style="margin-top:.6em"><h3>한눈에 보기</h3><ol>'
     + r.summary.map(function(s){ return '<li>' + s + '</li>'; }).join('')
     + '</ol></div>'
-    + '<p class="muted" style="margin-top:.6em">영역별 점수의 의미와 응답 패턴 해석은 ' + PG_DETAIL + '쪽에, 영역별 중요도·우선순위는 ' + PG.priority + '쪽에 있습니다.</p>'
-    + foot('※ 점수는 본인 응답을 100점으로 환산한 값이며, 해석 구간은 잠정 기준입니다.');
+    + foot();
 
-  /* ── 5쪽 · 6대 영역 + 중요도×준비도 ── */
-  var rowsHtml = r.domains.map(function(d){
-    return '<tr><td><b>' + esc(d.name) + '</b></td><td class="c"><b>' + d.imp + '</b><span class="muted"> /100</span></td>'
-      + '<td><div style="display:flex;justify-content:space-between;gap:6px"><span>' + d.pct + '점</span><span class="muted">' + esc(d.level) + '</span></div>'
-      + '<div class="bar2"><i class="' + (d.pct < 75 ? 'lo' : '') + '" style="width:' + d.pct + '%"></i></div></td></tr>';
-  }).join('');
+  /* ── 6쪽 · 기본 정보 · 퇴직 후 진로 프로필 ── */
+  var q21 = arr(a.q21), q22 = arr(a.q22);
+  var q16 = arr(a.q16).filter(function(x){ return x !== '아직 준비한 것 없음'; });
+  function pfRow(q, val, cls){
+    return '<tr><td class="q">' + q + '</td><td class="a' + (cls ? ' ' + cls : '') + '">' + val + '</td><td class="memo"></td></tr>';
+  }
+  var pfBase =
+      '<tr class="grp"><td colspan="3">기본 정보</td></tr>'
+    + pfRow('근속 연수 <span class="qq">Q4</span>', esc(r.tenure))
+    + pfRow('현재 직종 <span class="qq">Q5</span>', esc(r.career))
+    + pfRow('혼인 상태 <span class="qq">Q6</span>', esc(r.marital))
+    + pfRow('배우자 소득활동 <span class="qq">Q7</span>', esc(r.spouseWork))
+    + pfRow('부양 가족 <span class="qq">Q8</span>', esc(r.depend))
+    + pfRow('주거 형태 <span class="qq">Q9</span>', esc(r.housing));
+  var pfCareer =
+      '<tr class="grp"><td colspan="3">퇴직 후 진로 프로필</td></tr>'
+    + pfRow('진로 구체화 수준 <span class="qq">Q10</span>', a.q10 ? esc(a.q10) : '—')
+    + pfRow('희망 진로 1순위 <span class="qq">Q11-1</span>', esc(r.c1 || '—'))
+    + pfRow('희망 진로 2순위 <span class="qq">Q11-2</span>', esc(r.c2 || '—'))
+    + pfRow('일하려는 이유 <span class="qq">Q12</span>', a.q12 ? esc(a.q12) : '—');
+  if(a.q12 === '일할 계획 없음'){
+    pfCareer += pfRow('일 기간·형태·소득 <span class="qq">Q13~15</span>', '<span class="muted">일할 계획 없음으로 응답해 건너뛰었습니다.</span>');
+  } else {
+    pfCareer += pfRow('일하고 싶은 기간 <span class="qq">Q13</span>', a.q13 ? esc(a.q13) : '—')
+      + pfRow('희망 근무 형태 <span class="qq">Q14</span>', a.q14 ? esc(a.q14) : '—')
+      + pfRow('기대 월 소득 <span class="qq">Q15</span>', a.q15 ? esc(a.q15) : '—');
+  }
+  pfCareer += pfRow('지금까지 해 본 준비 <span class="qq">Q16</span>', q16.length ? esc(q16.join(', ')) : '아직 준비한 것 없음')
+    + pfRow('퇴직 후 걱정 <span class="qq">Q17</span>', q21.length ? esc(q21.join(', ')) : '—')
+    + pfRow('받고 싶은 지원 <span class="qq">Q18</span>', q22.length ? esc(q22.join(', ')) : '—')
+    + pfRow('희망하는 지원 방식 <span class="qq">Q19</span>', a.q23 ? esc(a.q23) : '—');
+
+  var p3 = head()
+    + '<h2 class="rp">기본 정보 · 퇴직 후 진로 프로필</h2>'
+    + '<p class="lead" style="margin-top:.2em">문항별 응답을 한 줄씩 정리했습니다. 오른쪽 <b>비고</b> 칸은 상담 전에 직접 메모하거나 코치와 함께 채우는 자리입니다.</p>'
+    + '<table class="pf"><tr><th style="width:26%">항목</th><th>응답</th><th style="width:24%">비고</th></tr>'
+    + pfBase + pfCareer
+    + '</table>'
+    + foot();
+
+  /* ── 7쪽 · 진로 점검 포인트 ── */
+  var p3b = head()
+    + '<h2 class="rp">진로 점검 포인트</h2>'
+    + '<p class="lead" style="margin-top:.2em">응답 조합에서 자동으로 뽑은 점검 포인트입니다. 해설을 읽고, 오른쪽 메모 칸에 지금 드는 생각이나 상담에서 확인할 것을 적어 두십시오.</p>'
+    + '<table class="pnt"><tr><th style="width:19%">점검 포인트</th><th>해설</th><th style="width:30%">메모</th></tr>'
+    + r.points.map(function(p, i){
+        return '<tr><td class="t"><b>' + ['①','②','③','④','⑤','⑥'][i] + ' ' + p.title + '</b></td>'
+          + '<td class="body">' + p.body + '</td><td class="memo"></td></tr>';
+      }).join('')
+    + '</table>'
+    + '<div class="memo-wide"><b>상담 전에 정리해 둘 것</b><span class="lines"><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span><span class="ln"></span></span></div>'
+    + foot();
+
+  /* ── 8쪽 · 6개 영역 결과 ── */
   var p2 = head()
-    + '<h2 class="rp">6대 영역 상세 — 중요도와 준비도</h2>'
-    + '<div class="two two-radar">'
-    +   '<div>' + radarSvg(r.domains)
-    +     '<div class="radar-legend"><span><i></i>준비도</span><span><i class="imp"></i>중요도</span></div>'
-    +   '</div>'
-    +   '<table class="rt"><tr><th style="width:30%">영역</th><th style="width:24%">중요도<br>/100</th><th>준비도 /100</th></tr>' + rowsHtml + '</table>'
+    + '<h2 class="rp">6개 영역 결과</h2>'
+    + '<p class="rp-sub">준비도는 0~100점, 중요도는 응답자가 매긴 1~100점입니다. 레이더 차트는 두 값을 같은 눈금에 겹쳐 그렸습니다.</p>'
+    + '<div class="radarwrap">' + radarSvg(r.domains)
+    +   '<div class="radar-legend"><span><i></i>준비도</span><span><i class="imp"></i>중요도</span></div>'
     + '</div>'
-    + '<p class="muted" style="margin-top:.5em">준비도는 8문항(1~5점) 합계를 100점으로 환산(0~100) · 중요도는 응답자가 매긴 1~100점 · 구간은 80·60·40점 기준(잠정). 레이더 차트는 두 값을 같은 0~100 눈금에 겹쳐 그렸습니다.</p>'
-    + '<h2 class="rp">가장 잘 준비된 영역과 먼저 보완할 영역</h2>'
-    + '<div class="two">'
+    + '<div class="sumgrid">' + sumCards + '</div>'
+    + '<div class="two" style="margin-top:.9em">'
     +   '<div class="box"><h3>가장 잘 준비된 영역</h3>'
     +     (r.domains.filter(function(d){ return d.pct >= 80; }).sort(function(a,b){ return b.pct - a.pct; }).map(function(d){ return '<span class="chip g">' + esc(d.name) + ' ' + d.pct + '</span>'; }).join('')
           || r.domains.slice().sort(function(a,b){ return b.pct - a.pct; }).slice(0, 2).map(function(d){ return '<span class="chip g">' + esc(d.name) + ' ' + d.pct + '</span>'; }).join(''))
@@ -3138,44 +3350,44 @@ function renderReport(){
           || '<span class="muted">해당 영역 없음</span>')
     +     '<p class="muted">' + r.polishText + '</p></div>'
     + '</div>'
-    + foot('※ 영역별 문항 점수는 ' + PG_DETAIL + '쪽 카드의 막대 그래프에서 볼 수 있습니다.');
+    + foot();
 
-  /* ── 7쪽 · 중요도 × 준비도 — 우선순위 ── */
+  /* ── 9쪽 · 중요도 × 준비도 — 우선순위 ── */
+  var prio = [];
+  ['A','C','B','D'].forEach(function(k){
+    r.domains.filter(function(d){ return d.quad === k; })
+      .sort(function(x, y){ return y.imp - x.imp || x.pct - y.pct; })
+      .forEach(function(d){ prio.push(d); });
+  });
+  prio = prio.slice(0, 3);
+  var prioRows = prio.map(function(d, i){
+    var c = r.cards.filter(function(x){ return x.di === d.di; })[0] || { tips:[] };
+    return '<tr><td class="no">' + (i + 1) + '</td><td class="nm"><b>' + esc(d.name) + '</b></td>'
+      + '<td class="c">' + d.imp + '</td><td class="c"><b>' + d.pct + '</b></td>'
+      + '<td>' + esc(c.tips[0] || '') + '</td></tr>';
+  }).join('');
   var p2b = head()
-    + '<h2 class="rp" style="margin-top:.2em">중요도 × 준비도 — 어디부터 손댈까</h2>'
-    + '<div class="quad">' + ['A','B','C','D'].map(function(k){
+    + '<h2 class="rp">중요도 × 준비도 — 어디부터 손댈까</h2>'
+    + '<p class="rp-sub">중요하게 여기시는데 준비가 덜 된 영역을 맨 앞에 놓았습니다. 네 칸 중 <b>A. 우선 개선</b>이 있으면 그 영역이 이번 달의 출발점입니다.</p>'
+    + '<div class="quad" style="margin-top:.7em">' + ['A','B','C','D'].map(function(k){
         var q = QUAD_DEF[k];
         var list = r.domains.filter(function(d){ return d.quad === k; });
         return '<div class="q1" style="background:' + q.bg + ';border-color:' + q.bd + '"><b>' + q.name + ' <span>' + q.desc + '</span></b>'
-          + (list.length ? list.map(chipFor).join('') : '<span class="none">해당 영역 없음</span>') + '</div>';
+          + (list.length ? list.map(chipFor).join('') : '<span class="none">해당 영역 없음</span>')
+          + '<p class="qhint">' + q.hint + '</p></div>';
       }).join('') + '</div>'
-    + '<p class="muted" style="margin-top:.5em">중요도 높음 = 70점 이상 · 보통 이하 = 69점 이하 · 준비도 60점 기준. <b>A(우선 개선)</b>가 있으면 그 영역의 첫 행동을 이번 달에 시작하십시오.</p>'
+    + '<p class="muted" style="margin-top:.5em">중요도 높음 = 70점 이상 · 보통 이하 = 69점 이하 · 준비도 60점 기준입니다.</p>'
     + '<div class="note" style="margin-top:.7em">' + r.matrixText + '</div>'
     + '<div class="note" style="margin-top:.6em"><b>가장 먼저 준비하고 싶은 영역</b> '
     + (r.selName ? '<span class="chip l" style="margin:0 .2em">' + esc(r.selName) + '</span>' : '<span class="muted">응답 없음</span> ')
     + r.selText + '</div>'
-    + foot('※ 같은 집단 평균과의 비교는 응답이 충분히 쌓인 뒤 추가됩니다.');
+    + '<h2 class="rp" style="margin-top:1.2em">이번 달 첫 행동 — 우선순위 ' + prio.length + '</h2>'
+    + '<p class="muted" style="margin-bottom:.45em">네 칸과 점수를 함께 보아 정한 순서입니다. 오른쪽 첫 행동은 각 영역 ‘실천 제안’의 첫 줄입니다.</p>'
+    + '<table class="prio"><tr><th style="width:2.6em">순서</th><th style="width:17%">영역</th><th style="width:11%">중요도</th><th style="width:11%">준비도</th><th>이번 달 첫 행동</th></tr>'
+    + prioRows + '</table>'
+    + foot();
 
-  /* ── 6쪽 · 진로·기본 정보 프로필 + 점검 포인트 ── */
-  var p3 = head()
-    + '<h2 class="rp" style="margin-top:.2em">기본 정보 · 퇴직 후 진로 프로필</h2>'
-    + '<div class="baseinfo">'
-    +   '<span><b>근속</b>' + esc(r.tenure) + '</span>'
-    +   '<span><b>직종</b>' + esc(r.career) + '</span>'
-    +   '<span><b>주거</b>' + esc(r.housing) + '</span>'
-    +   '<span class="wide"><b>가정</b>' + esc(r.marital) + ' · 배우자 소득활동 ' + esc(r.spouseWork) + '</span>'
-    +   '<span><b>부양</b>' + esc(r.depend) + '</span>'
-    + '</div>'
-    + '<table class="rt"><tr><th style="width:30%">항목</th><th>응답</th></tr>'
-    + r.profileRows.map(function(row){ return '<tr><td>' + esc(row[0]) + '</td><td>' + row[1] + '</td></tr>'; }).join('')
-    + '</table>'
-    + '<h2 class="rp">진로 점검 포인트</h2>'
-    + r.points.map(function(p, i){
-        return '<div class="note' + (p.good ? ' good' : '') + '"><b>' + ['①','②','③','④','⑤','⑥'][i] + ' ' + p.title + '</b><span class="sp"> · </span>' + p.body + '</div>';
-      }).join('')
-    + foot('※ 점검 포인트는 응답 조합에 따라 자동 생성됩니다.');
-
-  /* ── 7~9쪽 · 영역별 상세 피드백 ── */
+  /* ── 10~12쪽 · 영역별 상세 피드백 ── */
   function kwChart(c){
     var its = ITEMS.filter(function(x){ return x.dom === c.di; });
     var minS = Math.min.apply(null, c.scores);
@@ -3215,8 +3427,14 @@ function renderReport(){
   }
   function cardHtml(c){
     var key = DOMAINS[c.di] ? DOMAINS[c.di].key : '';
-    return '<div class="dom"><div class="hd"><div class="t">' + esc(c.name) + '<span>' + esc(c.slogan) + '</span></div>'
-      + '<div class="s"><b>' + c.pct + '</b>점 · ' + esc(c.level) + ' · 중요도 ' + c.imp + '/100</div></div>'
+    return '<div class="dom">'
+      + '<div class="domtop">'
+      +   '<div class="t">' + esc(c.name) + '<span>' + esc(c.slogan) + '</span></div>'
+      +   '<div class="domscore">'
+      +     '<div class="ds ready"><span class="k">준비도</span><b>' + c.pct + '</b><span class="u">/100</span><span class="lv">' + esc(c.level) + '</span></div>'
+      +     '<div class="ds imp"><span class="k">중요도</span><b>' + c.imp + '</b><span class="u">/100</span><span class="lv">' + esc(impBand(c.imp)) + '</span></div>'
+      +   '</div>'
+      + '</div>'
       + '<div class="dombody">'
       + kwChart(c)
       + '<dl><dt>잘하는 점</dt><dd>' + c.good + '</dd>'
@@ -3230,27 +3448,24 @@ function renderReport(){
   var p4 = head()
     + '<h2 class="rp">영역별 상세 해석 (1/3)</h2>'
     + r.cards.slice(0, 2).map(cardHtml).join('')
-    + foot('막대는 영역별 8문항의 응답 점수(1~5점)입니다. ‘해석’은 그 점수가 지금 무엇을 뜻하는지 풀어 쓴 것입니다.');
+    + foot();
   var p5 = head()
     + '<h2 class="rp">영역별 상세 해석 (2/3)</h2>'
     + r.cards.slice(2, 4).map(cardHtml).join('')
-    + foot('');
+    + foot();
   var p5b = head()
     + '<h2 class="rp">영역별 상세 해석 (3/3)</h2>'
     + r.cards.slice(4).map(cardHtml).join('')
-    + foot('‘실천 제안’은 오늘 바로 시작할 수 있는 것부터 두 가지로 골랐습니다.');
+    + foot();
 
-  /* ── 10~11쪽 · 추천 사이트 ── */
+  /* ── 13~14쪽 · 6대 영역 추가 정보(QR) ── */
   function siteGroup(g, idx){
     var key = DOMAINS[idx] ? DOMAINS[idx].key : '';
     var url = AREA_INFO_URLS[key] || '';
-    var qm = url.match(/^https?:\/\/([^\/]+)(\/.*)?$/);
-    var qhost = qm ? qm[1] : url, qpath = (qm && qm[2]) ? qm[2] : '';
     var qr = url
-      ? '<a class="qrcol" href="' + esc(url) + '" target="_blank" rel="noopener" aria-label="' + esc(g.name) + ' 추가 정보 페이지 열기">'
+      ? '<a class="qrbox" href="' + esc(url) + '" target="_blank" rel="noopener" aria-label="' + esc(g.name) + ' 추가 정보 페이지 열기">'
         + QRCode.svg(url, { quiet:1, label:g.name + ' 추가 정보 QR 코드' })
-        + '<span class="qrcap">휴대폰으로 찍으면<br>' + esc(g.name) + ' 추가 정보</span>'
-        + '<span class="qrurl">' + esc(qhost) + (qpath ? '<br>' + esc(qpath) : '') + '</span>'
+        + '<span class="lbl">추가 정보</span>'
         + '</a>'
       : '';
     return '<div class="sgrp"><div class="sh"><i>' + g.num + '</i><b>' + esc(g.name) + '</b><span>' + esc(g.note) + '</span></div>'
@@ -3260,20 +3475,20 @@ function renderReport(){
   }
   var p6 = head()
     + '<h2 class="rp">6대 영역 추가 정보 및 추천 사이트</h2>'
-    + '<p class="muted" style="margin-bottom:.7em">영역마다 QR 코드를 휴대폰으로 찍으면 humancnc.com의 해당 영역 안내 페이지로 연결됩니다. 아래 공식 사이트도 함께 쓰십시오. 주소는 2026년 12월 직접 접속해 확인했습니다.</p>'
+    + '<p class="lead" style="margin-top:.2em">각 영역마다 추가 정보를 제공해 드립니다. QR 코드를 찍으면 휴먼코칭앤컨설팅에서 마련한 정보를 볼 수 있습니다. 아래 공식 사이트도 함께 쓰십시오.</p>'
     + '<div class="sgrid">' + SITES.slice(0, 3).map(function(g, i){ return siteGroup(g, i); }).join('') + '</div>'
-    + foot('※ 기관 사정에 따라 주소가 바뀔 수 있습니다. 열리지 않으면 기관명으로 검색하십시오.');
+    + foot();
   var p6b = head()
     + '<h2 class="rp">6대 영역 추가 정보 및 추천 사이트 (계속)</h2>'
-    + '<p class="muted" style="margin-bottom:.7em">영역별 점수의 해석은 9~11쪽에, 지원 제도·연락처는 각 영역 카드 안에 정리했습니다. QR 코드는 영역별 추가 정보 페이지로 연결됩니다.</p>'
+    + '<p class="lead" style="margin-top:.2em">영역별 점수의 해석은 ' + PG_DETAIL + '쪽에 있습니다. QR 코드를 찍으면 각 영역의 추가 정보 페이지가 열립니다.</p>'
     + '<div class="sgrid">' + SITES.slice(3).map(function(g, i){ return siteGroup(g, i + 3); }).join('') + '</div>'
-    + '<div class="gbox" style="margin-top:.8em"><h3>이용 팁</h3><ul style="margin:0;padding-left:1.1em">'
+    + '<div class="gbox" style="margin-top:.7em"><h3>이용 팁</h3><ul style="margin:0;padding-left:1.1em">'
     +   '<li>내연금·건강검진 대상·봉사 신청처럼 <b>본인 확인이 필요한 메뉴</b>는 로그인(간편인증·공동인증서)이 필요합니다. 둘러보기만 할 때는 가입 없이도 됩니다.</li>'
     +   '<li>대상 여부가 헷갈리면 홈페이지보다 <b>전화 상담</b>이 빠릅니다. 고용 1350 · 국민연금 1355 · 건강보험 1577-1000 · 가족센터 1577-9337. 평일 09~18시가 일반적입니다.</li>'
     + '</ul></div>'
-    + foot('※ 기관명은 공식 명칭, 전화번호는 대표 상담번호 기준입니다.');
+    + foot();
 
-  /* ── 12쪽 · 나의 실천 계획 (손으로 적는 빈칸) ── */
+  /* ── 15쪽 · 나의 실천 계획 (손으로 적는 빈칸) ── */
   var p8 = head()
     + '<h2 class="rp">나의 실천 계획</h2>'
     + '<p class="plan-lead">이 리포트에서 가장 먼저 손댈 영역부터 적어 보십시오. 인쇄한 뒤 손으로 적어도 좋고, 상담·교육 현장에서 함께 채워도 좋습니다. 한 영역에 목표 하나, 첫 실천 하나면 충분합니다.</p>'
@@ -3281,15 +3496,15 @@ function renderReport(){
     + [1,2,3,4,5,6].map(function(n){ return '<tr><td class="no">' + n + '</td><td></td><td></td><td></td><td class="when"></td></tr>'; }).join('')
     + '</table>'
     + '<div class="plan-extra">'
-    +   '<div class="plan-box"><b>이번 달에 꼭 해볼 한 가지</b><div class="lines"></div></div>'
-    +   '<div class="plan-box"><b>나의 다짐</b><div class="lines"></div></div>'
+    +   '<div class="plan-box"><b>이번 달에 꼭 해볼 한 가지</b><div class="lines"><div class="ln"></div><div class="ln"></div><div class="ln"></div></div></div>'
+    +   '<div class="plan-box"><b>나의 다짐</b><div class="lines"><div class="ln"></div><div class="ln"></div><div class="ln"></div></div></div>'
     + '</div>'
     + '<div class="plan-box" style="margin-top:.7em"><b>실천을 이어가기 위한 점검</b><ul class="plan-check">'
     +   '<li>첫 실천을 달력에 날짜로 적었다</li><li>필요한 지원 창구를 한 곳 정했다</li>'
     +   '<li>가족·동료에게 계획을 한 번 말했다</li><li>다음 점검 날짜를 정했다</li>'
     + '</ul></div>'
-    + '<p class="svc-note"><b>휴먼코칭앤컨설팅(주)</b>는 이 리포트의 6대 영역을 주제로 코칭·컨설팅·교육 서비스를 제공하고 있습니다.<br>상담 문의 https://humancnc.com · jeehyunlee@humancnc.com</p>'
-    + foot('휴먼코칭앤컨설팅(주) · 정년퇴직 준비도 진단');
+    + '<p class="svc-note"><b>휴먼코칭앤컨설팅(주)</b>는 커리어를 주제로 다양한 코칭과 컨설팅, 교육 서비스를 제공하고 있습니다.<br>상담 문의 https://humancnc.com · jeehyunlee@humancnc.com</p>'
+    + foot();
 
   /* 저장·열람 상태 안내 */
   var bannerHtml = '';
@@ -3311,7 +3526,7 @@ function renderReport(){
     + (state.readonly || state.adminView || !state.auth.code ? '' : '<button class="ghost" data-act="restart">다시 진단하기</button>')
     + '</div>'
     + bannerHtml
-    + '<div class="wrap doc-wrap">' + pc + p0 + p0a + p0b + p1 + p2 + p2b + p3 + p4 + p5 + p5b + p6 + p6b + p8 + '</div>';
+    + '<div class="wrap doc-wrap">' + pc + p0 + p0a + p0b + p1 + p3 + p3b + p2 + p2b + p4 + p5 + p5b + p6 + p6b + p8 + '</div>';
   window.scrollTo(0, 0);
 }
 
