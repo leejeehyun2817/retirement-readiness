@@ -852,12 +852,11 @@ function menuSendEmails() {
   if (res !== ui.Button.OK) return;
 
   var ok = 0, fail = 0, failList = [];
-  var stamp = formatNow_();
   for (var t = 0; t < targets.length; t++) {
     var tg = targets[t];
     try {
       sendGuideMail_(tg.name, tg.org, tg.code, tg.email);
-      sh.getRange(tg.row, COL.MAIL_SENT).setValue('발송완료 (' + stamp + ')');
+      sh.getRange(tg.row, COL.MAIL_SENT).setValue('발송완료 (' + formatNow_() + ')');
       ok++;
     } catch (err) {
       var msg = (err && err.message) ? err.message : String(err);
