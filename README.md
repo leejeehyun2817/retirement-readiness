@@ -1,10 +1,10 @@
 # 정년퇴직 준비도 진단 웹앱
 
 휴먼코칭앤컨설팅(주)의 「정년퇴직 준비도 진단」을 단일 HTML 파일 웹앱으로 구현한 것입니다.
-응답을 마치면 서버 없이 브라우저에서 바로 채점해 **개인 리포트(A4 12쪽)** 를 만들어 줍니다. 50대·50대 후반 응답자가 돋보기 없이 읽도록 본문 10.4pt 기준의 큰 글씨로 조판합니다.
+응답을 마치면 서버 없이 브라우저에서 바로 채점해 **개인 리포트(A4 14쪽)** 를 만들어 줍니다. 50대·50대 후반 응답자가 돋보기 없이 읽도록 본문 11.5pt(화면 16.8px) 기준의 큰 글씨로 조판하고, 보조 문구도 인쇄에서 9pt 아래로 내려가지 않게 했습니다.
 
 - 파일: `index.html` (단일 파일, 외부 라이브러리·폰트·네트워크 의존 없음)
-- 미리보기: `preview_intro_v3.png`(첫 페이지), `preview_survey_v3.png`(설문), `preview_report_v5_cover.png`(표지), `preview_report_v7_full.pdf`(12쪽 전체·최신), `preview_report_v7_p01_cover.png`·`preview_report_v7_p05_radar.png`·`preview_report_v7_p10_qr.png`·`preview_report_v7_p11_qr.png`·`preview_report_v7_p12_plan.png`(표지·레이더·QR·실천 계획)
+- 미리보기: `preview_intro_v3.png`(첫 페이지), `preview_survey_v3.png`(설문), `preview_report_v8_full.pdf`(14쪽 전체·최신), `preview_report_v8_p05_summary.png`(종합 결과)·`preview_report_v8_p09_detail.png`(영역별 상세)
 - 이미지: `pinwheel-hero.jpg`(첫 페이지 하늘·막대기 배경), `pin-wheel-head.webp`·`pin-wheel-head.png`(사진 위에서 실제로 회전하는 바람개비 날개), `pinwheel-hero-photo.jpg`(원본 사진 보관용)
 - 응답 수집(선택): `collector-apps-script.gs`
 
@@ -24,6 +24,10 @@
 천천히(15초에 한 바퀴) 돌아가게 했습니다. 막대기와 하늘은 사진 그대로 멈춰 있어
 바람개비만 바람에 도는 것처럼 보입니다(`prefers-reduced-motion`에서는 정지).
 작은 로고 바람개비(컬러팩 4색 SVG)도 천천히 회전합니다.
+
+## 해석 개인화 (토큰 0원 · 순수 JS)
+- 6대 영역 × 4구간(80+/60~79/40~59/40미만)마다 기본 해석과 편차형 해석 두 가지를 두고, 그 영역 8문항의 점수 폭(최고−최저)이 3점 이상이면 편차형을 고릅니다.
+- "왜 지금인가"는 영역별 한 줄 근거 + 중요도×준비도 네 칸(A/B/C/D) 상황 문장 + 퇴직 예정 시기별 시급성 문장을 조합해 만듭니다. 응답마다 문장이 달라지고, 외부 API는 쓰지 않습니다.
 
 ## 구성
 
