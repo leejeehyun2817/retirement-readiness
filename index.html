@@ -505,6 +505,7 @@ table.plan .hint{display:block;font-size:calc(var(--fs)*.82);color:#B0B5AA;font-
 .areacard b{display:block;font-size:calc(var(--fs)*1.08);color:var(--ink);font-weight:800;letter-spacing:-.02em}
 .areacard .sg{display:block;font-size:calc(var(--fs)*.82);color:var(--point);font-weight:700;margin-top:.1em}
 .areacard p{margin:.22em 0 0;font-size:calc(var(--fs)*.88);color:#4B4F58;line-height:1.55}
+.areacard p .mean{display:block;font-size:calc(var(--fs)*.92);font-weight:800;color:var(--ink);line-height:1.5;margin-bottom:.18em;letter-spacing:-.01em}
 .areacard .org{margin:.25em 0 0;font-size:calc(var(--fs)*.82);color:#8A9088;line-height:1.5}
 
 /* --- 안내 3쪽: 점수·유형 읽는 법 --- */
@@ -588,7 +589,11 @@ table.lv .stg{font-weight:800;color:var(--point)}
 .sumcard .sh{display:flex;align-items:baseline;gap:.35em;justify-content:space-between}
 .sumcard .sh b{font-size:calc(var(--fs)*.95);color:var(--ink);font-weight:800;letter-spacing:-.01em;white-space:nowrap}
 .sumcard .sh em{font-style:normal;font-size:calc(var(--fs)*.8);font-weight:800;color:var(--point);border:1px solid #D6E4E1;border-radius:4px;padding:0 .3em;line-height:1.6;white-space:nowrap}
-.sumcard .sv{font-size:calc(var(--fs)*1.6);font-weight:800;color:var(--ink);letter-spacing:-.03em;line-height:1.2;margin-top:.1em}
+.sumcard .sv{display:flex;align-items:baseline;justify-content:space-between;gap:.3em;flex-wrap:wrap;font-size:calc(var(--fs)*1.6);font-weight:800;color:var(--ink);letter-spacing:-.03em;line-height:1.2;margin-top:.1em}
+.sumcard .sv .rd{font-size:inherit;font-weight:800;color:var(--ink);letter-spacing:-.03em;white-space:nowrap}
+.sumcard .sv .imv{font-size:calc(var(--fs)*1.18);font-weight:800;color:#55620A;letter-spacing:-.02em;white-space:nowrap;background:#F3F8CE;border:1px solid #DFE9A9;border-radius:5px;padding:.02em .34em .06em;line-height:1.35}
+.sumcard .sv .imv em{font-style:normal;font-size:calc(var(--fs)*.72);font-weight:800;color:#7C8A12;margin-right:.28em;letter-spacing:0}
+.sumcard .sv .imv em.u{font-size:calc(var(--fs)*.76);font-weight:800;color:#6E7B10;margin:0 0 0 .08em;letter-spacing:0}
 .sumcard .sv small{font-size:calc(var(--fs)*.8);font-weight:700;color:var(--muted);margin-left:.1em}
 .sumcard .sv span{font-size:calc(var(--fs)*.82);font-weight:700;color:var(--point);margin-left:.35em;letter-spacing:0}
 .sumcard .sv span.lv-mid{color:#5E6360}
@@ -669,8 +674,6 @@ table.pnt td.memo{background:#FCFCF9;
 
 /* --- 영역 카드: 큰 점수 · 넓은 그래프 --- */
 .radarwrap{text-align:center}
-.simp{font-size:calc(var(--fs)*.8);color:#8A9088;font-weight:700;margin-top:.3em}
-.simp b{color:#5A6608;font-weight:800}
 .domtop{display:flex;align-items:flex-start;justify-content:space-between;gap:.8em;margin-bottom:.55em}
 .domtop .t{font-size:calc(var(--fs)*1.32);font-weight:800;color:var(--ink);letter-spacing:-.02em;line-height:1.3;min-width:0}
 .domtop .t span{display:block;font-weight:600;color:#6B7280;font-size:calc(var(--fs)*.84);margin-top:.1em;letter-spacing:0}
@@ -974,6 +977,7 @@ h1.cov-title em{font-style:normal;color:#2F6A61}
   .areacard b{font-size:12pt}
   .areacard .sg{font-size:9.2pt}
   .areacard p{font-size:9.6pt;line-height:1.5}
+  .areacard p .mean{font-size:9.9pt;line-height:1.5;margin-bottom:.16em}
   .areacard .org{font-size:9pt;line-height:1.45}
   .areacard .no{font-size:9pt}
   .formula{font-size:9.8pt;line-height:1.55}
@@ -1023,7 +1027,9 @@ h1.cov-title em{font-style:normal;color:#2F6A61}
   .hintbox{padding:.5em .8em;margin-top:3mm}
   .hintbox .hint-t{font-size:10.4pt}
   .hintbox li{font-size:9.1pt;line-height:1.5}
-  .simp{font-size:9pt}
+  .sumcard .sv .imv{font-size:12.8pt;padding:.02em .34em .06em;line-height:1.35}
+  .sumcard .sv .imv em{font-size:8.6pt;margin-right:.3em}
+  .sumcard .sv .imv em.u{font-size:8.8pt;margin:0 0 0 .1em}
   .domtop{margin-bottom:.55em}
   .domtop .t{font-size:12.5pt}
   .domtop .t span{font-size:9.4pt}
@@ -3110,7 +3116,15 @@ function renderReport(){
   var PG_SITES = PG.sitesFrom + '~' + PG.sitesTo;
   function arr(v){ return Array.isArray(v) ? v : (v == null || v === '' ? [] : [v]); }
 
-  /* 6개 영역이 무엇을 다루는지 — 안내 3쪽 */
+  /* 안내 3쪽 — 각 영역이 은퇴 후 삶에서 갖는 의미(굵은 한 문장) + 무엇을 다루는지 */
+  var AREA_MEAN = [
+    '일은 소득이자 하루의 뼈대입니다. 그 자리가 비면 시간과 관계, 정체성이 함께 흔들립니다.',
+    '직함이 사라진 뒤에도 나를 붙들어 주는 것은 쌓아 온 배움과 내가 아는 나 자신입니다.',
+    '하루를 함께 보낸 사람들이 사라진 자리는 가족과 오래된 관계가 메워야 합니다.',
+    '하고 싶은 일이 있어도 몸이 따라주지 않으면 시작할 수 없습니다.',
+    '여가는 일이 떠난 자리를 채우는 시간이 아니라, 스스로 고른 하루를 사는 방식입니다.',
+    '은퇴 뒤에도 30년을 살아야 하므로, 자산은 가진 돈이 아니라 버틸 수 있는 시간입니다.'
+  ];
   var AREA_DESC = [
     '퇴직 후에도 일을 이어갈지, 이어간다면 무엇으로 이어갈지를 봅니다. 하고 싶은 일과 할 수 있는 일을 말할 수 있는지, 경력을 핵심역량으로 정리했는지, 이력서·자격·인맥이 실제로 준비돼 있는지, 낮은 직급과 보수도 받아들일 마음이 있는지를 확인합니다. 일을 하지 않기로 했더라도 이 영역은 무엇으로 사회와 연결될 것인가로 다시 읽습니다.',
     '나의 강점과 약점, 삶에서 중요하게 여기는 가치, 퇴직 후 살고 싶은 모습을 알고 있는지 봅니다. 최근 1년 동안 배움에 시간을 썼는지, 배우고 싶은 분야와 학습 계획이 있는지, 스마트폰과 AI 같은 디지털 도구를 일상에서 쓸 수 있는지, 직함이 사라져도 정체성과 자존감을 지킬 수 있는지를 함께 확인합니다.',
@@ -3205,7 +3219,7 @@ function renderReport(){
     + DOMAINS.map(function(d, i){
         return '<div class="areacard"><div class="no">' + (i + 1) + '</div><div class="bd">'
           + '<b>' + esc(d.name) + '</b><span class="sg">' + esc(d.slogan) + '</span>'
-          + '<p>' + AREA_DESC[i] + '</p></div></div>';
+          + '<p><b class="mean">' + AREA_MEAN[i] + '</b>' + AREA_DESC[i] + '</p></div></div>';
       }).join('')
     + '</div>'
     + foot();
@@ -3255,9 +3269,9 @@ function renderReport(){
     var tag = ((hasTop && d.di === topD.di) ? '가장 높음' : ((hasBot && d.di === botD.di) ? '가장 낮음' : ''));
     return '<div class="sumcard' + (tag ? (tag === '가장 낮음' ? ' low' : ' hl') : '') + '">'
       + '<div class="sh"><b>' + esc(d.name) + '</b>' + (tag ? '<em>' + tag + '</em>' : '') + '</div>'
-      + '<div class="sv">' + d.pct + '<small>점</small><span class="lv-' + (d.pct >= 80 ? 'hi' : d.pct >= 60 ? 'mid' : 'low') + '">' + esc(d.level) + '</span></div>'
+      + '<div class="sv"><b class="rd">' + d.pct + '<small>점</small><span class="lv-' + (d.pct >= 80 ? 'hi' : d.pct >= 60 ? 'mid' : 'low') + '">' + esc(d.level) + '</span></b>'
+      +   '<b class="imv"><em>중요도</em>' + d.imp + '<em class="u">점</em></b></div>'
       + '<div class="bar2"><i class="' + (d.pct < 75 ? 'lo' : '') + '" style="width:' + d.pct + '%"></i></div>'
-      + '<div class="simp">중요도 <b>' + d.imp + '</b>점</div>'
       + '</div>';
   }).join('');
   var p1 = head()
