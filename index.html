@@ -1572,7 +1572,7 @@ function renderAuth(opt){
   +   '</div>'
   +   '<ul class="auth-points">'
   +     '<li><span class="no">01</span><div><b>중간 저장 · 이어하기</b>영역이 끝날 때마다 자동 저장되어, 다른 기기에서도 같은 코드로 이어서 하실 수 있습니다.</div></li>'
-  +     '<li><span class="no">02</span><div><b>완료 후 7일 열람</b>제출하시면 A4 14쪽 개인 리포트가 열리고, 7일 동안 같은 코드로 다시 보실 수 있습니다.</div></li>'
+  +     '<li><span class="no">02</span><div><b>완료 후 7일 열람</b>제출하시면 A4 인쇄용 개인 리포트가 열리고, 7일 동안 같은 코드로 다시 보실 수 있습니다.</div></li>'
   +     '<li><span class="no">03</span><div><b>PDF 저장 · 인쇄</b>큰 글씨 리포트를 PDF로 저장해 상담·교육 현장에 그대로 가져가실 수 있습니다.</div></li>'
   +   '</ul>'
   +   (endpoint() || qs('setup') !== '1' ? '' : '<p class="auth-foot" style="color:#B5730F">관리자 안내: index.html 의 APPS_SCRIPT_URL 이 아직 설정되지 않았습니다.</p>')
@@ -1609,7 +1609,7 @@ function renderAdminLoading(){
     + '<section class="authwrap"><div class="authcard lockcard">'
     + '<div class="ic" style="background:var(--point-soft)">' + pinwheelSvg() + '</div>'
     + '<h1>관리자 리포트를 불러오는 중입니다</h1>'
-    + '<p>응답을 확인하고 14쪽 리포트를 만드는 중입니다. 잠시만 기다려 주세요.</p>'
+    + '<p>응답을 확인하고 개인 리포트를 만드는 중입니다. 잠시만 기다려 주세요.</p>'
     + '</div></section>';
 }
 function renderAdminError(msg){
@@ -1680,7 +1680,7 @@ function renderIntro(){
   +     '<ul class="hero-facts">'
   +       '<li><b>80<small>문항</small></b><span>생애설계 48문항 포함</span></li>'
   +       '<li><b>약 15<small>분</small></b><span>중간 저장 가능</span></li>'
-  +       '<li><b>A4 14<small>쪽</small></b><span>큰 글씨 개인 리포트</span></li>'
+  +       '<li><b>A4<small>인쇄용</small></b><span>큰 글씨 개인 리포트</span></li>'
   +     '</ul>'
   +     '<ul class="hero-aud">'
   +       '<li>정년을 1~5년 앞두고 무엇부터 준비할지 막막한 분</li>'
@@ -1731,18 +1731,18 @@ function renderIntro(){
   +   '<h2>제출하면 바로 받는 개인 리포트</h2>'
   +   '<p>별도 비용도, 기다림도 없습니다. 화면에서 바로 확인하고 저장하실 수 있습니다.</p>'
   + '</div><div class="report-panel">'
-  +   '<span class="rp-badge">개인 리포트 · A4 14쪽</span>'
+  +   '<span class="rp-badge">개인 리포트 · A4 인쇄용</span>'
   +   '<div class="report-list">'
   +     '<div class="report-item"><span class="n">01</span><div><b>종합 준비도</b><span>6개 영역 평균을 100점으로 환산하고, 해석 구간(잘 준비됨·보통·보완 필요·우선 관리)으로 안내합니다.</span></div></div>'
   +     '<div class="report-item"><span class="n">02</span><div><b>준비 유형</b><span>강점과 격차를 바탕으로 ‘균형 준비형’, ‘○○ 중심 준비형’처럼 지금의 준비 상태를 유형으로 이름 붙여 드립니다.</span></div></div>'
   +     '<div class="report-item"><span class="n">03</span><div><b>6대 영역 레이더 차트</b><span>어느 축이 서 있고 어느 축이 비어 있는지, 무엇을 중요하게 여기는지 한 장에 겹쳐 보여 드립니다.</span></div></div>'
   +     '<div class="report-item"><span class="n">04</span><div><b>중요도 × 준비도 매트릭스</b><span>중요하게 여기시는데 준비가 덜 된 영역을 맨 앞에 놓아, 우선순위를 정리해 드립니다.</span></div></div>'
   +     '<div class="report-item"><span class="n">05</span><div><b>맞춤 진로 점검 포인트</b><span>응답 조합에 따라 자동 생성되는 점검 포인트와, 영역별 실천 제안·연계 기관을 담습니다.</span></div></div>'
-  +     '<div class="report-item"><span class="n">06</span><div><b>A4 14쪽 PDF 저장</b><span>인쇄·PDF 저장으로 상담이나 교육 현장에 그대로 가져가실 수 있습니다. 텍스트·JSON 내보내기도 됩니다.</span></div></div>'
+  +     '<div class="report-item"><span class="n">06</span><div><b>A4 PDF 저장</b><span>인쇄·PDF 저장으로 상담이나 교육 현장에 그대로 가져가실 수 있습니다. 텍스트·JSON 내보내기도 됩니다.</span></div></div>'
   +   '</div>'
   +   '<div class="rp-note">'
   +     '<span class="note-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h7.2L18.5 8v12.5H6z" fill="none" stroke="#4B3E86" stroke-width="1.7" stroke-linejoin="round"/><path d="M13 3.5V8h5.5" fill="none" stroke="#4B3E86" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12h6M9 15h6M9 18h3.5" stroke="#4B3E86" stroke-width="1.6" stroke-linecap="round"/></svg></span>'
-  +     '<p><b>리포트 9~11쪽에는 영역별 해석과 지원 정보를, 12~13쪽에는 6대 영역 추가 정보·추천 사이트와 QR 코드를</b> 한 번에 정리했습니다. 14쪽은 직접 적는 ‘나의 실천 계획’입니다. 인쇄하거나 PDF로 저장해 상담·교육 현장에 그대로 가져가실 수 있습니다.</p>'
+  +     '<p><b>영역별 해석과 지원 정보, 6대 영역 추가 정보·추천 사이트와 QR 코드를</b> 한 번에 정리했습니다. 마지막에는 직접 적는 ‘나의 실천 계획’이 있습니다. 인쇄하거나 PDF로 저장해 상담·교육 현장에 그대로 가져가실 수 있습니다.</p>'
   +   '</div>'
   + '</div></section>'
 
@@ -2159,7 +2159,7 @@ function openInfo(){
     + '<h3>이 진단에 대하여</h3>'
     + '<p>휴먼코칭앤컨설팅(주)의 「정년퇴직 준비도 진단」입니다. 기본·진로 25문항, 영역 중요도 7문항, 생애설계 6대 영역 48문항으로 모두 80문항이며(진로 답에 따라 73~80문항), 응답은 인증 코드에 연결해 진단 서버(구글 시트)에 저장됩니다.</p>'
     + '<p style="color:#3F4249">· 영역 점수 = (8문항 합계 − 8) ÷ 32 × 100<br>· 종합 준비도 = 6개 영역 환산 점수의 평균<br>· 해석 구간: 80점 이상 잘 준비됨 / 60~79 보통 / 40~59 보완 필요 / 40점 미만 우선 관리 (잠정 기준)</p>'
-    + '<p style="color:#3F4249">· 리포트는 <b>표지(1쪽) → 안내(2~4쪽) → 종합 결과(5쪽) → 상세(6~13쪽) → 실천 계획(14쪽)</b> 순서입니다. 9~11쪽에는 영역별 해석과 지원 정보를, 12~13쪽에는 영역별 공식 사이트를 담았습니다.</p>'
+    + '<p style="color:#3F4249">· 리포트는 <b>표지 → 리포트 안내 → 종합 결과 → 영역별 상세 → 실천 계획</b> 순서입니다. 영역별 해석과 지원 정보, 영역별 공식 사이트를 담았습니다.</p>'
     + '<div class="row"><button class="btn primary mini" data-act="closeModal">확인</button></div></div></div>';
 }
 
@@ -3030,7 +3030,7 @@ function renderReport(){
   var p0 = head()
     + '<h1 class="rp">리포트 안내</h1>'
     + '<p class="rp-id"><b>' + esc(tid.date) + ' · ' + esc(whoShort) + '</b> · 정년퇴직 준비도 진단 결과</p>'
-    + '<p class="lead">이 리포트는 <b>' + PG.total + '쪽</b>입니다. 1쪽 표지 다음 ' + PG.guide + '쪽에서 읽는 법을 먼저 익히고 '
+    + '<p class="lead">1쪽 표지 다음 ' + PG.guide + '쪽에서 읽는 법을 먼저 익히고 '
     + PG.summary + '쪽부터 내 결과를 보시면 됩니다. '
     + '15분이면 다 읽고 오늘 할 일 한두 개를 고를 수 있습니다.</p>'
     + '<h3 class="gh">① 이 진단이 보는 것</h3>'
