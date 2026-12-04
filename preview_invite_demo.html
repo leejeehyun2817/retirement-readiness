@@ -2189,7 +2189,8 @@ function renderDash(d){
   +   '<div class="dcards">' + (list.length ? list.map(function(p){
         return '<div class="dcard"><div class="top"><b>' + esc(p.name || '(이름 없음)') + (p.manager ? '<span class="badge mgr">담당자</span>' : '') + '</b>' + dashStatusBadge(p.status) + '</div>'
           + '<div class="em">' + esc(p.email || '—') + '</div>'
-          + '<div class="meta">' + esc(p.phone || '—') + ' · 최종 저장 ' + esc(fmtDT(p.savedAt)) + (p.doneAt ? ' · 완료 ' + esc(fmtDT(p.doneAt)) : '') + '</div></div>';
+          + '<div class="meta">' + esc(p.phone || '—') + '</div>'
+          + '<div class="meta">최종 저장 ' + esc(fmtDT(p.savedAt)) + (p.doneAt ? ' · 완료 ' + esc(fmtDT(p.doneAt)) : '') + '</div></div>';
       }).join('') : '<div class="dempty" style="background:#fff;border:1px solid var(--line);border-radius:14px">' + (state.dashOnlyAbsent ? '미응시자가 없습니다. 모두 참여했습니다.' : '아직 이 링크로 참여한 분이 없습니다.') + '</div>') + '</div>'
   +   '<div class="dself" style="margin-top:16px">'
   +     '<button class="btn line" data-act="dashSelf">저도 진단해 보기</button>'
