@@ -19,6 +19,7 @@
   - (2026-12-04 담당자 v16) 현황 화면 `preview_dash_v16.png`(1280px, 표) · `preview_dash_v16_mobile.png`(390px, 카드) · 시트 메뉴 `preview_sheet_create_v16.png` · `preview_sheet_create_done_v16.png` · `preview_sheet_list_v16.png` · `preview_sheet_dash_v16.png`
   - (2026-12-04 v18 한 페이지 발급기) 관리자 키 화면 `preview_admin_gate_v18.png` · 발급 화면(PC) `preview_admin_v18.png` · 모바일 `preview_admin_v18_mobile.png` · 시트 안 대화상자 `preview_sheet_dialog_v18.png`
   - (2026-12-04 v17) 15쪽 PDF `preview_report_v17_full.pdf` · 생성 중 화면 `preview_loading_v17.png` — 문항·채점·해석을 서버로 옮긴 뒤에도 리포트 출력은 v16과 100% 동일합니다
+  - (2026-12-05 v18.2 인쇄 정리) 15쪽 PDF `preview_report_v18_full.pdf` · 표지 `preview_report_v18_p01_cover.png` · 안내 `preview_report_v18_p02_guide.png` · 실천 계획 `preview_report_v18_p15_plan.png` — 인쇄할 때 브라우저가 넣던 머리글·바닥글(페이지 제목·URL·날짜·쪽번호)이 사라졌고, 내용·쪽수·레이아웃은 v17과 같습니다
   - ~~화면 확인용 목 데모(`preview_invite_demo.html`)~~ — 앱 전체 로직이 들어 있어 v17에서 저장소에서 제거했습니다(서버 은닉 목적).
   - (2026-12-04 명칭 변경 v15) 인증 화면 `preview_auth_v15.png` · 모바일 `preview_auth_v15_mobile.png` · 시작 화면 `preview_intro_v15.png` · 15쪽 PDF `preview_report_v15_full.pdf` · 표지 `preview_report_v15_p01_cover.png` · 안내 `preview_report_v15_p02_guide.png` · 6개 핵심 영역 `preview_report_v15_p03_areas.png` · 종합 `preview_report_v15_p05_summary.png` · 6개 영역 결과 `preview_report_v15_p08_domains.png` · 우선순위 `preview_report_v15_p09_priority.png` · 영역 상세 `preview_report_v15_p10_detail.png` · QR `preview_report_v15_p13_qr.png` · 실천 계획 `preview_report_v15_p15_plan.png` — 「정년퇴직 준비도 진단」을 **U-ACE 생애설계 진단 · 다시, 에이스**로 바꾸고 샘플 응답의 2순위를 귀촌에서 프리랜서·컨설팅·강의로 교체
   - (이전 버전 참고) `preview_report_v8_full.pdf`, `preview_report_v8_p05_summary.png`
@@ -37,6 +38,20 @@
 | 우클릭·드래그 복사 | 기본 | 설문·리포트 화면에서 차단(입력창은 정상 입력) |
 
 **배포 순서(중요)** — ① `collector-apps-script.gs` 전체를 Apps Script에 붙여넣고 저장 → ② 배포 → 배포 관리 → 수정 → **새 버전** → ③ 그다음 `index.html`을 올립니다. 순서를 바꾸면 인증 후 문항을 받지 못합니다.
+
+## v18.2 (2026-12-05) — 인쇄물에서 브라우저 머리글·바닥글 제거
+
+리포트를 인쇄·PDF 저장하면 페이지 맨 위에 문서 제목과 아이콘, 맨 아래에 **`https://leejeehyun2817.github.io/retirement-readiness/` 주소와 쪽번호**가 함께 찍히던 문제를 고쳤습니다. 이 글자는 리포트가 만든 것이 아니라 **브라우저가 인쇄할 때 여백에 넣는 머리글·바닥글**이었습니다(Chrome은 `날짜 / 문서 제목`·`URL / 쪽번호`, Safari는 문서 제목과 주소).
+
+| 무엇 | 이전 | 지금 |
+| --- | --- | --- |
+| 인쇄 여백 | `@page{margin:16mm 14mm 14mm}` — 여백이 있어 브라우저가 그 안에 머리글·바닥글을 그림 | `@page{margin:0}` — 여백 자체를 없애 머리글·바닥글이 들어갈 자리를 없앰 |
+| 본문 여백 | `@page` 여백이 담당 | `.page{margin:16mm 14mm 14mm}` 로 옮겨 화면·인쇄 배치를 그대로 유지(표지 포함) |
+| 화면 전용 그림 | — | 인쇄에서 `picture` 등 화면용 이미지를 숨겨 리포트에 필요한 로고·QR만 찍히게 함 |
+
+- 브라우저의 `머리글 및 바닥글`을 **켜 둔 채로 인쇄해도** 제목·주소·쪽번호가 찍히지 않습니다(Chromium 인쇄 엔진으로 머리글·바닥글을 켜고 뽑아 확인).
+- 15쪽 구성·글자 위치·쪽 넘침은 v17 PDF와 같습니다(15쪽 텍스트 동일, 본문이 여백을 벗어난 곳 0).
+- `collector-apps-script.gs` 는 바뀌지 않았습니다 — **Apps Script 재배포가 필요 없습니다.**
 
 ## v18 (2026-12-04) — 한 페이지 발급기 (초대 + 담당자 현황)
 

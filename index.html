@@ -838,20 +838,25 @@ h1.cov-title em{font-style:normal;color:var(--brand-purple)}
 
 /* ---------- 인쇄 (A4 · 잉크 절약 · 큰 글씨) ---------- */
 @media print{
-  @page{size:A4;margin:16mm 14mm 14mm}
-  html,body{background:#fff}
+  /* @page 여백을 0으로 두고 여백은 .page 안쪽 margin으로 옮긴다.
+     브라우저 인쇄 머리글·바닥글(페이지 제목·URL·날짜·쪽번호)은 이 @page 여백 안에만 그려지므로,
+     여백이 0이면 제목·URL이 인쇄물에 전혀 찍히지 않는다. (Chrome·Safari 공통) */
+  @page{size:A4;margin:0}
+  html,body{background:#fff;margin:0}
   .no-print,.report-toolbar,.nav,.toast,.modal,.topbar,.hero-figure,.cta,.trust{display:none !important}
+  /* 화면 전용 그림은 인쇄물에 나오지 않게 한다(리포트에 필요한 공식 로고·QR은 그대로 찍힘) */
+  picture,.pw,.pw-rot{display:none !important}
   .wrap.doc-wrap{max-width:none;padding:0}
   .page{
     --fs:11.5pt;font-size:11.5pt;line-height:1.52;
-    border:0;border-radius:0;margin:0;padding:0 0 1mm;box-shadow:none;
+    border:0;border-radius:0;margin:16mm 14mm 14mm;padding:0 0 1mm;box-shadow:none;
     break-after:page;page-break-after:always;background:#fff;color:#1A1B1F;
     display:flex;flex-direction:column;height:264mm
   }
   .page:last-of-type{break-after:auto;page-break-after:auto}
   /* 표지: A4 한 장에 정확히 (본문 영역 182×267mm 중 264mm 사용) */
   .page.page-cover{
-    --fs:11.5pt;height:264mm;min-height:0;padding:12mm 12mm 10mm;border:0;border-radius:0;margin:0;
+    --fs:11.5pt;height:264mm;min-height:0;padding:12mm 12mm 10mm;border:0;border-radius:0;margin:16mm 14mm 14mm;
     background:linear-gradient(160deg,#FCFBFD 0%,#F2EEF8 42%,#E3DCEF 100%);
     display:flex;flex-direction:column;overflow:hidden
   }
@@ -1147,7 +1152,7 @@ table.dtable td.em{color:#545862;word-break:break-all}
   .dstat b{font-size:17px}
   .dashhead h1{font-size:19px}
 }
-@media print{.topbar,.dtool,.dself,.dsh-top{display:none!important}.dashwrap{padding:0;max-width:none}table.dtable{min-width:0;font-size:10.5pt}table.dtable th{background:#F2F3EC}}
+@media print{.topbar,.dtool,.dself,.dsh-top{display:none!important}.dashwrap{padding:16mm 14mm 14mm;max-width:none}table.dtable{min-width:0;font-size:10.5pt}table.dtable th{background:#F2F3EC}}
 /* v17 · 리포트 생성 중 진행 막대 */
 .ldbar{height:6px;border-radius:99px;background:#EFEAF8;overflow:hidden;margin:20px auto 0;max-width:280px}
 .ldbar>i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#4A3094,#7C5BD6);animation:ldmove 1.15s ease-in-out infinite}
