@@ -4282,12 +4282,14 @@ function __demoApi(p) {
   if (p.action === 'submit') return { ok:true, code:p.code, submittedAt:new Date().toISOString(),
       expiresAt:new Date(Date.now() + 7 * 86400000).toISOString(), expireDays:7 };
   if (p.action === 'dash') {
+    if (dsh !== 'demo') return { ok:false, error:'notfound' };
     var counts = { '미시작':0, '진행중':0, '완료':0 }, used = 0;
     DEMO_PEOPLE.forEach(function(x){ if(x.manager) return; counts[x.status]++; used++; });
     return { ok:true, org:'롯데정밀화학', manager:'김동하', allowed:6, used:used, remaining:6 - used,
              counts:counts, people:DEMO_PEOPLE };
   }
   if (p.action === 'issueSelf') {
+    if (dsh !== 'demo') return { ok:false, error:'notfound' };
     return { ok:true, code:'HC-SELF-0001', name:p.name || '', org:'롯데정밀화학', email:p.email || '',
              phone:p.phone || '', reused:false, manager:true, status:'미사용', mailed:true, quotaLeft:1300 };
   }
