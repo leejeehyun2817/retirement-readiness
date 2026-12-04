@@ -4244,7 +4244,8 @@ var DEMO_PEOPLE = [
   { name:'이서연', email:'seoyeon@example.com',phone:'010-2222-3333', status:'완료',   savedAt:'2026-12-04T08:40:00+09:00', doneAt:'2026-12-04T08:40:00+09:00', manager:false },
   { name:'박지훈', email:'jihoon@example.com', phone:'010-3333-4444', status:'진행중', savedAt:'2026-12-03T23:10:00+09:00', doneAt:'', manager:false },
   { name:'최유진', email:'yujin@example.com',  phone:'010-4444-5555', status:'미시작', savedAt:'', doneAt:'', manager:false },
-  { name:'정다은', email:'daeun@example.com',  phone:'010-5555-6666', status:'미시작', savedAt:'', doneAt:'', manager:false }
+  { name:'정다은', email:'daeun@example.com',  phone:'010-5555-6666', status:'미시작', savedAt:'', doneAt:'', manager:false },
+  { name:'김동하', email:'dongha@example.com', phone:'010-7777-8888', status:'완료',   savedAt:'2026-12-04T07:00:00+09:00', doneAt:'2026-12-04T07:00:00+09:00', manager:true }
 ];
 function __demoApi(p) {
   p = p || {};
@@ -4269,7 +4270,7 @@ function __demoApi(p) {
       expiresAt:new Date(Date.now() + 7 * 86400000).toISOString(), expireDays:7 };
   if (p.action === 'dash') {
     var counts = { '미시작':0, '진행중':0, '완료':0 }, used = 0;
-    DEMO_PEOPLE.forEach(function(x){ counts[x.status]++; used++; });
+    DEMO_PEOPLE.forEach(function(x){ if(x.manager) return; counts[x.status]++; used++; });
     return { ok:true, org:'롯데정밀화학', manager:'김동하', allowed:6, used:used, remaining:6 - used,
              counts:counts, people:DEMO_PEOPLE };
   }
