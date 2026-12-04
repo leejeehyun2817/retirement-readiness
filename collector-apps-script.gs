@@ -1392,6 +1392,7 @@ function mailContent_(nm, og, code) {
   var how2 = '영역마다 자동으로 저장되어 중간에 멈추셔도 다른 기기에서 이어서 하실 수 있습니다.';
   var how3 = '마지막 문항까지 마치면 개인 리포트가 바로 열리고, 완료 후 ' + days +
     '일 동안 같은 코드로 다시 열람하거나 PDF로 저장하실 수 있습니다.';
+  var netNote = '회사 네트워크(사내 방화벽·보안 프로그램)에서 주소가 열리지 않으면, 휴대폰의 와이파이를 끄고 LTE/5G로 접속하시거나 집 PC에서 같은 주소로 접속해 주세요. 영역마다 중간 저장되므로 기기를 바꾸어 이어서 하셔도 됩니다.';
   var contact = '문의: ' + MAIL_REPLY_TO;
 
   var text = [
@@ -1410,6 +1411,8 @@ function mailContent_(nm, og, code) {
     how1,
     how2,
     how3,
+    '',
+    netNote,
     '',
     contact,
     '',
@@ -1432,7 +1435,8 @@ function mailContent_(nm, og, code) {
   h.push('</td></tr></table>');
   h.push('<p style="margin:0 0 6px;">' + esc_(how1) + '</p>');
   h.push('<p style="margin:0 0 6px;">' + esc_(how2) + '</p>');
-  h.push('<p style="margin:0 0 24px;">' + esc_(how3) + '</p>');
+  h.push('<p style="margin:0 0 14px;">' + esc_(how3) + '</p>');
+  h.push('<p style="margin:0 0 20px;padding:9px 12px;background:#F8F9F5;border:1px solid #E4E6DC;font-size:12.5px;line-height:1.65;color:#545862;">' + esc_(netNote) + '</p>');
   h.push('<p style="margin:0 0 4px;font-size:14px;">' + esc_(contact) + '</p>');
   h.push('<p style="margin:18px 0 0;font-size:14px;line-height:1.7;">휴먼코칭앤컨설팅(주) 이지현<br><a href="https://humancnc.com" style="color:#25262B;">https://humancnc.com</a></p>');
   h.push('</div>');
@@ -2216,6 +2220,10 @@ function dashboardNoticeText_(rec) {
     lines.push('');
   }
   lines.push('응시자는 링크를 열고 이름·이메일·휴대폰을 입력하고 동의하면, 인증 코드를 메일로 받아 바로 시작합니다.(약 15분, 중간 저장 가능)');
+  lines.push('');
+  lines.push('■ 접속이 안 될 때');
+  lines.push('회사 네트워크(사내 방화벽·보안 프로그램)에서 링크가 열리지 않으면, 휴대폰의 와이파이를 끄고 이동통신(LTE/5G)으로 접속하시거나 집 PC에서 접속해 주세요. 두 방법 모두 같은 링크로 응시할 수 있고, 중간에 저장되므로 기기를 바꾸어 이어서 하셔도 됩니다.');
+  lines.push('응시자분들께 배포하실 때 이 접속 안내도 함께 전달해 주세요. 기관 정보보안팀에 아래 주소의 허용 등록을 요청하시면 더 편합니다: leejeehyun2817.github.io');
   lines.push('');
   lines.push('■ 담당자 현황 링크');
   lines.push(dashUrl_(rec.token));
