@@ -38,6 +38,7 @@ var SHEET_RESPONSES = 'responses';
 var SHEET_CODES = 'codes';
 var SHEET_SETTINGS = 'settings';
 var SHEET_INVITES = 'invites';
+var SHEET_LOGS = 'logs';
 
 /* 기존 26열 responses 시트와 호환되는 헤더 */
 var RESP_HEADERS = [
@@ -73,6 +74,10 @@ var DASH = { TOKEN:1, ORG:2, MANAGER:3, CONTACT:4, CREATED:5, STATUS:6, MEMO:7 }
 
 /* 같은 이메일로 연속 요청을 막는 최소 간격(초) */
 var ISSUE_MIN_INTERVAL_SEC = 60;
+/* 같은 이메일로 하루에 요청할 수 있는 최대 횟수 */
+var ISSUE_MAX_PER_EMAIL_DAY = 5;
+/* 전체 발급이 한 시간에 넘지 않아야 하는 건수 (대량 부정 발급 차단) */
+var ISSUE_MAX_PER_HOUR = 60;
 
 var SET_DEFAULTS = {
   'EXPIRE_DAYS': '7',
@@ -178,6 +183,56 @@ function ensureCodeTailHeaders_(sh) {
   }
 }
 
+/* 스크립트 속성(PropertiesService) 값 — 없거나 사용할 수 없으면 빈 문자열 */
+function scriptProp_(k) {
+  try {
+    var v = PropertiesService.getScriptProperties().getProperty(k);
+    return v == null ? '' : String(v);
+  } catch (e) { return ''; }
+}
+
+/* logs — 발급·재발송·현황 열람의 최소 기록(시각·구분·이메일·토큰 앞 6자) */
+var LOG_HEADERS = ['시각', '구분', '이메일', '토큰앞6', '비고'];
+function ensureLogs_(ss) {
+  var sh = ss.getSheetByName(SHEET_LOGS);
+  if (!sh) sh = ss.insertSheet(SHEET_LOGS);
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, LOG_HEADERS.length).setValues([LOG_HEADERS]);
+    sh.getRange(1, 1, 1, LOG_HEADERS.length).setFontWeight('bold').setBackground('#F1F2F4');
+    sh.setFrozenRows(1);
+    sh.setColumnWidth(1, 140);
+    sh.setColumnWidth(3, 200);
+    sh.setColumnWidth(5, 260);
+  }
+  return sh;
+}
+function countRecentRequests_(email) {
+  var out = { day: 0, hour: 0 };
+  try {
+    var sh = ensureLogs_(SpreadsheetApp.getActiveSpreadsheet());
+    var last = sh.getLastRow();
+    if (last < 2) return out;
+    var vals = sh.getRange(2, 1, last - 1, LOG_HEADERS.length).getValues();
+    var now = new Date().getTime();
+    for (var i = 0; i < vals.length; i++) {
+      var t = vals[i][0] ? new Date(vals[i][0]).getTime() : 0;
+      if (!isFinite(t) || !t) continue;
+      if (now - t < 3600 * 1000) out.hour++;
+      if (String(vals[i][2] || '').toLowerCase() !== String(email || '').toLowerCase()) continue;
+      if (now - t < 24 * 3600 * 1000) out.day++;
+    }
+  } catch (e) {}
+  return out;
+}
+
+function logEvent_(kind, email, token, note) {
+  try {
+    var sh = ensureLogs_(SpreadsheetApp.getActiveSpreadsheet());
+    sh.appendRow([new Date(), String(kind || ''), String(email || '').slice(0, 120),
+      String(token || '').slice(0, 6), String(note || '').slice(0, 200)]);
+  } catch (e) {}
+}
+
 function ensureSettings_(ss) {
   var sh = ss.getSheetByName(SHEET_SETTINGS);
   if (!sh) {
@@ -202,6 +257,11 @@ var SETTING_CACHE_ = {};
 
 function getSetting_(key) {
   if (Object.prototype.hasOwnProperty.call(SETTING_CACHE_, key)) return SETTING_CACHE_[key];
+  /* 관리자 키는 스크립트 속성(PropertiesService)에만 두는 방식도 지원한다(시트보다 안전) */
+  if (key === 'ADMIN_KEY') {
+    var propKey = scriptProp_('ADMIN_KEY');
+    if (propKey) { SETTING_CACHE_[key] = propKey; return propKey; }
+  }
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ensureSettings_(ss);
   var last = sh.getLastRow();
@@ -225,10 +285,23 @@ function getSetting_(key) {
 }
 
 function newAdminKey_() {
-  var chars = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-  var s = '';
-  for (var i = 0; i < 10; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
-  return 'ADM-' + s.slice(0, 5) + '-' + s.slice(5);
+  return 'ADM-' + randomHex_(32);
+}
+
+/* 암호학적 용도의 난수 문자열 — uuid 여러 개와 시각을 SHA-256 으로 섞어 만든다 */
+function randomHex_(len) {
+  var seed = String(Utilities.getUuid()) + '|' + String(Utilities.getUuid()) + '|' +
+    String(new Date().getTime()) + '|' + String(Math.random()) + '|' +
+    String(Session.getScriptTimeZone()) + '|' + String(Math.random());
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, seed);
+  var hex = '';
+  for (var i = 0; i < bytes.length; i++) {
+    var b = bytes[i];
+    if (b < 0) b += 256;
+    hex += ('0' + b.toString(16)).slice(-2);
+  }
+  while (hex.length < len) hex += hex;
+  return hex.slice(0, len);
 }
 
 function randomCode_(prefix) {
@@ -339,9 +412,7 @@ function codeState_(rec, status) {
    초대 링크 — 링크로 들어온 사람에게 코드를 그 자리에서 발급·메일 발송
    ============================================================ */
 function newInviteToken_() {
-  var a = String(Utilities.getUuid()).replace(/-/g, '');
-  var b = String(Utilities.getUuid()).replace(/-/g, '');
-  return (a + b).slice(0, 40);
+  return randomHex_(40);
 }
 
 function inviteBaseUrl_() {
@@ -780,7 +851,7 @@ function issueCore_(cfg) {
   var rows = readCodesLite_(sh);
   var email = String(cfg.email || '').trim();
 
-  /* 같은 이메일 연속 요청 제한 */
+  /* 같은 이메일 연속 요청 제한 · 하루 횟수 · 시간당 전체 건수 */
   var lastReq = 0;
   for (var i = 0; i < rows.length; i++) {
     if (String(rows[i].email || '').toLowerCase() !== email.toLowerCase()) continue;
@@ -792,6 +863,14 @@ function issueCore_(cfg) {
       ok: false, error: 'rate',
       retryAfter: Math.ceil((ISSUE_MIN_INTERVAL_SEC * 1000 - (now.getTime() - lastReq)) / 1000)
     };
+  }
+  /* 요청 횟수는 logs 시트로 센다(행은 재사용되므로) */
+  var rc = countRecentRequests_(email);
+  if (rc.day >= ISSUE_MAX_PER_EMAIL_DAY) {
+    return { ok: false, error: 'rate_day', limit: ISSUE_MAX_PER_EMAIL_DAY };
+  }
+  if (rc.hour >= ISSUE_MAX_PER_HOUR) {
+    return { ok: false, error: 'busy' };
   }
 
   /* 같은 이메일에 아직 안 끝난 코드가 있으면 새로 만들지 않고 그 코드를 다시 안내 */
@@ -841,6 +920,8 @@ function issueCore_(cfg) {
     sh.appendRow([code, '미사용', cfg.name, cfg.org, email, cfg.phone, '', '', '', '', '', '',
       adminLinkFor_(code), '', mailStatus, now, cfg.inviteToken, '', '', cfg.kind || '']);
   }
+
+  logEvent_(reused ? '재안내' : '발급', email, cfg.inviteToken, (cfg.org || '') + (cfg.kind ? ' · ' + cfg.kind : ''));
 
   return {
     ok: true, code: code, reused: reused,
@@ -909,6 +990,7 @@ function apiDash_(d) {
   var board = findDashboard_(d && d.dash);
   if (!board) return { ok: false, error: 'notfound' };
   if (String(board.status || '').trim() === '중지') return { ok: false, error: 'closed', org: board.org };
+  logEvent_('현황열람', '', board.token, board.org);
 
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var invites = readInvites_(ensureInvites_(ss));
@@ -1193,6 +1275,9 @@ function onOpen() {
     .addItem('발급 알림 요약 지금 보내기', 'menuSendAlertDigest')
     .addSeparator()
     .addItem('설정(ADMIN_KEY·열람일수·알림) 열기', 'menuOpenSettings')
+    .addItem('보안 점검', 'menuSecurityCheck')
+    .addItem('관리자 키 다시 만들기(24자)', 'menuRotateAdminKey')
+    .addItem('오래된 응시자 정리(개인정보 삭제)…', 'menuPurgeOld')
     .addItem('관리자 키 보기', 'menuShowAdminKey')
     .addItem('사용 안내', 'menuHelp')
     .addToUi();
@@ -2037,6 +2122,7 @@ function menuResendCodes() {
       sh.getRange(tg.row, COL.MAIL_SENT).setValue('재발송 (' + stamp + ')');
       sh.getRange(tg.row, COL.RESEND).setValue(Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd') + ' ' +
         Utilities.formatDate(new Date(), tz, 'HH:mm') + ' · ' + n2 + '회');
+      logEvent_('재발송', tg.rec.email, tg.rec.invite, tg.rec.code);
       ok++;
     } catch (e) {
       var msg = String((e && e.message) ? e.message : e).slice(0, 200);
@@ -2254,6 +2340,118 @@ function menuDashboardNotice() {
 function menuOpenDashboards() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   ss.setActiveSheet(ensureDashboards_(ss));
+}
+
+/* ============================================================
+   보안 점검 · 관리자 키 새로 만들기 · 오래된 응시자 정리
+   ============================================================ */
+function menuSecurityCheck() {
+  var ui = SpreadsheetApp.getUi();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var lines = [];
+
+  var key = String(getSetting_('ADMIN_KEY') || '');
+  var fromProp = !!scriptProp_('ADMIN_KEY');
+  lines.push('· 관리자 키: ' + (fromProp ? '스크립트 속성(PropertiesService) 보관' : 'settings 시트 보관') +
+    ' · ' + key.length + '자 ' + (key.length >= 24 ? 'OK' : '△ 24자 이상 권장'));
+
+  try {
+    var file = DriveApp.getFileById(ss.getId());
+    var acc = String(file.getSharingAccess());
+    var name = ({ PRIVATE: '비공개(초대된 사람만)', DOMAIN_WITH_LINK: '도메인 사용자 링크',
+      ANYONE_WITH_LINK: '링크가 있는 모든 사용자', ANYONE: '공개' })[acc] || acc;
+    lines.push('· 시트 공유 범위: ' + name + (acc === 'PRIVATE' ? ' OK' : ' △ 개별 계정 공유만 권장'));
+  } catch (e) {
+    lines.push('· 시트 공유 범위: 확인 불가 (' + String((e && e.message) ? e.message : e).slice(0, 60) + ')');
+  }
+
+  var inv = readInvites_(ensureInvites_(ss));
+  var boards = readDashboards_(ensureDashboards_(ss));
+  var codesSh = ensureCodes_(ss);
+  var codeRows = Math.max(codesSh.getLastRow() - 1, 0);
+  lines.push('· 초대 링크 ' + inv.length + '개 · 현황 링크 ' + boards.length + '개 · 발급 코드 ' + codeRows + '건');
+  lines.push('· 링크 주소에 담기는 값: 초대토큰·현황토큰뿐 (이메일·이름·코드는 URL에 넣지 않음)');
+  lines.push('· 알림: ' + alertTo_() + ' · ' + alertMode_());
+  lines.push('· 모든 통신 HTTPS: GitHub Pages · Apps Script(/exec) 기본');
+  lines.push('');
+  lines.push('＊ 시트를 통째로 공유하면 응답 전부가 노출됩니다. 개별 계정 공유만 쓰세요.');
+  ui.alert('보안 점검', lines.join('\n'), ui.ButtonSet.OK);
+}
+
+function menuRotateAdminKey() {
+  var ui = SpreadsheetApp.getUi();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var res = ui.alert('관리자 키 다시 만들기',
+    '새 24자 키를 만들어 settings 시트에 저장합니다.\n' +
+    '지금까지 만든 관리자링크(?code=…&admin=…)는 새 키로 바꾸지 않는 한 열리지 않게 되며, codes 시트의 [관리자링크] 열도 새 키로 다시 채웁니다.\n\n계속할까요?',
+    ui.ButtonSet.OK_CANCEL);
+  if (res !== ui.Button.OK) return;
+
+  var sh = ensureSettings_(ss);
+  var key = newAdminKey_();
+  var last = sh.getLastRow();
+  var done = false;
+  for (var r = 2; r <= last; r++) {
+    if (String(sh.getRange(r, 1).getValue()).trim() === 'ADMIN_KEY') {
+      sh.getRange(r, 2).setValue(key); done = true; break;
+    }
+  }
+  if (!done) sh.appendRow(['ADMIN_KEY', key]);
+  SETTING_CACHE_ = {};
+
+  var cs = ensureCodes_(ss);
+  var cl = cs.getLastRow();
+  if (cl >= 2) {
+    var codes = cs.getRange(2, COL.CODE, cl - 1, 1).getValues();
+    var links = [];
+    for (var i = 0; i < codes.length; i++) {
+      var c = cleanCode_(codes[i][0]);
+      links.push([c ? adminLinkFor_(c) : '']);
+    }
+    cs.getRange(2, COL.LINK, links.length, 1).setValues(links);
+  }
+  var extra = scriptProp_('ADMIN_KEY') ? '\n\n※ 스크립트 속성에 ADMIN_KEY가 들어 있어 실제로는 그 값이 쓰입니다. 새로 쓰려면 속성을 지우세요.' : '';
+  ui.alert('관리자 키 변경 완료', '새 키: ' + key + '\n\nsettings 시트에 저장하고 [관리자링크] 열을 다시 채웠습니다.' + extra, ui.ButtonSet.OK);
+}
+
+/* 개인정보 보유기간 — 오래된 응시자 기록의 이름·연락처·응답을 지운다(행은 남겨 집계 유지) */
+function menuPurgeOld() {
+  var ui = SpreadsheetApp.getUi();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var r = ui.prompt('오래된 응시자 정리(개인정보 삭제)',
+    '며칠이 지난 기록의 개인정보를 지울까요? (기본 90일)\n' +
+    '· 성명·이메일·연락처·응답 내용을 지우고 상태를 「정리됨」으로 바꿉니다.\n' +
+    '· 진행중인 건은 건너뜁니다. 행은 남겨 발급수·현황 집계는 그대로입니다.',
+    ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  var days = parseInt(String(r.getResponseText()).replace(/[^0-9]/g, ''), 10);
+  if (!days || days < 1) { ui.alert('일수를 확인해 주세요.'); return; }
+
+  var sh = ensureCodes_(ss);
+  var last = sh.getLastRow();
+  if (last < 2) { ui.alert('지울 기록이 없습니다.'); return; }
+  var vals = sh.getRange(2, 1, last - 1, CODE_HEADERS.length).getValues();
+  var cutoff = new Date().getTime() - days * 86400000;
+  var n = 0;
+  for (var i = 0; i < vals.length; i++) {
+    var st = String(vals[i][COL.STATUS - 1] || '').trim();
+    if (st === '진행중') continue;
+    if (st === '정리됨') continue;
+    var base = vals[i][COL.DONE - 1] || vals[i][COL.SAVED - 1] || vals[i][COL.STARTED - 1] || vals[i][COL.REQ - 1];
+    if (!base) continue;
+    var t = new Date(base).getTime();
+    if (!isFinite(t) || t > cutoff) continue;
+    var row = i + 2;
+    sh.getRange(row, COL.NAME).setValue('');
+    sh.getRange(row, COL.EMAIL).setValue('');
+    sh.getRange(row, COL.PHONE).setValue('');
+    sh.getRange(row, COL.ANS).setValue('');
+    sh.getRange(row, COL.LINK).setValue('');
+    sh.getRange(row, COL.STATUS).setValue('정리됨');
+    n++;
+  }
+  logEvent_('정리', '', '', days + '일 경과 ' + n + '건 개인정보 삭제');
+  ui.alert('정리 완료', n + '건의 이름·이메일·연락처·응답을 지웠습니다.\n(행과 발급수는 그대로 둡니다.)', ui.ButtonSet.OK);
 }
 
 function menuHelp() {

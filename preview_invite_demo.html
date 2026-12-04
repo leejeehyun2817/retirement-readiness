@@ -2060,6 +2060,8 @@ function inviteSubmit(){
         : e === 'phone' ? '휴대폰 번호를 확인해 주세요.'
         : e === 'name' ? '성명을 입력해 주세요.'
         : e === 'rate' ? '같은 이메일로 방금 요청하셨습니다. ' + ((res && res.retryAfter) || 60) + '초 뒤에 다시 시도해 주세요.'
+        : e === 'rate_day' ? '같은 이메일로 오늘 요청이 너무 많습니다. 담당자에게 문의해 주세요.'
+        : e === 'busy' ? '지금 요청이 많습니다. 잠시 후 다시 시도해 주세요.'
         : '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.';
       showInviteMsg(msg);
       return;
@@ -2245,6 +2247,7 @@ function dashSelfSubmit(){
       var e = (res && res.error) || 'server';
       if(e === 'closed' || e === 'notfound'){ closeModal(); renderDashError('이 현황 링크는 사용할 수 없습니다.'); return; }
       return fail(e === 'rate' ? '같은 이메일로 방금 요청하셨습니다. 잠시 뒤 다시 시도해 주세요.'
+        : e === 'rate_day' ? '같은 이메일로 오늘 요청이 너무 많습니다. 담당자에게 문의해 주세요.'
         : e === 'email' ? '이메일 주소를 확인해 주세요.'
         : e === 'phone' ? '휴대폰 번호를 확인해 주세요.'
         : '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.');
