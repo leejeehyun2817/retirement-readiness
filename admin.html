@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#F8F9F5">
+<title>한 페이지 발급기 | U-ACE 생애설계 진단</title>
+<meta name="description" content="U-ACE 생애설계 진단 초대 링크·담당자 현황 링크를 한 화면에서 만드는 관리자 페이지입니다.">
+<style>
+:root{
+  --bg:#F8F9F5; --card:#FFFFFF; --ink:#25262B; --body:#3F4249; --muted:#6B7280;
+  --line:#E7E8E1; --line2:#D9DBD2;
+  --accent:#4A3094; --accent-deep:#3A2578; --accent-soft:#F0EBF9; --accent-line:#D8CDEF;
+  --point:#2F6A61; --point-soft:#E9F2F0; --point-line:#BFDCD6;
+  --warn:#8A5A0D; --warn-soft:#FBF3E3;
+  --stop:#B03A2E; --stop-soft:#FDECEA;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(37,38,43,.04), 0 8px 24px rgba(37,38,43,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","맑은 고딕",sans-serif;
+  background:var(--bg); color:var(--body); line-height:1.55; word-break:keep-all;
+  -webkit-text-size-adjust:100%; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{margin:0;color:var(--ink);letter-spacing:-.02em}
+b,strong{color:var(--ink)}
+button{font-family:inherit;cursor:pointer}
+input{font-family:inherit;font-size:16px;color:var(--ink)}
+a{color:var(--accent)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* 상단 바 */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(248,249,245,.92);backdrop-filter:saturate(160%) blur(10px);border-bottom:1px solid var(--line)}
+.topbar .in{max-width:1000px;margin:0 auto;padding:11px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.tag{font-size:11.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent-line);padding:4px 10px;border-radius:999px;white-space:nowrap}
+
+main{max-width:1000px;margin:0 auto;padding:26px 18px 60px}
+
+/* 카드 */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px 22px}
+.sub{color:var(--muted);font-size:13.5px;margin:7px 0 0;line-height:1.65}
+.hint{display:block;color:var(--muted);font-size:11.5px;margin-top:5px;line-height:1.5}
+.tiny{color:var(--muted);font-size:11.5px;line-height:1.7;margin:14px 0 0}
+.err{color:var(--stop);font-size:12.5px;font-weight:700;margin:10px 0 0;min-height:0}
+.err:empty{display:none}
+
+/* 버튼 */
+button.primary{background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:10px;font-size:15px;font-weight:800;height:48px;padding:0 22px;letter-spacing:-.01em}
+button.primary:hover{background:var(--accent-deep);border-color:var(--accent-deep)}
+button.primary:disabled{opacity:.55;cursor:default}
+button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line2);border-radius:10px;font-size:13.5px;font-weight:700;height:40px;padding:0 14px}
+button.ghost:hover{border-color:var(--muted)}
+button.sm{height:32px;font-size:12px;padding:0 10px;border-radius:8px}
+
+/* 잠금 화면 */
+.gate{max-width:440px;margin:8vh auto 0}
+.gate-card{padding:30px 26px 26px;text-align:center}
+.lock{width:52px;height:52px;margin:0 auto 14px;border-radius:16px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center}
+.lock svg{width:24px;height:24px;stroke:var(--accent);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gate h1{font-size:20px}
+.gate .sub{margin-top:10px;text-align:center}
+.keywrap{position:relative;margin:20px 0 0}
+.keywrap input{width:100%;height:50px;border:1px solid var(--line2);border-radius:11px;padding:0 62px 0 14px;background:#fff;font-size:15px;letter-spacing:.01em}
+.keywrap input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,48,148,.12)}
+.peek{position:absolute;right:6px;top:6px;height:38px;padding:0 12px;border:0;background:transparent;color:var(--muted);font-size:12.5px;font-weight:800;border-radius:8px}
+.peek:hover{background:var(--accent-soft);color:var(--accent)}
+.gate button.primary{width:100%;margin-top:14px}
+
+/* 앱 머리 */
+.head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin:0 0 16px}
+.head h1{font-size:23px}
+.head .sub{max-width:640px}
+.head .ghost{flex:0 0 auto;margin-top:2px}
+
+/* 입력 폼 */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.f{display:flex;flex-direction:column;min-width:0}
+.f.full{grid-column:1 / -1}
+.f label{font-size:12.5px;font-weight:800;color:#4B4F58;margin:0 0 6px}
+.f input{height:46px;border:1px solid var(--line2);border-radius:10px;padding:0 13px;background:#fff;font-size:15px;width:100%}
+.f input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,48,148,.12)}
+.f input::placeholder{color:#A8ADB6}
+.check{display:flex;align-items:center;gap:9px;margin:18px 0 0;font-size:13.5px;font-weight:800;color:#4B4F58;cursor:pointer;user-select:none}
+.check input{width:18px;height:18px;margin:0;accent-color:var(--accent)}
+.dashbox{margin-top:12px;border:1px solid var(--line);background:#FBFBF8;border-radius:12px;padding:14px 16px 16px}
+.dashbox.off{display:none}
+.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.actions .primary{flex:1 1 240px}
+
+/* 결과 카드 */
+.result{margin-top:18px;border-color:var(--point-line);background:linear-gradient(180deg,#F7FBFA,#FFFFFF)}
+.result-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.okbadge{font-size:11.5px;font-weight:800;color:var(--point);background:var(--point-soft);border:1px solid var(--point-line);padding:3px 10px;border-radius:999px}
+.result h2{font-size:17px}
+.result .meta{margin:10px 0 2px;font-size:13px;color:#4B4F58}
+.linkrow{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.linkrow .lbl{flex:0 0 116px;font-size:12px;font-weight:800;color:#4B4F58}
+.linkrow input{flex:1 1 240px;min-width:0;height:40px;border:1px solid var(--line2);border-radius:9px;padding:0 11px;background:#fff;font-size:12.5px;color:#4B4F58}
+.copy{flex:0 0 auto;height:40px;padding:0 14px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-size:12.5px;font-weight:800}
+.copy.done{background:var(--point);border-color:var(--point)}
+.openlink{flex:0 0 auto;font-size:12.5px;font-weight:800;text-decoration:none;padding:0 4px}
+.result .note{margin:12px 0 0;font-size:11.5px;color:var(--muted);line-height:1.65}
+.result .note.warn{color:var(--warn)}
+
+/* 목록 */
+.lists{margin-top:26px}
+.listhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px}
+.listhead h2{font-size:15px}
+.listhead .ghost{height:34px;font-size:12.5px}
+.table-wrap{padding:6px 4px}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+table.tbl th{text-align:left;font-size:11.5px;font-weight:800;color:var(--muted);padding:8px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.tbl td{padding:11px 12px;border-bottom:1px solid #F1F2EC;vertical-align:middle}
+table.tbl tr:last-child td{border-bottom:0}
+table.tbl td.org b{font-size:13.5px}
+table.tbl td.org .kind{display:inline-block;margin-left:7px;font-size:10.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);padding:1px 7px;border-radius:999px;vertical-align:1px}
+table.tbl td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+table.tbl td.act{text-align:right;white-space:nowrap}
+table.tbl td.act .copy{height:30px;padding:0 11px;font-size:11.5px}
+table.tbl td.act .openlink{font-size:11.5px;margin-left:8px}
+.badge{display:inline-block;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.badge.on{color:var(--point);background:var(--point-soft)}
+.badge.full{color:var(--warn);background:var(--warn-soft)}
+.badge.exp{color:#6B7280;background:#F1F2F4}
+.badge.stop{color:var(--stop);background:var(--stop-soft)}
+.empty{padding:26px 14px;text-align:center;color:var(--muted);font-size:13px}
+.skel{height:14px;border-radius:6px;background:linear-gradient(90deg,#F1F2EC,#F7F8F3,#F1F2EC);background-size:200% 100%;animation:sk 1.2s linear infinite}
+@keyframes sk{from{background-position:0 0}to{background-position:-200% 0}}
+.foot{margin:34px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px;line-height:1.75}
+
+/* 모바일 */
+@media (max-width:720px){
+  main{padding:20px 14px 48px}
+  .card{padding:17px 16px;border-radius:13px}
+  .gate{margin-top:4vh}
+  .gate-card{padding:26px 18px 22px}
+  .head{flex-direction:column;gap:10px}
+  .head h1{font-size:20px}
+  .head .ghost{align-self:flex-end;margin-top:0}
+  .grid{grid-template-columns:1fr}
+  .actions{flex-direction:column}
+  .actions .primary{flex:1 1 auto;width:100%}
+  .actions .ghost{width:100%}
+  .linkrow .lbl{flex:1 1 100%}
+  .linkrow input{flex:1 1 100%}
+  .linkrow .copy{flex:0 0 auto;min-width:96px}
+  .linkrow .openlink{flex:0 0 auto;margin-left:4px}
+  /* 표 → 카드 */
+  table.tbl, table.tbl tbody, table.tbl tr, table.tbl td{display:block;width:100%}
+  table.tbl thead{display:none}
+  table.tbl tr{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:8px 6px;background:#fff}
+  table.tbl td{border:0;padding:4px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12.5px;text-align:right}
+  table.tbl td::before{content:attr(data-l);flex:0 0 auto;color:var(--muted);font-size:11.5px;font-weight:800;text-align:left}
+  table.tbl td.org{border-bottom:1px solid #F1F2EC;padding-bottom:8px;margin-bottom:4px;font-size:14px}
+  table.tbl td.org::before, table.tbl td.nolabel::before{content:none}
+  table.tbl td.act{justify-content:flex-end;padding-top:8px}
+  table.tbl td.act .copy{height:34px;padding:0 14px}
+  .empty{padding:20px 10px}
+}
+@media (prefers-reduced-motion:reduce){.skel{animation:none}}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="in">
+    <div class="brand"><span class="dot"></span>U-ACE 생애설계 진단</div>
+    <div class="tag">관리자 · 발급기</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- 1) 관리자 키 -->
+  <section class="gate" id="gate">
+    <div class="card gate-card">
+      <div class="lock" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2"/></svg>
+      </div>
+      <h1>관리자 키를 확인합니다</h1>
+      <p class="sub">구글 시트 <b>settings</b>의 <b>ADMIN_KEY</b> 값입니다.<br>이 탭에만 임시로 보관되고, 탭을 닫으면 지워집니다.</p>
+      <form id="gateForm" novalidate>
+        <label class="sr" for="key">관리자 키</label>
+        <div class="keywrap">
+          <input id="key" type="password" placeholder="ADM-…" autocomplete="current-password" spellcheck="false" autocapitalize="off">
+          <button type="button" class="peek" id="peek" aria-label="키 보기">보기</button>
+        </div>
+        <p class="err" id="gateErr" role="alert"></p>
+        <button class="primary" id="gateBtn" type="submit">들어가기</button>
+      </form>
+      <p class="tiny">키는 서버에서만 비교합니다. 화면 소스나 주소에는 남지 않습니다.</p>
+    </div>
+  </section>
+
+  <!-- 2) 발급기 -->
+  <section id="app" hidden>
+
+    <div class="head">
+      <div>
+        <h1>한 페이지 발급기</h1>
+        <p class="sub">받는 곳 · 인원 · 기한을 한 화면에서 넣고 저장하면 초대 링크가 바로 나옵니다. 담당자 현황 링크도 같은 화면에서 함께 만듭니다.</p>
+      </div>
+      <button class="ghost" id="lockBtn" type="button">키 지우기</button>
+    </div>
+
+    <form class="card" id="form" novalidate>
+      <div class="grid">
+        <div class="f full">
+          <label for="org">받는 곳 / 받는 분</label>
+          <input id="org" type="text" placeholder="예: 롯데정밀화학 / 김진수" autocomplete="off" maxlength="120">
+        </div>
+        <div class="f">
+          <label for="allowed">허용인원 (명)</label>
+          <input id="allowed" type="number" min="1" max="2000" inputmode="numeric" placeholder="예: 6">
+          <span class="hint">개인에게 보낼 때는 1</span>
+        </div>
+        <div class="f">
+          <label for="days">사용기한 (일)</label>
+          <input id="days" type="text" value="14" inputmode="numeric">
+          <span class="hint">비우면 14일 · 0 또는 무기한</span>
+        </div>
+        <div class="f full">
+          <label for="memo">메모 (선택)</label>
+          <input id="memo" type="text" placeholder="예: 12/17 진로설계 1일차" autocomplete="off" maxlength="200">
+        </div>
+      </div>
+
+      <label class="check" for="mkdash">
+        <input type="checkbox" id="mkdash"> 담당자 현황 링크도 함께 만들기
+      </label>
+
+      <div class="dashbox off" id="dashbox">
+        <div class="grid">
+          <div class="f">
+            <label for="manager">담당자 이름 (선택)</label>
+            <input id="manager" type="text" placeholder="예: 김과장" autocomplete="off" maxlength="60">
+          </div>
+          <div class="f">
+            <label for="contact">담당자 이메일 / 연락처 (선택)</label>
+            <input id="contact" type="text" placeholder="예: kim@lotte.co.kr" autocomplete="off" maxlength="120">
+          </div>
+        </div>
+        <span class="hint">현황 링크에는 이름·진행 상태만 보이고 점수·리포트는 보이지 않습니다.</span>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="saveBtn" type="submit">저장하고 링크 만들기</button>
+        <button class="ghost" type="button" id="clearBtn">입력 지우기</button>
+      </div>
+      <p class="err" id="formErr" role="alert"></p>
+    </form>
+
+    <!-- 결과 -->
+    <section class="card result" id="result" hidden aria-live="polite"></section>
+
+    <!-- 목록 -->
+    <section class="lists">
+      <div class="listhead">
+        <h2>최근 초대 링크</h2>
+        <button class="ghost sm" id="reload" type="button">새로고침</button>
+      </div>
+      <div class="card table-wrap" id="inviteList"><div class="empty">불러오는 중…</div></div>
+
+      <div class="listhead"><h2>담당자 현황 링크</h2></div>
+      <div class="card table-wrap" id="dashList"><div class="empty">불러오는 중…</div></div>
+
+      <p class="tiny" id="totals"></p>
+    </section>
+
+    <p class="foot">
+      이 화면은 링크를 만들기만 합니다. 응시자의 이름·연락처·점수·리포트는 보여 주지 않습니다.
+      초대 링크·현황 링크는 각각 받는 분에게만 보내 주세요.
+    </p>
+  </section>
+
+</main>
+
+<script>
+/* ────────────────────────────────────────────────────────────
+   U-ACE 생애설계 진단 · 한 페이지 발급기
+   · 관리자 키는 이 파일에 들어 있지 않습니다. 입력값은 이 탭의
+     sessionStorage 에만 두고, 모든 실행은 서버(Apps Script)가
+     ADMIN_KEY 를 확인한 뒤에만 처리합니다.
+   · Apps Script 는 application/json POST 에 preflight(OPTIONS)를
+     받지 못하므로 항상 text/plain 으로 보냅니다.
+   ──────────────────────────────────────────────────────────── */
+var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyY5ga9KLxhJWbDqlxHJ9aUqhsZRXtT-iakFDLafiLHG9XYf2ZtlL352Zp-N077zKvZ6w/exec';
+var LS_KEY = 'uace-admin-key-v1';
+
+var state = { key: '', busy: false, list: null, defaultDays: 14 };
+
+function $(id){ return document.getElementById(id); }
+function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function show(node, on){ if (!node) return; if (on) node.removeAttribute('hidden'); else node.setAttribute('hidden', ''); }
+
+function endpoint(){ return String(APPS_SCRIPT_URL || '').trim(); }
+
+function server(payload){
+  if (!endpoint()) return Promise.reject({ code: 'no_endpoint' });
+  return fetch(endpoint(), {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).then(function(res){ return res.text(); }).then(function(txt){
+    var o = null;
+    try { o = JSON.parse(txt); } catch (e) { o = null; }
+    if (!o) throw { code: 'bad_response' };
+    return o;
+  });
+}
+
+function errText(e){
+  if (!e) return '알 수 없는 오류가 생겼습니다.';
+  if (e.code === 'no_endpoint') return '인증 서버 주소가 설정되지 않았습니다. (APPS_SCRIPT_URL)';
+  if (e.code === 'bad_response') return '서버 응답을 읽지 못했습니다. Apps Script 재배포가 끝났는지 확인해 주세요.';
+  if (e.message) return e.message;
+  return '서버에 연결하지 못했습니다. 잠시 뒤 다시 시도해 주세요.';
+}
+
+/* ── 복사 ── */
+function copyText(text){
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(text).then(function(){ return true; }).catch(function(){ return legacyCopy(text); });
+  }
+  return Promise.resolve(legacyCopy(text));
+}
+function legacyCopy(text){
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select(); ta.setSelectionRange(0, text.length);
+  var ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+function bindCopy(btn, text){
+  btn.addEventListener('click', function(){
+    Promise.resolve(copyText(text)).then(function(ok){
+      var old = btn.getAttribute('data-label') || btn.textContent;
+      btn.setAttribute('data-label', old);
+      btn.textContent = ok ? '복사됨 ✓' : '길게 눌러 복사';
+      btn.classList.toggle('done', !!ok);
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove('done'); }, 1700);
+    });
+  });
+}
+
+/* ── 키 ── */
+function readKey(){
+  try { return sessionStorage.getItem(LS_KEY) || ''; } catch (e) { return ''; }
+}
+function writeKey(v){
+  try { if (v) sessionStorage.setItem(LS_KEY, v); else sessionStorage.removeItem(LS_KEY); } catch (e) {}
+}
+function lock(){
+  writeKey('');
+  state.key = ''; state.list = null;
+  $('key').value = '';
+  $('result').hidden = true;
+  show($('app'), false);
+  show($('gate'), true);
+  $('gateErr').textContent = '';
+  setTimeout(function(){ $('key').focus(); }, 60);
+}
+function unlock(){
+  show($('gate'), false);
+  show($('app'), true);
+  $('org').focus();
+}
+
+/* ── 목록 ── */
+function badge(stateText){
+  var b = el('span', 'badge');
+  if (stateText === '사용중') b.className += ' on';
+  else if (stateText === '소진') b.className += ' full';
+  else if (stateText === '중지') b.className += ' stop';
+  else b.className += ' exp';
+  b.textContent = stateText || '—';
+  return b;
+}
+
+function openLink(url, label){
+  var a = el('a', 'openlink', label || '열기');
+  a.href = url; a.target = '_blank'; a.rel = 'noopener';
+  return a;
+}
+
+function renderInvites(rows){
+  var box = $('inviteList');
+  box.innerHTML = '';
+  if (!rows || !rows.length){
+    box.appendChild(el('div', 'empty', '아직 만든 초대 링크가 없습니다. 위에서 첫 링크를 만들어 보세요.'));
+    return;
+  }
+  var t = el('table', 'tbl');
+  var thead = el('thead'); var hr = el('tr');
+  ['받는 곳', '상태', '발급 / 허용', '사용기한', ''].forEach(function(h){ hr.appendChild(el('th', null, h)); });
+  thead.appendChild(hr); t.appendChild(thead);
+
+  var tb = el('tbody');
+  rows.forEach(function(r){
+    var tr = el('tr');
+
+    var tdOrg = el('td', 'org');
+    tdOrg.appendChild(el('b', null, r.org || '—'));
+    if (r.kind) tdOrg.appendChild(el('span', 'kind', r.kind));
+    tr.appendChild(tdOrg);
+
+    var tdState = el('td', 'nolabel'); tdState.setAttribute('data-l', '상태');
+    tdState.appendChild(badge(r.state || r.status));
+    tr.appendChild(tdState);
+
+    var tdNum = el('td', 'num'); tdNum.setAttribute('data-l', '발급 / 허용');
+    tdNum.textContent = (r.used || 0) + ' / ' + (r.allowed || 0) + '명';
+    tr.appendChild(tdNum);
+
+    var tdExp = el('td', 'nolabel'); tdExp.setAttribute('data-l', '사용기한');
+    tdExp.textContent = r.expiresText || '무기한';
+    tr.appendChild(tdExp);
+
+    var tdAct = el('td', 'act');
+    var b = el('button', 'copy', '복사'); b.type = 'button';
+    bindCopy(b, r.url);
+    tdAct.appendChild(b);
+    tdAct.appendChild(openLink(r.url));
+    tr.appendChild(tdAct);
+
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+  box.appendChild(t);
+}
+
+function renderDash(rows){
+  var box = $('dashList');
+  box.innerHTML = '';
+  if (!rows || !rows.length){
+    box.appendChild(el('div', 'empty', '아직 만든 담당자 현황 링크가 없습니다.'));
+    return;
+  }
+  var t = el('table', 'tbl');
+  var thead = el('thead'); var hr = el('tr');
+  ['받는 곳', '담당자', '참여', '상태', ''].forEach(function(h){ hr.appendChild(el('th', null, h)); });
+  thead.appendChild(hr); t.appendChild(thead);
+
+  var tb = el('tbody');
+  rows.forEach(function(r){
+    var tr = el('tr');
+
+    var tdOrg = el('td', 'org');
+    tdOrg.appendChild(el('b', null, r.org || '—'));
+    tr.appendChild(tdOrg);
+
+    var tdMgr = el('td', 'nolabel'); tdMgr.setAttribute('data-l', '담당자');
+    tdMgr.textContent = (r.manager || '—') + (r.contact ? ' · ' + r.contact : '');
+    tr.appendChild(tdMgr);
+
+    var tdP = el('td', 'num'); tdP.setAttribute('data-l', '참여');
+    var p = r.people || {};
+    tdP.textContent = (p.used || 0) + '명 중 ' + (p.done || 0) + '명 완료';
+    tr.appendChild(tdP);
+
+    var tdS = el('td', 'nolabel'); tdS.setAttribute('data-l', '상태');
+    tdS.appendChild(badge(r.status || '사용중'));
+    tr.appendChild(tdS);
+
+    var tdAct = el('td', 'act');
+    var b = el('button', 'copy', '복사'); b.type = 'button';
+    bindCopy(b, r.url);
+    tdAct.appendChild(b);
+    tdAct.appendChild(openLink(r.url));
+    tr.appendChild(tdAct);
+
+    tb.appendChild(tr);
+  });
+  t.appendChild(tb);
+  box.appendChild(t);
+}
+
+function renderList(o){
+  state.list = o;
+  if (o && o.defaultDays) setDefaultDays(o.defaultDays);
+  renderInvites(o && o.invites);
+  renderDash(o && o.dashboards);
+  var tot = o && o.totals ? o.totals : null;
+  $('totals').textContent = tot
+    ? '초대 링크 ' + tot.invites + '개(사용중 ' + tot.active + '개) · 담당자 현황 링크 ' + tot.dashboards + '개 · 최근 30건까지 표시'
+    : '';
+}
+
+function setDefaultDays(n){
+  state.defaultDays = Number(n) || 14;
+  if (!$('days').value) $('days').value = String(state.defaultDays);
+  var hint = document.querySelector('label[for="days"] + input + .hint');
+  if (hint) hint.textContent = '비우면 ' + state.defaultDays + '일 · 0 또는 무기한';
+}
+
+function loadList(silent){
+  var key = state.key;
+  if (!key) return Promise.resolve(null);
+  if (!silent){
+    $('inviteList').innerHTML = '';
+    $('dashList').innerHTML = '';
+    $('inviteList').appendChild(el('div', 'empty', '불러오는 중…'));
+    $('dashList').appendChild(el('div', 'empty', '불러오는 중…'));
+  }
+  return server({ action: 'admin_list', key: key, limit: 30 }).then(function(o){
+    if (!o || !o.ok){
+      if (o && o.error === 'auth'){
+        lock();
+        $('gateErr').textContent = '관리자 키가 올바르지 않습니다.';
+      } else {
+        $('inviteList').innerHTML = '';
+        $('inviteList').appendChild(el('div', 'empty', (o && o.message) || '목록을 불러오지 못했습니다.'));
+        $('dashList').innerHTML = '';
+      }
+      return null;
+    }
+    renderList(o);
+    return o;
+  }).catch(function(e){
+    $('inviteList').innerHTML = '';
+    $('inviteList').appendChild(el('div', 'empty', errText(e)));
+    $('dashList').innerHTML = '';
+    return null;
+  });
+}
+
+/* ── 결과 카드 ── */
+function linkRow(label, url){
+  var row = el('div', 'linkrow');
+  row.appendChild(el('span', 'lbl', label));
+  var input = el('input'); input.type = 'text'; input.readOnly = true; input.value = url;
+  input.addEventListener('focus', function(){ input.select(); });
+  row.appendChild(input);
+  var b = el('button', 'copy', '복사'); b.type = 'button';
+  bindCopy(b, url);
+  row.appendChild(b);
+  row.appendChild(openLink(url));
+  return row;
+}
+
+function renderResult(o){
+  var box = $('result');
+  box.innerHTML = '';
+  show(box, true);
+
+  var top = el('div', 'result-top');
+  top.appendChild(el('span', 'okbadge', '저장됨'));
+  top.appendChild(el('h2', null, '링크를 만들었습니다'));
+  box.appendChild(top);
+
+  var inv = o.invite || {};
+  box.appendChild(el('p', 'meta', (inv.org || '') + ' · 허용 ' + inv.allowed + '명 · 사용기한 ' + (inv.expiresText || '')));
+  box.appendChild(linkRow('초대 링크', inv.url));
+
+  if (o.dashboard && o.dashboard.url){
+    box.appendChild(linkRow('담당자 현황 링크', o.dashboard.url));
+    if (o.dashboard.reused){
+      box.appendChild(el('p', 'note', '이미 만들어 둔 이 기관의 현황 링크를 그대로 다시 안내합니다. (새 링크를 만들지 않았습니다)'));
+    }
+  } else if (o.dashboardError){
+    var w = el('p', 'note warn', '현황 링크는 만들지 못했습니다: ' + o.dashboardError);
+    box.appendChild(w);
+  }
+
+  box.appendChild(el('p', 'note', '이 링크를 받은 분만 인증 코드를 받을 수 있습니다. 카톡·메일·QR로 보내 주세요.'));
+
+  try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+}
+
+/* ── 만들기 ── */
+function currentForm(){
+  return {
+    org: $('org').value.replace(/\s+/g, ' ').trim(),
+    allowed: $('allowed').value.trim(),
+    days: $('days').value.trim(),
+    memo: $('memo').value.trim(),
+    dashboard: $('mkdash').checked,
+    manager: $('manager').value.trim(),
+    contact: $('contact').value.trim()
+  };
+}
+
+function validate(f){
+  if (!f.org) return { field: 'org', msg: '받는 곳 / 받는 분을 입력해 주세요.' };
+  var n = parseInt(String(f.allowed).replace(/[^0-9]/g, ''), 10);
+  if (!n || n < 1) return { field: 'allowed', msg: '허용인원을 1 이상의 숫자로 입력해 주세요.' };
+  if (n > 2000) return { field: 'allowed', msg: '허용인원은 2000명까지입니다.' };
+  return null;
+}
+
+function create(ev){
+  if (ev) ev.preventDefault();
+  if (state.busy) return;
+  var f = currentForm();
+  var bad = validate(f);
+  $('formErr').textContent = '';
+  if (bad){
+    $('formErr').textContent = bad.msg;
+    $(bad.field).focus();
+    return;
+  }
+  state.busy = true;
+  var btn = $('saveBtn');
+  btn.disabled = true; btn.textContent = '저장하는 중…';
+
+  server({
+    action: 'admin_create', key: state.key,
+    org: f.org, allowed: f.allowed, days: f.days, memo: f.memo,
+    dashboard: !!f.dashboard, manager: f.manager, contact: f.contact
+  }).then(function(o){
+    if (!o || !o.ok){
+      if (o && o.error === 'auth'){
+        lock();
+        $('gateErr').textContent = '관리자 키가 올바르지 않습니다.';
+        return;
+      }
+      $('formErr').textContent = (o && (o.message || o.error)) || '만들지 못했습니다.';
+      return;
+    }
+    renderResult(o);
+    loadList(true);
+  }).catch(function(e){
+    $('formErr').textContent = errText(e);
+  }).then(function(){
+    state.busy = false;
+    btn.disabled = false; btn.textContent = '저장하고 링크 만들기';
+  });
+}
+
+/* ── 이벤트 ── */
+$('gateForm').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var v = $('key').value.trim();
+  $('gateErr').textContent = '';
+  if (!v){ $('gateErr').textContent = '관리자 키를 입력해 주세요.'; $('key').focus(); return; }
+  var btn = $('gateBtn');
+  btn.disabled = true; btn.textContent = '확인하는 중…';
+  server({ action: 'admin_list', key: v, limit: 1 }).then(function(o){
+    if (o && o.ok){
+      state.key = v; writeKey(v);
+      unlock();
+      loadList(true);
+    } else if (o && o.error === 'auth'){
+      $('gateErr').textContent = '관리자 키가 올바르지 않습니다.';
+      $('key').select();
+    } else {
+      $('gateErr').textContent = (o && o.message) || '확인하지 못했습니다. Apps Script 재배포를 확인해 주세요.';
+    }
+  }).catch(function(e){
+    $('gateErr').textContent = errText(e);
+  }).then(function(){
+    btn.disabled = false; btn.textContent = '들어가기';
+  });
+});
+
+$('peek').addEventListener('click', function(){
+  var k = $('key');
+  var showing = k.type === 'text';
+  k.type = showing ? 'password' : 'text';
+  $('peek').textContent = showing ? '보기' : '숨기기';
+});
+
+$('form').addEventListener('submit', create);
+
+$('mkdash').addEventListener('change', function(){
+  $('dashbox').classList.toggle('off', !$('mkdash').checked);
+  if ($('mkdash').checked) $('manager').focus();
+});
+
+$('clearBtn').addEventListener('click', function(){
+  $('org').value = ''; $('allowed').value = ''; $('memo').value = '';
+  $('manager').value = ''; $('contact').value = '';
+  $('days').value = String(state.defaultDays || 14);
+  $('mkdash').checked = false;
+  $('dashbox').classList.add('off');
+  $('formErr').textContent = '';
+  $('result').hidden = true;
+  $('org').focus();
+});
+
+$('lockBtn').addEventListener('click', lock);
+$('reload').addEventListener('click', function(){ loadList(false); });
+
+/* 처음 열 때: 이 탭에 키가 남아 있으면 바로 확인한다 */
+(function boot(){
+  var k = readKey();
+  if (!k){ show($('gate'), true); return; }
+  state.key = k;
+  var btn = $('gateBtn');
+  btn.disabled = true; btn.textContent = '확인하는 중…';
+  server({ action: 'admin_list', key: k, limit: 1 }).then(function(o){
+    if (o && o.ok){ unlock(); loadList(true); }
+    else { writeKey(''); state.key = ''; $('gateErr').textContent = (o && o.message) || '다시 입력해 주세요.'; }
+  }).catch(function(e){
+    writeKey(''); state.key = '';
+    $('gateErr').textContent = errText(e);
+  }).then(function(){
+    btn.disabled = false; btn.textContent = '들어가기';
+  });
+})();
+</script>
+</body>
+</html>

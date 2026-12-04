@@ -21,6 +21,14 @@
  *    - 링크는 invites 시트에 남고, '초대 링크 목록 보기'로 발급/허용·남은 인원·기한·상태를 봅니다.
  *    - 허용인원·사용기한·중지는 invites 시트에서 그 행을 고른 뒤 메뉴에서 바꿉니다.
  *      기존에 발급된 코드는 건드리지 않습니다.
+ * 4-2) 한 페이지 발급기(2026-12-04 추가)
+ *    - 메뉴 '한 페이지 발급기 (초대 + 현황)…' 은 연속 입력창(1/4 → 2/4 …) 대신
+ *      한 화면에서 받는 곳·허용인원·사용기한·메모를 받고, 체크하면 담당자 현황 링크까지
+ *      한 번에 만듭니다. 결과 링크와 최근 발급 목록이 같은 창 아래에 이어서 나옵니다.
+ *    - 같은 일을 브라우저에서 하는 웹 발급기: https://…/retirement-readiness/admin.html
+ *      (메뉴 '한 페이지 발급기 — 웹에서 열기'). 관리자 키를 한 번 입력하면 그 탭에서만 기억합니다.
+ *    - 웹 발급기는 doPost 의 admin_list · admin_create 를 씁니다. 둘 다 ADMIN_KEY 를
+ *      서버에서 확인하며, 키가 틀리면 { ok:false, error:'auth' } 를 돌려줍니다.
  * 5) 배포 → 새 배포 → 유형 '웹 앱'
  *    - 실행 계정: 나
  *    - 액세스 권한: 모든 사용자 (익명 포함)
@@ -1792,6 +1800,8 @@ function doPost(e) {
     else if (action === 'issue') out = apiIssue_(d);
     else if (action === 'dash') out = apiDash_(d);
     else if (action === 'issueSelf') out = apiIssueSelf_(d);
+    else if (action === 'admin_list') out = apiAdminList_(d);
+    else if (action === 'admin_create') out = apiAdminCreate_(d);
     else out = appendLegacy_(d);
   } catch (err) {
     out = { ok: false, error: 'server', message: String(err) };
@@ -1977,7 +1987,8 @@ function appendResponse_(ss, d, answers, when) {
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('U-ACE 생애설계 진단 관리')
-    .addItem('초대 링크 만들기…', 'menuCreateInvite')
+    .addItem('한 페이지 발급기 (초대 + 현황)…', 'menuCreateInvite')
+    .addItem('한 페이지 발급기 — 웹에서 열기', 'menuOpenWebAdmin')
     .addItem('초대 링크 목록 보기', 'menuListInvites')
     .addItem('선택한 초대: 허용인원 변경…', 'menuInviteAllowed')
     .addItem('선택한 초대: 사용기한 변경…', 'menuInviteExpire')
@@ -2442,82 +2453,207 @@ function inviteDialogCss_() {
     + '.foot{margin:12px 0 0;font-size:11px;color:#8A9088;line-height:1.6}'
     + '.closebar{margin-top:14px;display:flex;justify-content:flex-end}'
     + '.closebar button{flex:0 0 110px}'
+    + '.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#4B4F58;margin:14px 0 0}'
+    + '.chk input{width:16px;height:16px;margin:0}'
+    + '#dashbox{border:1px solid #EAECE4;background:#FAFBF8;border-radius:10px;padding:0 12px 12px;margin-top:10px}'
+    + '#dashbox.off{display:none}'
+    + '.msg.good{color:#2F6A61}'
+    + '.card{margin-top:14px;border:1px solid #DDE1E6;border-radius:12px;padding:12px 14px;background:#fff}'
+    + '.card.ok{border-color:#BFDCD6;background:#F7FBFA}'
+    + '.card h3{margin:0 0 4px;font-size:14px;color:#25262B}'
+    + '.lkrow{display:flex;align-items:center;gap:8px;margin:8px 0 0}'
+    + '.lkl{flex:0 0 122px;font-size:11.5px;font-weight:800;color:#4B4F58}'
+    + '.lkrow input.lk{flex:1;min-width:0;height:32px;font-size:11.5px;color:#4B4F58;margin:0}'
+    + 'button.sm{flex:0 0 auto;height:32px;padding:0 12px;font-size:12px;border-radius:8px;background:#25262B;border-color:#25262B;color:#fff}'
+    + 'a.open{flex:0 0 auto;font-size:11.5px;color:#4A3094;text-decoration:none;font-weight:700}'
+    + 'h3.sh{margin:18px 0 6px;font-size:13px;color:#25262B}'
+    + '.mini.err{color:#B03A2E}'
+    + 'td.org b{display:inline}'
+    + 'td.org .tk{margin-left:6px}'
     + '</style>';
 }
 
-function menuCreateInvite() {
+/* ============================================================
+   한 페이지 발급기 — 시트 안 대화상자
+   ------------------------------------------------------------
+   연속 팝업(1/3 → 2/3 → 3/3) 대신 한 화면에서 받는 곳·인원·기한·
+   메모를 넣고 [저장하고 링크 만들기]를 한 번만 누른다.
+   결과 링크와 최근 발급 목록도 같은 화면 아래에 이어서 보여 준다.
+   웹 발급기(admin.html)와 같은 서버 함수(adminCreateFromDialog /
+   adminListFromDialog)를 쓰므로 어느 쪽에서 만들어도 결과가 같다.
+   ============================================================ */
+function webAdminUrl_() {
+  return inviteBaseUrl_() + '/admin.html';
+}
+
+function menuCreateInvite() { openAdminDialog_(false); }
+function menuCreateDashboard() { openAdminDialog_(true); }
+
+function openAdminDialog_(dashFirst) {
   try {
-    var html = HtmlService.createHtmlOutput(inviteFormHtml_()).setWidth(560).setHeight(560);
-    SpreadsheetApp.getUi().showModalDialog(html, '초대 링크 만들기');
+    var html = HtmlService.createHtmlOutput(adminDialogHtml_(!!dashFirst))
+      .setWidth(720).setHeight(720);
+    SpreadsheetApp.getUi().showModalDialog(html, '한 페이지 발급기 — 초대 링크 · 담당자 현황');
   } catch (e) {
-    menuCreateInvitePrompt_();
+    /* 대화상자를 못 열면 예전 방식(연속 입력창)으로 물러선다 */
+    if (dashFirst) menuCreateDashboardPrompt_();
+    else menuCreateInvitePrompt_();
   }
 }
 
-function inviteFormHtml_() {
-  var dflt = Number(getSetting_('INVITE_DAYS') || 14) || 14;
-  var h = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">' + inviteDialogCss_() + '</head><body>';
-  h += '<div class="wrap" id="wrap">';
-  h += '<h2>초대 링크 만들기</h2>';
-  h += '<p class="hint">이 링크로 들어온 사람이 <b>이름·이메일·휴대폰</b>을 남기면 그 자리에서 인증 코드(HC-XXXX-XXXX)가 만들어져 메일로 발송됩니다.</p>';
-  h += '<p class="hint">기관에는 <b>기관명 + 허용인원</b>, 개인에게 보낼 때는 <b>받는 분 이름 + 허용 1명</b>으로 보내시면 됩니다.</p>';
-  h += '<label for="org">받는 곳 / 받는 분</label>';
-  h += '<input id="org" type="text" placeholder="예: OO공사 인사팀 / 김진수">';
-  h += '<div class="row">';
-  h += '<div><label for="allowed">허용인원 (몇 명까지)</label><input id="allowed" type="number" min="1" max="2000" placeholder="예: 10"><span class="mini">개인에게 보낼 때는 1</span></div>';
-  h += '<div><label for="days">사용기한 (일)</label><input id="days" type="text" value="' + dflt + '"><span class="mini">비우면 ' + dflt + '일 · 무기한</span></div>';
-  h += '</div>';
-  h += '<label for="memo">메모 (선택)</label><input id="memo" type="text" placeholder="예: 1월 관리자 교육 · 담당 김과장">';
-  h += '<div class="msg" id="msg"></div>';
-  h += '<div class="acts"><button class="primary" id="ok">만들기</button><button id="cancel">취소</button></div>';
-  h += '</div>';
-  h += inviteFormScript_();
-  h += '</body></html>';
-  return h;
+function menuOpenWebAdmin() {
+  var url = webAdminUrl_();
+  var h = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><base target="_top">'
+    + '<style>body{margin:0;padding:18px 20px;font-family:\'Malgun Gothic\',\'Apple SD Gothic Neo\',Dotum,sans-serif;color:#25262B}'
+    + 'h2{margin:0 0 8px;font-size:16px}p{margin:0 0 10px;font-size:12.5px;color:#4B4F58;line-height:1.7}'
+    + 'a.btn{display:block;text-align:center;background:#4A3094;color:#fff;text-decoration:none;font-weight:700;'
+    + 'padding:12px;border-radius:9px;font-size:14px;margin:12px 0}'
+    + 'input{width:100%;height:34px;border:1px solid #DDE1E6;border-radius:8px;padding:0 10px;font-size:11.5px;color:#4B4F58}'
+    + '.n{font-size:11px;color:#8A9088;margin-top:8px;line-height:1.6}</style></head><body>'
+    + '<h2>한 페이지 발급기 (웹)</h2>'
+    + '<p>시트 대화상자 없이 브라우저에서 바로 여는 발급기입니다. 구글 계정이 여러 개 로그인된 환경이나 회사 방화벽이 있는 PC에서도 안정적으로 동작합니다.</p>'
+    + '<a class="btn" href="' + url + '" target="_blank">새 창에서 열기</a>'
+    + '<input readonly value="' + url + '">'
+    + '<p class="n">열리지 않으면 위 주소를 복사해 브라우저 주소창에 붙여넣으세요. 관리자 키를 한 번 입력하면 그 탭에서만 기억합니다.</p>'
+    + '</body></html>';
+  try {
+    SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(h).setWidth(520).setHeight(280),
+      '한 페이지 발급기 (웹)');
+  } catch (e) {
+    SpreadsheetApp.getUi().alert('한 페이지 발급기 (웹)', url, SpreadsheetApp.getUi().ButtonSet.OK);
+  }
 }
 
-function inviteFormScript_() {
-  return '<script>'
-    + 'var busy=false;'
-    + 'function $(i){return document.getElementById(i);}'
-    + 'function msg(t){$("msg").textContent=t||"";}'
-    + 'function show(o){'
-    +   'var w=$("wrap");while(w.firstChild){w.removeChild(w.firstChild);}'
-    +   'function el(t,c,x){var e=document.createElement(t);if(c){e.className=c;}if(x!=null){e.textContent=x;}return e;}'
-    +   'w.appendChild(el("h2",null,"초대 링크를 만들었습니다"));'
-    +   'w.appendChild(el("p","hint","아래 링크를 카톡·메일로 보내세요. 이 링크로 들어온 사람만 코드를 받을 수 있습니다."));'
-    +   'var s=el("div","sum");'
-    +   'function row(k,v){var d=el("div");d.appendChild(el("b",null,k));d.appendChild(document.createTextNode(v));s.appendChild(d);}'
-    +   'row("받는 곳 / 받는 분",o.org);row("허용인원",o.allowed+"명");row("사용기한",o.expiresText);'
-    +   'w.appendChild(s);'
-    +   'w.appendChild(el("label",null,"초대 링크 (길게 눌러 복사)"));'
-    +   'var u=document.createElement("input");u.className="lk";u.readOnly=true;u.value=o.url;u.id="url";w.appendChild(u);'
-    +   'var a=el("div","acts");'
-    +   'var c=el("button","primary","링크 복사");c.id="copy";'
-    +   'var x=el("button",null,"닫기");x.id="close";'
-    +   'a.appendChild(c);a.appendChild(x);w.appendChild(a);'
-    +   'c.addEventListener("click",function(){try{u.focus();u.select();document.execCommand("copy");c.textContent="복사했습니다";}catch(e){c.textContent="길게 눌러 복사해 주세요";}});'
-    +   'x.addEventListener("click",function(){google.script.host.close();});'
-    + '}'
-    + '$("ok").addEventListener("click",function(){'
-    +   'if(busy){return;}'
-    +   'var org=$("org").value.trim(),al=$("allowed").value.trim(),dy=$("days").value.trim(),me=$("memo").value.trim();'
-    +   'if(!org){msg("받는 곳 / 받는 분을 입력해 주세요.");$("org").focus();return;}'
-    +   'var n=parseInt(String(al).replace(/[^0-9]/g,""),10);'
-    +   'if(!n||n<1){msg("허용인원(몇 명까지)을 숫자로 입력해 주세요.");$("allowed").focus();return;}'
-    +   'busy=true;$("ok").disabled=true;$("ok").textContent="만드는 중…";msg("");'
-    +   'google.script.run.withSuccessHandler(function(r){'
-    +     'busy=false;$("ok").disabled=false;$("ok").textContent="만들기";'
-    +     'var o=null;try{o=JSON.parse(r);}catch(e){o=null;}'
-    +     'if(!o||!o.ok){msg("만들지 못했습니다. "+((o&&o.error)||"다시 시도해 주세요."));return;}'
-    +     'show(o);'
-    +   '}).withFailureHandler(function(err){'
-    +     'busy=false;$("ok").disabled=false;$("ok").textContent="만들기";'
-    +     'msg("오류: "+((err&&err.message)||err));'
-    +   '}).createInviteFromDialog(org,al,dy,me);'
-    + '});'
-    + '$("cancel").addEventListener("click",function(){google.script.host.close();});'
-    + '</script>';
+function adminDialogHtml_(dashFirst) {
+  var dflt = Number(getSetting_('INVITE_DAYS') || 14) || 14;
+  var web = webAdminUrl_();
+  var h = [];
+  h.push('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><base target="_top">');
+  h.push(inviteDialogCss_());
+  h.push('</head><body><div class="wrap">');
+  h.push('<h2>한 페이지 발급기</h2>');
+  h.push('<p class="hint">받는 곳 · 인원 · 기한을 <b>한 화면</b>에서 넣고 <b>[저장하고 링크 만들기]</b>를 한 번 누르면 링크가 아래에 바로 나옵니다.</p>');
+  h.push('<label for="org">받는 곳 / 받는 분</label>');
+  h.push('<input id="org" type="text" placeholder="예: 롯데정밀화학 / 김진수" autocomplete="off">');
+  h.push('<div class="row">');
+  h.push('<div><label for="allowed">허용인원 (명)</label><input id="allowed" type="number" min="1" max="2000" placeholder="예: 6"><span class="mini">개인에게 보낼 때는 허용 1명</span></div>');
+  h.push('<div><label for="days">사용기한 (일)</label><input id="days" type="text" value="' + dflt + '"><span class="mini">비우면 ' + dflt + '일 · 0 또는 무기한</span></div>');
+  h.push('</div>');
+  h.push('<label for="memo">메모 (선택)</label>');
+  h.push('<input id="memo" type="text" placeholder="예: 12/17 진로설계 1일차">');
+  h.push('<label class="chk"><input id="mkdash" type="checkbox"' + (dashFirst ? ' checked' : '') + '> 담당자 현황 링크도 함께 만들기</label>');
+  h.push('<div id="dashbox"' + (dashFirst ? '' : ' class="off"') + '>');
+  h.push('<div class="row"><div><label for="manager">담당자 이름 (선택)</label><input id="manager" type="text" placeholder="예: 김과장"></div>');
+  h.push('<div><label for="contact">담당자 이메일 / 연락처 (선택)</label><input id="contact" type="text" placeholder="예: kim@lotte.co.kr"></div></div>');
+  h.push('<span class="mini">현황 링크에는 이름·진행 상태만 보이고 점수·리포트는 보이지 않습니다.</span>');
+  h.push('</div>');
+  h.push('<div class="msg" id="msg"></div>');
+  h.push('<div class="acts"><button class="primary" id="ok">저장하고 링크 만들기</button><button id="reset">입력 지우기</button></div>');
+  h.push('<div id="out"></div>');
+  h.push('<div id="recent"></div>');
+  h.push('<p class="foot">전체 목록·관리는 <a href="' + web + '" target="_blank">웹 발급기</a>에서 볼 수 있습니다. (시트 안 창은 구글 계정이 여러 개 로그인된 브라우저에서 응답이 멈출 수 있습니다)</p>');
+  h.push('</div>');
+  h.push(adminDialogScript_(dashFirst));
+  h.push('</body></html>');
+  return h.join('\n');
+}
+
+function adminDialogScript_(dashFirst) {
+  var s = [];
+  s.push('<script>');
+  s.push('var busy=false;');
+  s.push('var timer=null;');
+  s.push('var FAILTXT="응답이 없습니다. 창을 닫았다가 다시 열거나, 아래 \'웹 발급기\'에서 만들어 주세요.";');
+  s.push('function $(i){return document.getElementById(i);}');
+  s.push('function el(t,c,x){var e=document.createElement(t);if(c){e.className=c;}if(x!=null){e.textContent=x;}return e;}');
+  s.push('function msg(t,ok){var m=$("msg");m.textContent=t||"";m.className="msg"+(ok?" good":"");}');
+  s.push('function copy(t){');
+  s.push('var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.top="-1000px";a.style.opacity="0";');
+  s.push('document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){ok=false;}');
+  s.push('document.body.removeChild(a);');
+  s.push('if(ok){return true;}');
+  s.push('try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(function(){});return true;}}catch(e){}');
+  s.push('return false;}');
+  s.push('function copyBtn(url){var b=el("button","sm","복사");b.type="button";b.addEventListener("click",function(){if(copy(url)){b.textContent="복사됨 ✓";setTimeout(function(){b.textContent="복사";},1600);}else{b.textContent="길게 눌러 복사";}});return b;}');
+  s.push('function linkRow(label,url){var d=el("div","lkrow");d.appendChild(el("span","lkl",label));var u=el("input","lk");u.readOnly=true;u.value=url;d.appendChild(u);d.appendChild(copyBtn(url));var a=el("a","open","열기");a.href=url;a.target="_blank";d.appendChild(a);return d;}');
+  s.push('function toggleDash(){var on=$("mkdash").checked;$("dashbox").className=on?"":"off";}');
+  s.push('function showResult(o){var w=$("out");w.innerHTML="";if(!o||!o.ok){return;}');
+  s.push('var c=el("div","card ok");c.appendChild(el("h3",null,"링크를 만들었습니다"));');
+  s.push('c.appendChild(el("p","hint",(o.invite.org||"")+" · 허용 "+o.invite.allowed+"명 · 사용기한 "+o.invite.expiresText));');
+  s.push('c.appendChild(linkRow("초대 링크",o.invite.url));');
+  s.push('if(o.dashboard&&o.dashboard.url){c.appendChild(linkRow("담당자 현황 링크",o.dashboard.url));if(o.dashboard.reused){c.appendChild(el("p","mini","이미 있던 현황 링크를 그대로 다시 안내합니다."));}}');
+  s.push('if(o.dashboardError){c.appendChild(el("p","mini err",o.dashboardError));}');
+  s.push('c.appendChild(el("p","mini","이 링크를 받은 분만 인증 코드를 받을 수 있습니다."));');
+  s.push('w.appendChild(c);}');
+  s.push('function inviteTable(rows){if(!rows||!rows.length){return el("p","empty","아직 만든 초대 링크가 없습니다.");}');
+  s.push('var t=el("table");var hd=el("tr");["받는 곳","상태","발급","사용기한","링크"].forEach(function(x){hd.appendChild(el("th",null,x));});t.appendChild(hd);');
+  s.push('rows.forEach(function(r){var tr=el("tr");var o=el("td");o.appendChild(el("b",null,r.org||"—"));if(r.kind){o.appendChild(el("span","tk",r.kind));}tr.appendChild(o);');
+  s.push('tr.appendChild(el("td",null,r.state||"사용중"));tr.appendChild(el("td","n",(r.used||0)+" / "+(r.allowed||0)+"명"));');
+  s.push('tr.appendChild(el("td",null,r.expiresText||"무기한"));var u=el("td","url");u.appendChild(copyBtn(r.url));tr.appendChild(u);t.appendChild(tr);});');
+  s.push('return t;}');
+  s.push('function dashTable(rows){if(!rows||!rows.length){return el("p","empty","아직 만든 담당자 현황 링크가 없습니다.");}');
+  s.push('var t=el("table");var hd=el("tr");["받는 곳","담당자","상태","링크"].forEach(function(x){hd.appendChild(el("th",null,x));});t.appendChild(hd);');
+  s.push('rows.forEach(function(r){var tr=el("tr");tr.appendChild(el("td",null,r.org||"—"));');
+  s.push('tr.appendChild(el("td",null,(r.manager||"—")+(r.contact?" · "+r.contact:"")));');
+  s.push('tr.appendChild(el("td",null,r.status||"사용중"));var u=el("td","url");u.appendChild(copyBtn(r.url));tr.appendChild(u);t.appendChild(tr);});');
+  s.push('return t;}');
+  s.push('function showList(o){if(!o||!o.ok){return;}var w=$("recent");w.innerHTML="";');
+  s.push('w.appendChild(el("h3","sh","최근 초대 링크"));w.appendChild(inviteTable(o.invites));');
+  s.push('w.appendChild(el("h3","sh","담당자 현황 링크"));w.appendChild(dashTable(o.dashboards));}');
+  s.push('function stopWait(){if(timer){clearTimeout(timer);timer=null;}}');
+  s.push('function startWait(){stopWait();timer=setTimeout(function(){busy=false;var b=$("ok");b.disabled=false;b.textContent="저장하고 링크 만들기";msg(FAILTXT,false);},25000);}');
+  s.push('function loadList(){');
+  s.push('google.script.run.withSuccessHandler(function(r){showList(r);}).withFailureHandler(function(){}).adminListFromDialog(8);}');
+  s.push('function submit(){');
+  s.push('if(busy){return;}');
+  s.push('var org=$("org").value.replace(/\\s+/g," ").trim();');
+  s.push('var allowed=$("allowed").value.trim();');
+  s.push('var days=$("days").value.trim();');
+  s.push('var memo=$("memo").value.trim();');
+  s.push('if(!org){msg("받는 곳 / 받는 분을 입력해 주세요.");$("org").focus();return;}');
+  s.push('var n=parseInt(String(allowed).replace(/[^0-9]/g,""),10);');
+  s.push('if(!n||n<1){msg("허용인원을 1 이상 숫자로 입력해 주세요.");$("allowed").focus();return;}');
+  s.push('var withDash=$("mkdash").checked;');
+  s.push('var manager=withDash?$("manager").value.trim():"";');
+  s.push('var contact=withDash?$("contact").value.trim():"";');
+  s.push('busy=true;msg("");var b=$("ok");b.disabled=true;b.textContent="만드는 중…";');
+  s.push('google.script.run.withSuccessHandler(function(r){stopWait();busy=false;b.disabled=false;b.textContent="저장하고 링크 만들기";');
+  s.push('if(!r||!r.ok){msg((r&&(r.message||r.error))||"만들지 못했습니다. 다시 시도해 주세요.",false);return;}');
+  s.push('showResult(r);msg("저장했습니다. 아래 링크를 복사해 보내세요.",true);loadList();');
+  s.push('}).withFailureHandler(function(e){stopWait();busy=false;b.disabled=false;b.textContent="저장하고 링크 만들기";');
+  s.push('msg("오류: "+((e&&e.message)||e)+" — 웹 발급기를 이용해 주세요.",false);');
+  s.push('}).adminCreateFromDialog(org,allowed,days,memo,withDash?1:0,manager,contact);');
+  s.push('startWait();}');
+  s.push('$("ok").addEventListener("click",submit);');
+  s.push('$("mkdash").addEventListener("change",toggleDash);');
+  s.push('$("reset").addEventListener("click",function(){$("org").value="";$("allowed").value="";$("days").value=String(DEF_DAYS);$("memo").value="";$("manager").value="";$("contact").value="";msg("");$("out").innerHTML="";toggleDash();$("org").focus();});');
+  s.push('document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.tagName==="INPUT"&&e.target.type!=="checkbox"){submit();}});');
+  s.push('loadList();');
+  s.push('</script>');
+  return s.join('\n');
+}
+
+/* 대화상자·웹 발급기 → 초대(+현황) 링크를 한 번에 만든다.
+   대화상자는 시트 소유자가 직접 연 것이므로 키를 다시 묻지 않는다. */
+function adminCreateFromDialog(org, allowed, days, memo, withDash, manager, contact) {
+  try {
+    return apiAdminCreate_({
+      org: org, allowed: allowed, days: days, memo: memo,
+      dashboard: !!(withDash && String(withDash) !== '0' && String(withDash) !== 'false'),
+      manager: manager, contact: contact,
+      key: String(getSetting_('ADMIN_KEY') || '')
+    });
+  } catch (e) {
+    return { ok: false, error: 'server', message: String((e && e.message) ? e.message : e) };
+  }
+}
+
+function adminListFromDialog(limit) {
+  try {
+    return apiAdminList_({ limit: limit, key: String(getSetting_('ADMIN_KEY') || '') });
+  } catch (e) {
+    return { ok: false, error: 'server', message: String((e && e.message) ? e.message : e) };
+  }
 }
 
 /* 다이얼로그에서 호출 — 만들고 결과(기관·허용인원·기한·링크)를 돌려준다 */
@@ -2868,7 +3004,7 @@ function menuResendCodes() {
 /* ============================================================
    담당자용 진행 현황 링크 (dashboards)
    ============================================================ */
-function menuCreateDashboard() {
+function menuCreateDashboardPrompt_() {
   var ui = SpreadsheetApp.getUi();
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var invites = readInvites_(ensureInvites_(ss));
@@ -2921,9 +3057,181 @@ function createDashboard_(org, manager, contact, memo) {
   var token;
   do { token = newInviteToken_(); } while (taken[token]);
   var url = dashUrl_(token);
-  sh.appendRow([token, orgT, String(manager || '').trim().slice(0, 60), String(contact || '').trim().slice(0, 120),
-    new Date(), '사용중', String(memo || '').trim().slice(0, 200)]);
-  return { ok: true, org: orgT, token: token, url: url };
+  var mgrT = String(manager || '').trim().slice(0, 60);
+  var conT = String(contact || '').trim().slice(0, 120);
+  sh.appendRow([token, orgT, mgrT, conT, new Date(), '사용중', String(memo || '').trim().slice(0, 200)]);
+  return { ok: true, org: orgT, token: token, url: url, manager: mgrT, contact: conT, status: '사용중' };
+}
+
+/* ============================================================
+   관리자 발급 API — 웹 발급기(admin.html)와 시트 대화상자가 함께 쓴다
+   ------------------------------------------------------------
+   · admin_list  : 최근 초대 링크·담당자 현황 링크 목록
+   · admin_create: 초대 링크(+담당자 현황 링크)를 한 번에 저장
+   둘 다 ADMIN_KEY 가 맞아야만 실행하고, 틀리면
+   { ok:false, error:'auth', message:'관리자 키가 올바르지 않습니다.' } 를 돌려준다.
+   응답에는 응시자 개인정보·점수·코드가 담기지 않는다.
+   ============================================================ */
+
+/* 관리자 키 확인 — 길이와 모든 문자를 끝까지 비교한다(중간에 빠져나가지 않게) */
+function adminKeyOk_(v) {
+  var key = String(getSetting_('ADMIN_KEY') || '');
+  var given = String(v == null ? '' : v).trim();
+  if (!key || !given) return false;
+  if (given.length !== key.length) return false;
+  var diff = 0;
+  for (var i = 0; i < key.length; i++) diff |= (key.charCodeAt(i) ^ given.charCodeAt(i));
+  return diff === 0;
+}
+
+/* 초대 한 줄 요약 — usedIn 을 주면 codes 시트를 다시 읽지 않는다 */
+function inviteBrief_(rec, usedIn) {
+  var used = (usedIn == null) ? inviteUsedCount_(rec.token) : (Number(usedIn) || 0);
+  var allowed = Number(rec.allowed) || 0;
+  var exp = rec.expireAt ? new Date(rec.expireAt) : null;
+  var expired = !!(exp && isFinite(exp.getTime()) && new Date().getTime() > exp.getTime());
+  var full = (allowed <= 0) || (used >= allowed);
+  var stopped = (String(rec.status || '').trim() === '중지');
+  return {
+    row: rec.row, token: rec.token, org: rec.org, kind: (allowed === 1) ? '개인' : '기관',
+    allowed: allowed, used: used, remaining: Math.max(allowed - used, 0),
+    state: stopped ? '중지' : expired ? '기한만료' : full ? '소진' : '사용중',
+    status: String(rec.status || '사용중'),
+    expiresText: inviteDateText_(rec.expireAt),
+    expiresAt: rec.expireAt ? iso_(rec.expireAt) : '',
+    createdAt: iso_(rec.createdAt), lastAt: iso_(rec.lastAt),
+    memo: rec.memo || '', url: inviteUrl_(rec.token)
+  };
+}
+
+/* 초대 + (체크 시) 담당자 현황 링크를 한 번에 만든다 */
+function apiAdminCreate_(d) {
+  d = d || {};
+  if (!adminKeyOk_(d.key)) return { ok: false, error: 'auth', message: '관리자 키가 올바르지 않습니다.' };
+
+  var made = createInvite_(d.org, d.allowed, d.days, d.memo);
+  if (!made.ok) return { ok: false, error: 'input', message: made.error };
+
+  var out = {
+    ok: true,
+    invite: {
+      org: made.org, token: made.token, url: made.url,
+      allowed: made.allowed, used: 0, remaining: made.allowed,
+      days: made.days, expiresAt: made.expiresAt, expiresText: made.expiresText,
+      kind: (made.allowed === 1) ? '개인' : '기관', state: '사용중', status: '사용중'
+    },
+    dashboard: null,
+    webUrl: webAdminUrl_()
+  };
+  if (d.dashboard) {
+    var res = createDashboardFor_(made.org, d.manager, d.contact, d.memo);
+    if (!res.ok) out.dashboardError = res.error || '현황 링크를 만들지 못했습니다.';
+    else out.dashboard = res;
+  }
+  return out;
+}
+
+/* 같은 기관의 현황 링크가 이미 있으면 새로 만들지 않고 그 링크를 다시 안내한다
+   (링크가 여러 개 생겨 담당자가 헷갈리는 일을 막는다) */
+function createDashboardFor_(org, manager, contact, memo) {
+  var orgT = String(org || '').replace(/\s+/g, ' ').trim();
+  if (!orgT) return { ok: false, error: '받는 곳(기관명)을 입력해 주세요.' };
+  var sh = ensureDashboards_(SpreadsheetApp.getActiveSpreadsheet());
+  var list = readDashboards_(sh);
+  for (var i = 0; i < list.length; i++) {
+    if (String(list[i].org).trim() !== orgT) continue;
+    if (String(list[i].status || '').trim() === '중지') continue;
+    var mgr = list[i].manager, con = list[i].contact;
+    var addMgr = manager && !mgr;
+    var addCon = contact && !con;
+    if (addMgr) { mgr = String(manager).trim().slice(0, 60); sh.getRange(list[i].row, DASH.MANAGER).setValue(mgr); }
+    if (addCon) { con = String(contact).trim().slice(0, 120); sh.getRange(list[i].row, DASH.CONTACT).setValue(con); }
+    return {
+      ok: true, reused: true, org: orgT, token: list[i].token,
+      url: dashUrl_(list[i].token), manager: mgr || '', contact: con || '',
+      status: String(list[i].status || '사용중')
+    };
+  }
+  var res = createDashboard_(orgT, manager, contact, memo);
+  if (res.ok) res.reused = false;
+  return res;
+}
+
+/* 기관별 참여 현황(이름 없이 숫자만) — 담당자 본인 응시는 뺀다 */
+function orgCounts_(rows) {
+  var map = {};
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var org = String(r.org || '').trim();
+    if (!org) continue;
+    if (r.kind === '담당자') continue;
+    if (!map[org]) map[org] = { used: 0, done: 0, progress: 0, none: 0 };
+    map[org].used++;
+    if (r.status === '완료') map[org].done++;
+    else if (r.status === '진행중') map[org].progress++;
+    else map[org].none++;
+  }
+  return map;
+}
+
+/* 최근 발급 목록 — 개인정보 없이 링크·상태만 */
+function apiAdminList_(d) {
+  d = d || {};
+  if (!adminKeyOk_(d.key)) return { ok: false, error: 'auth', message: '관리자 키가 올바르지 않습니다.' };
+  var limit = parseInt(d.limit, 10);
+  if (!limit || limit < 1) limit = 20;
+  if (limit > 100) limit = 100;
+
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var codes = readCodesLite_(ensureCodes_(ss));
+
+  var usedByToken = {};
+  for (var i = 0; i < codes.length; i++) {
+    var k = String(codes[i].invite || '').trim().toLowerCase();
+    if (k) usedByToken[k] = (usedByToken[k] || 0) + 1;
+  }
+  var byOrg = orgCounts_(codes);
+
+  var allInvites = readInvites_(ensureInvites_(ss)).map(function (r) {
+    return inviteBrief_(r, usedByToken[String(r.token).toLowerCase()] || 0);
+  });
+  /* 최신이 위로 — 같은 시각이면 시트 아래쪽(나중에 추가된 행)이 먼저 온다 */
+  allInvites.sort(function (a, b) {
+    var ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    var tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    if (tb !== ta) return tb - ta;
+    return (b.row || 0) - (a.row || 0);
+  });
+
+  var allDash = readDashboards_(ensureDashboards_(ss)).map(function (r) {
+    var c = byOrg[String(r.org || '').trim()] || { used: 0, done: 0, progress: 0, none: 0 };
+    return {
+      row: r.row, token: r.token, org: r.org, manager: r.manager || '', contact: r.contact || '',
+      status: r.status || '사용중', createdAt: iso_(r.createdAt), memo: r.memo || '',
+      url: dashUrl_(r.token),
+      people: { used: c.used, done: c.done, progress: c.progress, none: c.none }
+    };
+  });
+  allDash.sort(function (a, b) {
+    var ta = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+    var tb = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+    if (tb !== ta) return tb - ta;
+    return (b.row || 0) - (a.row || 0);
+  });
+
+  var active = 0;
+  for (var j = 0; j < allInvites.length; j++) if (allInvites[j].state === '사용중') active++;
+
+  return {
+    ok: true,
+    now: iso_(new Date()),
+    base: inviteBaseUrl_(),
+    webUrl: webAdminUrl_(),
+    defaultDays: Number(getSetting_('INVITE_DAYS') || 14) || 14,
+    totals: { invites: allInvites.length, active: active, dashboards: allDash.length },
+    invites: allInvites.slice(0, limit),
+    dashboards: allDash.slice(0, limit)
+  };
 }
 
 function dashListJson_() {
