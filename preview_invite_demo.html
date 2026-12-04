@@ -1151,7 +1151,8 @@ table.dtable td.em{color:#545862;word-break:break-all}
 </style>
 
 <style id="forceMobileCss">
-html.force-mobile body{width:390px;margin:0 auto;background:#fff;box-shadow:0 0 0 1px #E4E6DC}
+html.force-mobile body{width:390px;margin:0 auto;box-shadow:0 0 0 1px #E4E6DC}
+html.desk-1280 body{width:1280px;margin:0 auto;box-shadow:0 0 0 1px #E4E6DC}
 html.force-mobile .dtable-wrap{display:none}
 html.force-mobile .dcards{display:grid}
 html.force-mobile .dstat{flex:1 1 64px;min-width:64px;padding:8px 10px}
@@ -4314,8 +4315,10 @@ function __demoApi(p) {
 })();
 </script>
 <script>
-(function(){ if(qs('w') === '390'){ document.documentElement.className = 'force-mobile';
-  var m = document.querySelector('meta[name=viewport]'); if(!m){ m = document.createElement('meta'); m.name='viewport'; document.head.appendChild(m); }
-  m.content = 'width=390'; } })();
+(function(){ var w = qs('w'); if(!w) return;
+  if(w === '390'){ document.documentElement.className = 'force-mobile';
+    var m = document.querySelector('meta[name=viewport]'); if(!m){ m = document.createElement('meta'); m.name='viewport'; document.head.appendChild(m); }
+    m.content = 'width=390'; }
+  else if(w === '1280'){ document.documentElement.className = 'desk-1280'; } })();
 </script></body>
 </html>
