@@ -13,6 +13,14 @@
  *    - 발송 전 '테스트 이메일 1통 보내기…'로 내 메일함에서 모습을 확인한 뒤,
  *      '안내 이메일 일괄 발송…'으로 인증 코드 안내 메일을 보냅니다.
  *      (메일은 시트 소유 계정에서 발송하므로 SPF/DKIM 이 맞고, 웹앱 재배포는 필요 없습니다)
+ * 4-1) 초대 링크(2026-12-04 추가)
+ *    - '초대 링크 만들기…'로 기관명·허용인원·사용기한(기본 14일)을 정하면
+ *      https://…/retirement-readiness/?invite=토큰 주소가 만들어집니다.
+ *    - 이 주소로 들어온 사람이 이름·이메일·휴대폰을 남기면(action:'issue')
+ *      그 자리에서 HC-XXXX-XXXX 코드가 만들어져 codes 시트에 기록되고 메일로 발송됩니다.
+ *    - 링크는 invites 시트에 남고, '초대 링크 목록 보기'로 발급/허용·남은 인원·기한·상태를 봅니다.
+ *    - 허용인원·사용기한·중지는 invites 시트에서 그 행을 고른 뒤 메뉴에서 바꿉니다.
+ *      기존에 발급된 코드는 건드리지 않습니다.
  * 5) 배포 → 새 배포 → 유형 '웹 앱'
  *    - 실행 계정: 나
  *    - 액세스 권한: 모든 사용자 (익명 포함)
@@ -29,6 +37,7 @@
 var SHEET_RESPONSES = 'responses';
 var SHEET_CODES = 'codes';
 var SHEET_SETTINGS = 'settings';
+var SHEET_INVITES = 'invites';
 
 /* 기존 26열 responses 시트와 호환되는 헤더 */
 var RESP_HEADERS = [
@@ -42,17 +51,36 @@ var RESP_HEADERS = [
 var CODE_HEADERS = [
   '코드', '상태', '성명', '회사/기관', '이메일', '연락처',
   '진행단계', '진행률', '시작시각', '최종저장시각', '완료시각', '열람만료일', '관리자링크', '응답JSON',
-  '메일발송'
+  '메일발송', '요청시각', '초대토큰', '재발송', '알림', '구분'
 ];
 
+/* 1~15열은 2026-12-03까지 쓰던 자리 그대로이고, 16~20열만 뒤에 덧붙였습니다. */
 var COL = { CODE:1, STATUS:2, NAME:3, ORG:4, EMAIL:5, PHONE:6,
             STEP:7, PCT:8, STARTED:9, SAVED:10, DONE:11, EXPIRE:12, LINK:13, ANS:14,
-            MAIL_SENT:15 };
+            MAIL_SENT:15, REQ:16, INVITE:17, RESEND:18, ALERT:19, KIND:20 };
+
+/* invites — 초대 링크 한 건이 한 줄입니다. */
+var INVITE_HEADERS = [
+  '초대토큰', '기관·회사명', '코드접두어', '허용인원', '발급수', '사용기한', '메모', '생성시각', '상태',
+  '초대링크', '마지막발급시각'
+];
+var INV = { TOKEN:1, ORG:2, PREFIX:3, ALLOWED:4, USED:5, EXPIRE:6, MEMO:7, CREATED:8, STATUS:9, LINK:10, LAST:11 };
+
+/* dashboards — 기업 담당자용 진행 현황 링크. 초대 링크와는 별개 시트·별개 토큰입니다. */
+var SHEET_DASHBOARDS = 'dashboards';
+var DASH_HEADERS = ['현황토큰', '받는 곳', '담당자', '연락처', '생성시각', '상태', '메모'];
+var DASH = { TOKEN:1, ORG:2, MANAGER:3, CONTACT:4, CREATED:5, STATUS:6, MEMO:7 };
+
+/* 같은 이메일로 연속 요청을 막는 최소 간격(초) */
+var ISSUE_MIN_INTERVAL_SEC = 60;
 
 var SET_DEFAULTS = {
   'EXPIRE_DAYS': '7',
+  'INVITE_DAYS': '14',
   'RESPONDENT_URL': 'https://leejeehyun2817.github.io/retirement-readiness/',
-  'ADMIN_KEY': ''
+  'ADMIN_KEY': '',
+  '알림수신': 'jhlee@huntech.biz',
+  '알림방식': '건마다'
 };
 
 /* ============================================================
@@ -92,13 +120,38 @@ function ensureCodes_(ss) {
     }
   }
   ensureMailHeader_(sh);
+  ensureCodeTailHeaders_(sh);
   return sh;
 }
 
-/* 그리드가 14열뿐인 시트에도 15열을 쓸 수 있게 열을 늘린다 */
+/* invites 시트를 만들거나 그대로 돌려준다. 기존 줄은 건드리지 않는다. */
+function ensureInvites_(ss) {
+  var sh = ss.getSheetByName(SHEET_INVITES);
+  if (!sh) sh = ss.insertSheet(SHEET_INVITES);
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, INVITE_HEADERS.length).setValues([INVITE_HEADERS]);
+    sh.getRange(1, 1, 1, INVITE_HEADERS.length).setFontWeight('bold').setBackground('#EAF0FA');
+    sh.setFrozenRows(1);
+    sh.setColumnWidth(INV.TOKEN, 300);
+    sh.setColumnWidth(INV.ORG, 170);
+    sh.setColumnWidth(INV.PREFIX, 80);
+    sh.setColumnWidth(INV.ALLOWED, 80);
+    sh.setColumnWidth(INV.USED, 70);
+    sh.setColumnWidth(INV.EXPIRE, 110);
+    sh.setColumnWidth(INV.MEMO, 200);
+    sh.setColumnWidth(INV.STATUS, 80);
+    sh.setColumnWidth(INV.LINK, 420);
+    sh.setColumnWidth(INV.LAST, 140);
+  } else if (sh.getMaxColumns() < INVITE_HEADERS.length) {
+    sh.insertColumnsAfter(sh.getMaxColumns(), INVITE_HEADERS.length - sh.getMaxColumns());
+  }
+  return sh;
+}
+
+/* 그리드가 14열뿐인 시트에도 15~17열을 쓸 수 있게 열을 늘린다 */
 function ensureGridWidth_(sh) {
-  if (sh.getMaxColumns() < COL.MAIL_SENT) {
-    sh.insertColumnsAfter(sh.getMaxColumns(), COL.MAIL_SENT - sh.getMaxColumns());
+  if (sh.getMaxColumns() < CODE_HEADERS.length) {
+    sh.insertColumnsAfter(sh.getMaxColumns(), CODE_HEADERS.length - sh.getMaxColumns());
   }
 }
 
@@ -110,6 +163,19 @@ function ensureMailHeader_(sh) {
   if (String(cell.getValue()).trim()) return;
   cell.setValue('메일발송').setFontWeight('bold').setBackground('#F4F8DA');
   sh.setColumnWidth(COL.MAIL_SENT, 190);
+}
+
+/* 16열 [요청시각] · 17열 [초대토큰] 머리글. 1~15열은 그대로 둔다. */
+function ensureCodeTailHeaders_(sh) {
+  if (sh.getLastRow() < 1) return;
+  ensureGridWidth_(sh);
+  var pairs = [[COL.REQ, '요청시각', 140], [COL.INVITE, '초대토큰', 300], [COL.RESEND, '재발송', 190], [COL.ALERT, '알림', 190], [COL.KIND, '구분', 90]];
+  for (var i = 0; i < pairs.length; i++) {
+    var cell = sh.getRange(1, pairs[i][0]);
+    if (String(cell.getValue()).trim()) continue;
+    cell.setValue(pairs[i][1]).setFontWeight('bold').setBackground('#F4F8DA');
+    sh.setColumnWidth(pairs[i][0], pairs[i][2]);
+  }
 }
 
 function ensureSettings_(ss) {
@@ -217,7 +283,8 @@ function readCodeRow_(sh, row) {
     savedAt: v[COL.SAVED - 1],
     doneAt: v[COL.DONE - 1],
     expireAt: v[COL.EXPIRE - 1],
-    answers: answers
+    answers: answers,
+    kind: String(v[COL.KIND - 1] || '').trim()
   };
 }
 
@@ -269,6 +336,634 @@ function codeState_(rec, status) {
 }
 
 /* ============================================================
+   초대 링크 — 링크로 들어온 사람에게 코드를 그 자리에서 발급·메일 발송
+   ============================================================ */
+function newInviteToken_() {
+  var a = String(Utilities.getUuid()).replace(/-/g, '');
+  var b = String(Utilities.getUuid()).replace(/-/g, '');
+  return (a + b).slice(0, 40);
+}
+
+function inviteBaseUrl_() {
+  var base = String(getSetting_('RESPONDENT_URL') || '').trim().replace(/\/+$/, '');
+  if (!/^https?:\/\//i.test(base)) base = 'https://leejeehyun2817.github.io/retirement-readiness';
+  return base;
+}
+
+function inviteUrl_(token) {
+  return inviteBaseUrl_() + '/?invite=' + encodeURIComponent(String(token || '').trim());
+}
+
+function dashUrl_(token) {
+  return inviteBaseUrl_() + '/?dash=' + encodeURIComponent(String(token || '').trim());
+}
+
+/* dashboards 시트 */
+function ensureDashboards_(ss) {
+  var sh = ss.getSheetByName(SHEET_DASHBOARDS);
+  if (!sh) sh = ss.insertSheet(SHEET_DASHBOARDS);
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, DASH_HEADERS.length).setValues([DASH_HEADERS]);
+    sh.getRange(1, 1, 1, DASH_HEADERS.length).setFontWeight('bold').setBackground('#EDF3EA');
+    sh.setFrozenRows(1);
+    sh.setColumnWidth(DASH.TOKEN, 300);
+    sh.setColumnWidth(DASH.ORG, 180);
+    sh.setColumnWidth(DASH.MANAGER, 100);
+    sh.setColumnWidth(DASH.CONTACT, 130);
+    sh.setColumnWidth(DASH.MEMO, 240);
+  } else if (sh.getMaxColumns() < DASH_HEADERS.length) {
+    sh.insertColumnsAfter(sh.getMaxColumns(), DASH_HEADERS.length - sh.getMaxColumns());
+  }
+  return sh;
+}
+
+function readDashboards_(sh) {
+  var out = [];
+  var last = sh.getLastRow();
+  if (last < 2) return out;
+  var vals = sh.getRange(2, 1, last - 1, DASH_HEADERS.length).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    var v = vals[i];
+    var token = String(v[DASH.TOKEN - 1] || '').trim();
+    if (!token) continue;
+    out.push({
+      row: i + 2, token: token,
+      org: String(v[DASH.ORG - 1] || '').trim(),
+      manager: String(v[DASH.MANAGER - 1] || '').trim(),
+      contact: String(v[DASH.CONTACT - 1] || '').trim(),
+      createdAt: v[DASH.CREATED - 1] || '',
+      status: String(v[DASH.STATUS - 1] || '').trim(),
+      memo: String(v[DASH.MEMO - 1] || '').trim()
+    });
+  }
+  return out;
+}
+
+function findDashboard_(token) {
+  var t = String(token || '').trim().toLowerCase();
+  if (!t) return null;
+  var list = readDashboards_(ensureDashboards_(SpreadsheetApp.getActiveSpreadsheet()));
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].token.toLowerCase() === t) return list[i];
+  }
+  return null;
+}
+
+function inviteDateText_(v) {
+  if (!v) return '무기한';
+  var d = new Date(v);
+  if (!isFinite(d.getTime())) return '무기한';
+  return Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd') + '까지';
+}
+
+function readInvites_(sh) {
+  var out = [];
+  var last = sh.getLastRow();
+  if (last < 2) return out;
+  var vals = sh.getRange(2, 1, last - 1, INVITE_HEADERS.length).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    var v = vals[i];
+    var token = String(v[INV.TOKEN - 1] || '').trim();
+    if (!token) continue;
+    out.push({
+      row: i + 2,
+      token: token,
+      org: String(v[INV.ORG - 1] || '').trim(),
+      prefix: String(v[INV.PREFIX - 1] || '').trim() || 'HC',
+      allowed: Number(v[INV.ALLOWED - 1]) || 0,
+      used: Number(v[INV.USED - 1]) || 0,
+      expireAt: v[INV.EXPIRE - 1] || '',
+      memo: String(v[INV.MEMO - 1] || '').trim(),
+      createdAt: v[INV.CREATED - 1] || '',
+      status: String(v[INV.STATUS - 1] || '').trim(),
+      lastAt: v[INV.LAST - 1] || ''
+    });
+  }
+  return out;
+}
+
+function findInvite_(token) {
+  var t = String(token || '').trim().toLowerCase();
+  if (!t) return null;
+  var sh = ensureInvites_(SpreadsheetApp.getActiveSpreadsheet());
+  var list = readInvites_(sh);
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].token.toLowerCase() === t) return list[i];
+  }
+  return null;
+}
+
+/* 그 초대 링크로 실제 발급된 코드 수 — codes 시트의 [초대토큰] 열을 세므로
+   시트에서 직접 필터해 본 숫자와 항상 같습니다. */
+function inviteUsedCount_(token) {
+  var t = String(token || '').trim().toLowerCase();
+  if (!t) return 0;
+  var sh = ensureCodes_(SpreadsheetApp.getActiveSpreadsheet());
+  var last = sh.getLastRow();
+  if (last < 2) return 0;
+  var vals = sh.getRange(2, COL.INVITE, last - 1, 1).getValues();
+  var n = 0;
+  for (var i = 0; i < vals.length; i++) {
+    if (String(vals[i][0] || '').trim().toLowerCase() === t) n++;
+  }
+  return n;
+}
+
+function inviteEval_(rec) {
+  var used = inviteUsedCount_(rec.token);
+  var allowed = Number(rec.allowed) || 0;
+  var exp = rec.expireAt ? new Date(rec.expireAt) : null;
+  var expired = !!(exp && isFinite(exp.getTime()) && new Date().getTime() > exp.getTime());
+  var full = (allowed <= 0) || (used >= allowed);
+  var stopped = (rec.status === '중지');
+  var state = stopped ? '중지' : expired ? '기한만료' : full ? '소진' : '사용중';
+  return {
+    used: used, allowed: allowed, remaining: Math.max(allowed - used, 0),
+    expired: expired, full: full, stopped: stopped, state: state,
+    expiresAt: rec.expireAt ? iso_(rec.expireAt) : '',
+    expiresText: inviteDateText_(rec.expireAt),
+    kind: (allowed === 1) ? '개인' : '기관'
+  };
+}
+
+function readCodesLite_(sh) {
+  var out = [];
+  var last = sh.getLastRow();
+  if (last < 2) return out;
+  var vals = sh.getRange(2, 1, last - 1, CODE_HEADERS.length).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    var v = vals[i];
+    out.push({
+      row: i + 2,
+      code: cleanCode_(v[COL.CODE - 1]),
+      status: String(v[COL.STATUS - 1] || '').trim(),
+      name: String(v[COL.NAME - 1] || '').trim(),
+      email: String(v[COL.EMAIL - 1] || '').trim(),
+      phone: String(v[COL.PHONE - 1] || '').trim(),
+      org: String(v[COL.ORG - 1] || '').trim(),
+      startedAt: v[COL.STARTED - 1],
+      savedAt: v[COL.SAVED - 1],
+      doneAt: v[COL.DONE - 1],
+      reqAt: v[COL.REQ - 1],
+      invite: String(v[COL.INVITE - 1] || '').trim(),
+      kind: String(v[COL.KIND - 1] || '').trim()
+    });
+  }
+  return out;
+}
+
+function validEmail_(v) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || '').trim());
+}
+
+function validPhone_(v) {
+  var s = String(v || '').replace(/[^0-9]/g, '');
+  if (s.indexOf('82') === 0 && s.length > 10) s = '0' + s.slice(2);
+  return /^0\d{8,10}$/.test(s);
+}
+
+/* 초대 확인(이름을 받기 전 단계) — 기관명·남은 인원·기한만 돌려준다 */
+function apiInvite_(d) {
+  var rec = findInvite_(d && d.invite);
+  if (!rec) return { ok: false, error: 'notfound' };
+  var ev = inviteEval_(rec);
+  if (rec.status === '중지') return { ok: false, error: 'closed', org: rec.org };
+  if (ev.expired) return { ok: false, error: 'expired', org: rec.org, expiresAt: ev.expiresAt, expiresText: ev.expiresText };
+  if (ev.full) {
+    return { ok: false, error: 'exhausted', org: rec.org, allowed: ev.allowed, used: ev.used };
+  }
+  return {
+    ok: true, org: rec.org, memo: rec.memo, kind: ev.kind,
+    allowed: ev.allowed, used: ev.used, remaining: ev.remaining,
+    expiresAt: ev.expiresAt, expiresText: ev.expiresText
+  };
+}
+
+/* 초대 링크로 코드 발급 + 메일 발송 + codes/invites 기록 */
+function apiIssue_(d) {
+  d = d || {};
+  var rec = findInvite_(d.invite);
+  if (!rec) return { ok: false, error: 'notfound' };
+  var ev = inviteEval_(rec);
+  if (rec.status === '중지') return { ok: false, error: 'closed', org: rec.org };
+
+  if (!d.consent) return { ok: false, error: 'consent' };
+  var name = String(d.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  var email = String(d.email || '').trim().slice(0, 120);
+  var phone = String(d.phone || '').trim().slice(0, 40);
+  var org = rec.org;
+  if (!name) return { ok: false, error: 'name' };
+  if (!validEmail_(email)) return { ok: false, error: 'email' };
+  if (!validPhone_(phone)) return { ok: false, error: 'phone' };
+
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  var out = issueCore_({
+    org: org, prefix: rec.prefix, inviteToken: rec.token, kind: '',
+    name: name, email: email, phone: phone,
+    checkNew: function () {
+      /* 기한 만료·인원 소진은 '새 코드'를 만들 때만 막는다.
+         이미 받은 미사용 코드가 있으면 링크 기한이 지났어도 그 코드를 다시 안내한다. */
+      if (ev.expired) return { ok: false, error: 'expired', org: rec.org, expiresText: ev.expiresText };
+      if (ev.full) return { ok: false, error: 'exhausted', org: rec.org, allowed: ev.allowed, used: ev.used };
+      return null;
+    }
+  });
+  if (!out.ok) return out;
+
+  var code = out.code, reused = out.reused, mailed = out.mailed, mailErr = out.mailErr, quota = out.quota;
+  var mailStatus = out.mailStatus, alertRow = out.row;
+
+  /* invites 발급수·상태 갱신 (기존 발급분은 건드리지 않는다) */
+  var usedNow = inviteUsedCount_(rec.token);
+  var invSh = ensureInvites_(ss);
+  if (invSh) {
+    invSh.getRange(rec.row, INV.USED).setValue(usedNow);
+    invSh.getRange(rec.row, INV.LAST).setValue(new Date());
+    if (rec.status !== '중지') {
+      var st = (rec.allowed > 0 && usedNow >= rec.allowed) ? '소진' : '사용중';
+      if (st !== rec.status) invSh.getRange(rec.row, INV.STATUS).setValue(st);
+    }
+  }
+
+  /* 지현님 알림 — 실패해도 신청자 발급·발송은 막지 않는다 */
+  notifyIssue_(alertRow, {
+    name: name, org: org, email: email, phone: phone, code: code,
+    allowed: rec.allowed, used: usedNow, remaining: Math.max(rec.allowed - usedNow, 0),
+    token: rec.token, mailStatus: mailStatus, at: new Date(), manager: false
+  });
+
+  return {
+    ok: true, code: code, name: name, org: org, email: email, phone: phone,
+    reused: reused, status: out.status || '미사용',
+    mailed: mailed, mailError: mailErr, quotaLeft: Math.max(quota, 0),
+    marketing: !!d.marketing,
+    invite: {
+      org: rec.org, kind: ev.kind, allowed: rec.allowed, used: usedNow,
+      remaining: Math.max(rec.allowed - usedNow, 0), expiresText: ev.expiresText
+    }
+  };
+}
+
+/* ============================================================
+   지현님 알림 — 초대 링크로 코드가 발급될 때마다 알림 메일
+   · settings 시트의 「알림수신」(받을 주소)과 「알림방식」(건마다/하루요약/끄기)
+   · 신청자에게 가는 코드 메일과 발신자 이름·제목이 다릅니다.
+   ============================================================ */
+var ALERT_FROM_NAME = 'U-ACE 진단 알림';
+var ALERT_DEFAULT_TO = 'jhlee@huntech.biz';
+
+function alertMode_() {
+  var v = String(getSetting_('알림방식') || '건마다').trim();
+  if (v !== '하루요약' && v !== '끄기') v = '건마다';
+  return v;
+}
+
+function alertTo_() {
+  var v = String(getSetting_('알림수신') || '').trim();
+  return validEmail_(v) ? v : ALERT_DEFAULT_TO;
+}
+
+function writeAlertCell_(sh, row, text) {
+  if (!row) return;
+  try { sh.getRange(row, COL.ALERT).setValue(text); } catch (e) {}
+}
+
+/* 발송 한 번 — 실패해도 예외를 밖으로 던지지 않고 사유를 돌려준다 */
+function trySendMail_(content, to) {
+  var quota = 0;
+  try { quota = MailApp.getRemainingDailyQuota(); } catch (e) { quota = 0; }
+  if (quota <= 0) return { ok: false, err: '오늘 메일 발송 한도(quota)를 모두 사용했습니다.' };
+  try {
+    GmailApp.sendEmail(String(to).trim(), content.subject, content.text, {
+      name: ALERT_FROM_NAME,
+      replyTo: MAIL_REPLY_TO,
+      htmlBody: content.html
+    });
+    return { ok: true, err: '' };
+  } catch (e2) {
+    return { ok: false, err: String((e2 && e2.message) ? e2.message : e2).slice(0, 200) };
+  }
+}
+
+function alertHtml_(lines) {
+  var base = 'font-family:\'Malgun Gothic\',\'Apple SD Gothic Neo\',Dotum,sans-serif;color:#25262B;';
+  var h = ['<div style="' + base + 'font-size:14px;line-height:1.85;max-width:620px;">'];
+  for (var i = 0; i < lines.length; i++) {
+    var ln = lines[i];
+    h.push(ln ? '<p style="margin:0;">' + esc_(ln) + '</p>' : '<p style="margin:0;height:8px;"></p>');
+  }
+  h.push('<p style="margin:16px 0 0;font-size:12px;color:#8A9088;">휴먼코칭앤컨설팅(주) · U-ACE 생애설계 진단 · 지현님 알림</p>');
+  h.push('</div>');
+  return h.join('');
+}
+
+function issueAlertContent_(info) {
+  var tz = Session.getScriptTimeZone();
+  var who = (info.org && info.org !== info.name) ? (info.name + '(' + info.org + ')') : info.name;
+  var at = Utilities.formatDate(new Date(info.at || new Date()), tz, 'yyyy-MM-dd HH:mm');
+  var cum = info.used + '/' + info.allowed + '명';
+  var subject = info.manager
+    ? ('[U-ACE 진단] 담당자 코드 발급 · ' + who)
+    : ('[U-ACE 진단] 새 코드 발급 · ' + who + ' · ' + cum);
+  var lines = [
+    info.manager ? '담당자가 현황 화면에서 본인 진단을 시작했습니다.' : '초대 링크로 인증 코드가 하나 나갔습니다.',
+    '',
+    '· 받는 곳: ' + (info.org || '—'),
+    '· 신청자: ' + info.name,
+    '· 이메일: ' + info.email,
+    '· 휴대폰: ' + info.phone,
+    '· 발급 시각: ' + at
+  ];
+  if (info.manager) {
+    lines.push('· 구분: 담당자 본인 (허용인원 계산에서 제외)');
+  } else {
+    lines.push('· 누적 발급: ' + cum + ' (남은 ' + info.remaining + '명)');
+    lines.push('· 초대 링크: ' + (info.org || '') + ' · 토큰 ' + String(info.token).slice(0, 6) + '…');
+  }
+  lines.push('', '· 코드: ' + info.code, '· 신청자 메일: ' + (info.mailStatus || ''), '',
+    '메일을 받지 못했다는 연락이 오면 codes 시트에서 이 코드를 직접 전달하시거나 [선택한 행 코드 재발송]을 실행하세요.');
+  return { subject: subject, text: lines.join('\n'), html: alertHtml_(lines) };
+}
+
+/* 아직 알림을 보내지 않은(또는 실패한) 초대 발급 건 */
+function pendingAlertRows_(sh) {
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var vals = sh.getRange(2, 1, last - 1, CODE_HEADERS.length).getValues();
+  var out = [];
+  for (var i = 0; i < vals.length; i++) {
+    if (!String(vals[i][COL.INVITE - 1] || '').trim()) continue;   /* 초대 링크로 발급된 건만 */
+    var al = String(vals[i][COL.ALERT - 1] || '').trim();
+    if (al && al.indexOf('실패') !== 0) continue;
+    out.push({
+      row: i + 2,
+      code: cleanCode_(vals[i][COL.CODE - 1]),
+      name: String(vals[i][COL.NAME - 1] || '').trim(),
+      org: String(vals[i][COL.ORG - 1] || '').trim(),
+      email: String(vals[i][COL.EMAIL - 1] || '').trim(),
+      phone: String(vals[i][COL.PHONE - 1] || '').trim(),
+      at: vals[i][COL.REQ - 1] || vals[i][COL.STARTED - 1] || '',
+      invite: String(vals[i][COL.INVITE - 1] || '').trim()
+    });
+  }
+  return out;
+}
+
+function digestContent_(rows) {
+  var tz = Session.getScriptTimeZone();
+  var today = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd');
+  var subject = '[U-ACE 진단] 새 코드 발급 요약 · ' + today + ' · ' + rows.length + '명';
+  var lines = ['초대 링크로 발급된 코드 ' + rows.length + '건입니다.', ''];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var at = r.at ? Utilities.formatDate(new Date(r.at), tz, 'MM-DD HH:mm') : '';
+    lines.push((i + 1) + '. ' + (r.name || '(이름 없음)') + ' · ' + (r.org || '—') +
+      ' · ' + r.email + (at ? ' · ' + at : '') + ' · ' + r.code);
+  }
+  lines.push('', '자세한 내용은 codes 시트에서 확인하실 수 있습니다.');
+  return { subject: subject, text: lines.join('\n'), html: alertHtml_(lines) };
+}
+
+/* 하루요약 모드: 발급 시점에 이전 날 미발송분이 있거나 21시가 지났으면 한 통으로 묶어 보낸다 */
+function maybeSendDailyDigest_(sh, force) {
+  var mode = alertMode_();
+  if (!force && mode !== '하루요약') return { ok: true, sent: 0, skipped: 'mode' };
+  var rows = pendingAlertRows_(sh);
+  if (!rows.length) return { ok: true, sent: 0, skipped: 'none' };
+  var tz = Session.getScriptTimeZone();
+  var now = new Date();
+  var today = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
+  var hasOld = false;
+  for (var i = 0; i < rows.length; i++) {
+    if (!rows[i].at) continue;
+    var d = Utilities.formatDate(new Date(rows[i].at), tz, 'yyyy-MM-dd');
+    if (d !== today) hasOld = true;
+  }
+  var hour = Number(Utilities.formatDate(now, tz, 'H'));
+  if (!force && !hasOld && hour < 21) return { ok: true, sent: 0, skipped: 'wait' };
+
+  var res = trySendMail_(digestContent_(rows), alertTo_());
+  var txt = res.ok ? ('요약포함 (' + formatNow_() + ')') : ('실패: ' + res.err);
+  for (var j = 0; j < rows.length; j++) writeAlertCell_(sh, rows[j].row, txt);
+  return { ok: res.ok, sent: res.ok ? rows.length : 0, count: rows.length, error: res.err };
+}
+
+function menuSendAlertDigest() {
+  var ui = SpreadsheetApp.getUi();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ensureCodes_(ss);
+  var rows = pendingAlertRows_(sh);
+  if (!rows.length) {
+    ui.alert('알림 요약', '아직 보내지 않은 발급 알림이 없습니다.\n(알림방식: ' + alertMode_() + ' · 받는 곳: ' + alertTo_() + ')', ui.ButtonSet.OK);
+    return;
+  }
+  var sample = rows.slice(0, 3).map(function (r) { return (r.name || '(이름 없음)') + '(' + (r.org || '—') + ')'; }).join(', ');
+  var res = ui.alert('알림 요약 보내기',
+    '아직 보내지 않은 발급 알림: ' + rows.length + '건\n받는 곳: ' + alertTo_() + '\n예: ' + sample + (rows.length > 3 ? ' 외' : '') +
+    '\n\n한 통으로 묶어 보낼까요?',
+    ui.ButtonSet.OK_CANCEL);
+  if (res !== ui.Button.OK) return;
+  var out = maybeSendDailyDigest_(sh, true);
+  ui.alert('알림 요약',
+    out.ok ? (out.sent + '건을 한 통으로 보냈습니다.\n받는 곳: ' + alertTo_())
+           : ('보내지 못했습니다.\n사유: ' + (out.error || '알 수 없음') + '\n[알림] 열에 실패 사유가 적혔습니다.'),
+    ui.ButtonSet.OK);
+}
+
+/* 코드 한 건 발급의 중심 — 초대 응시자와 담당자 본인 응시가 같이 쓴다.
+   cfg: {org, prefix, inviteToken, kind, name, email, phone, checkNew} */
+function issueCore_(cfg) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ensureCodes_(ss);
+  var now = new Date();
+  var rows = readCodesLite_(sh);
+  var email = String(cfg.email || '').trim();
+
+  /* 같은 이메일 연속 요청 제한 */
+  var lastReq = 0;
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i].email || '').toLowerCase() !== email.toLowerCase()) continue;
+    var t = rows[i].reqAt ? new Date(rows[i].reqAt).getTime() : 0;
+    if (isFinite(t) && t > lastReq) lastReq = t;
+  }
+  if (lastReq && (now.getTime() - lastReq) < ISSUE_MIN_INTERVAL_SEC * 1000) {
+    return {
+      ok: false, error: 'rate',
+      retryAfter: Math.ceil((ISSUE_MIN_INTERVAL_SEC * 1000 - (now.getTime() - lastReq)) / 1000)
+    };
+  }
+
+  /* 같은 이메일에 아직 안 끝난 코드가 있으면 새로 만들지 않고 그 코드를 다시 안내 */
+  var existing = null;
+  for (var j = 0; j < rows.length; j++) {
+    if (String(rows[j].email || '').toLowerCase() !== email.toLowerCase()) continue;
+    if (rows[j].status === '완료' || rows[j].status === '중지') continue;
+    if (!existing || rows[j].row > existing.row) existing = rows[j];
+  }
+
+  var code, targetRow = 0, reused = false;
+  if (existing) {
+    code = existing.code;
+    targetRow = existing.row;
+    reused = true;
+  } else {
+    if (cfg.checkNew) {
+      var err = cfg.checkNew();
+      if (err) return err;
+    }
+    var usedCodes = codeIndex_(sh);
+    do { code = randomCode_(cfg.prefix); } while (usedCodes[code]);
+  }
+
+  /* 메일 발송 (한도 확인 → 실패해도 코드는 살리고 사유를 남긴다) */
+  var quota = 0;
+  try { quota = MailApp.getRemainingDailyQuota(); } catch (e0) { quota = 0; }
+  var mailed = false, mailErr = '';
+  if (quota > 0) {
+    try { sendGuideMail_(cfg.name, cfg.org, code, email); mailed = true; }
+    catch (e1) { mailErr = String((e1 && e1.message) ? e1.message : e1); }
+  } else {
+    mailErr = '오늘 메일 발송 한도(quota)를 모두 사용했습니다.';
+  }
+  var mailStatus = mailed ? ('발송완료 (' + formatNow_() + ')') : ('실패: ' + mailErr);
+
+  if (targetRow) {
+    sh.getRange(targetRow, COL.NAME).setValue(cfg.name);
+    if (!String(sh.getRange(targetRow, COL.PHONE).getValue()).trim()) sh.getRange(targetRow, COL.PHONE).setValue(cfg.phone);
+    if (!String(sh.getRange(targetRow, COL.ORG).getValue()).trim()) sh.getRange(targetRow, COL.ORG).setValue(cfg.org);
+    if (!String(sh.getRange(targetRow, COL.LINK).getValue()).trim()) sh.getRange(targetRow, COL.LINK).setValue(adminLinkFor_(code));
+    if (!String(sh.getRange(targetRow, COL.INVITE).getValue()).trim()) sh.getRange(targetRow, COL.INVITE).setValue(cfg.inviteToken);
+    if (!String(sh.getRange(targetRow, COL.KIND).getValue()).trim() && cfg.kind) sh.getRange(targetRow, COL.KIND).setValue(cfg.kind);
+    sh.getRange(targetRow, COL.MAIL_SENT).setValue(mailStatus);
+    sh.getRange(targetRow, COL.REQ).setValue(now);
+  } else {
+    sh.appendRow([code, '미사용', cfg.name, cfg.org, email, cfg.phone, '', '', '', '', '', '',
+      adminLinkFor_(code), '', mailStatus, now, cfg.inviteToken, '', '', cfg.kind || '']);
+  }
+
+  return {
+    ok: true, code: code, reused: reused,
+    status: existing ? existing.status : '미사용',
+    mailed: mailed, mailErr: mailErr, quota: quota, mailStatus: mailStatus,
+    row: targetRow || sh.getLastRow()
+  };
+}
+
+/* 지현님 알림 한 건 — 실패해도 예외를 밖으로 던지지 않는다 */
+function notifyIssue_(row, info) {
+  try {
+    var sh = ensureCodes_(SpreadsheetApp.getActiveSpreadsheet());
+    var mode = alertMode_();
+    if (mode === '건마다') {
+      var sent = trySendMail_(issueAlertContent_(info), alertTo_());
+      writeAlertCell_(sh, row, sent.ok ? ('알림발송 (' + formatNow_() + ')') : ('실패: ' + sent.err));
+    } else if (mode === '하루요약') {
+      maybeSendDailyDigest_(sh, false);
+    }
+  } catch (e) {
+    try {
+      writeAlertCell_(ensureCodes_(SpreadsheetApp.getActiveSpreadsheet()), row,
+        '실패: ' + String((e && e.message) ? e.message : e));
+    } catch (e2) {}
+  }
+}
+
+/* 담당자 본인 응시 — 현황 화면(?dash)에서만. 허용인원 계산에서 제외한다. */
+function apiIssueSelf_(d) {
+  d = d || {};
+  var board = findDashboard_(d.dash);
+  if (!board) return { ok: false, error: 'notfound' };
+  if (String(board.status || '').trim() === '중지') return { ok: false, error: 'closed', org: board.org };
+  if (!d.consent) return { ok: false, error: 'consent' };
+  var name = String(d.name || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  var email = String(d.email || '').trim().slice(0, 120);
+  var phone = String(d.phone || '').trim().slice(0, 40);
+  if (!name) return { ok: false, error: 'name' };
+  if (!validEmail_(email)) return { ok: false, error: 'email' };
+  if (!validPhone_(phone)) return { ok: false, error: 'phone' };
+
+  var out = issueCore_({
+    org: board.org, prefix: 'HC', inviteToken: 'dash:' + board.token, kind: '담당자',
+    name: name, email: email, phone: phone, checkNew: null
+  });
+  if (!out.ok) return out;
+
+  notifyIssue_(out.row, {
+    name: name, org: board.org, email: email, phone: phone, code: out.code,
+    allowed: 0, used: 0, remaining: 0, token: board.token,
+    mailStatus: out.mailStatus, at: new Date(), manager: true
+  });
+
+  return {
+    ok: true, code: out.code, name: name, org: board.org, email: email, phone: phone,
+    reused: out.reused, status: out.status, manager: true,
+    mailed: out.mailed, mailError: out.mailErr, quotaLeft: Math.max(out.quota, 0),
+    marketing: !!d.marketing
+  };
+}
+
+/* 담당자 진행 현황 — 응시 여부만. 점수·리포트·응답 내용은 돌려주지 않는다.
+   dash 토큰만 인정하며, 초대토큰·응시코드로는 절대 열리지 않는다. */
+function apiDash_(d) {
+  var board = findDashboard_(d && d.dash);
+  if (!board) return { ok: false, error: 'notfound' };
+  if (String(board.status || '').trim() === '중지') return { ok: false, error: 'closed', org: board.org };
+
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var invites = readInvites_(ensureInvites_(ss));
+  /* 같은 받는 곳의 기관 초대(허용인원 2명 이상)만 묶는다. 개인 초대·다른 기관은 제외. */
+  var tokens = {};
+  var allowed = 0;
+  for (var i = 0; i < invites.length; i++) {
+    var iv = invites[i];
+    if (String(iv.org).trim() !== String(board.org).trim()) continue;
+    if (Number(iv.allowed) === 1) continue;
+    tokens[String(iv.token).toLowerCase()] = 1;
+    allowed += Number(iv.allowed) || 0;
+  }
+
+  var rows = readCodesLite_(ensureCodes_(ss));
+  var dashTag = 'dash:' + String(board.token || '').toLowerCase();
+  var people = [];
+  var counts = { '미시작': 0, '진행중': 0, '완료': 0 };
+  var usedCount = 0;
+  for (var j = 0; j < rows.length; j++) {
+    var r = rows[j];
+    var inv = String(r.invite || '').toLowerCase();
+    var isMgr = (r.kind === '담당자') || inv === dashTag;
+    if (!isMgr && !tokens[inv]) continue;
+    var st = '미시작';
+    if (r.status === '완료') st = '완료';
+    else if (r.status === '진행중') st = '진행중';
+    people.push({
+      name: r.name, email: r.email, phone: r.phone, status: st, manager: isMgr,
+      savedAt: r.doneAt ? iso_(r.doneAt) : iso_(r.savedAt),
+      doneAt: iso_(r.doneAt), startedAt: iso_(r.startedAt)
+    });
+    if (isMgr) continue;      /* 담당자 본인 응시는 허용인원·상태 집계에서 제외 */
+    counts[st]++;
+    usedCount++;
+  }
+  people.sort(function (a, b) {
+    var ta = a.savedAt ? new Date(a.savedAt).getTime() : 0;
+    var tb = b.savedAt ? new Date(b.savedAt).getTime() : 0;
+    return tb - ta;
+  });
+
+  return {
+    ok: true,
+    org: board.org,
+    manager: board.manager,
+    allowed: allowed,
+    used: usedCount,
+    remaining: Math.max(allowed - usedCount, 0),
+    counts: counts,
+    people: people
+  };
+}
+
+/* ============================================================
    웹 앱 API
    ============================================================ */
 function json_(o) {
@@ -288,6 +983,10 @@ function doPost(e) {
     else if (action === 'saveProgress') out = apiSave_(d);
     else if (action === 'submit') out = apiSubmit_(d);
     else if (action === 'adminReport') out = apiAdmin_(d);
+    else if (action === 'invite') out = apiInvite_(d);
+    else if (action === 'issue') out = apiIssue_(d);
+    else if (action === 'dash') out = apiDash_(d);
+    else if (action === 'issueSelf') out = apiIssueSelf_(d);
     else out = appendLegacy_(d);
   } catch (err) {
     out = { ok: false, error: 'server', message: String(err) };
@@ -418,7 +1117,7 @@ function apiAdmin_(d) {
   if (rec.status === '중지') return { ok: false, error: 'revoked' };
   if (!rec.doneAt) return { ok: false, error: 'incomplete' };
   return {
-    ok: true, admin: true, code: code, status: rec.status,
+    ok: true, admin: true, code: code, status: rec.status, manager: rec.kind === '담당자',
     name: rec.name, org: rec.org, email: rec.email, phone: rec.phone,
     answers: rec.answers || {},
     submittedAt: iso_(rec.doneAt), expiresAt: iso_(rec.expireAt)
@@ -470,17 +1169,31 @@ function appendResponse_(ss, d, answers, when) {
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('U-ACE 생애설계 진단 관리')
+    .addItem('초대 링크 만들기…', 'menuCreateInvite')
+    .addItem('초대 링크 목록 보기', 'menuListInvites')
+    .addItem('선택한 초대: 허용인원 변경…', 'menuInviteAllowed')
+    .addItem('선택한 초대: 사용기한 변경…', 'menuInviteExpire')
+    .addItem('선택한 초대: 사용중지 / 재개', 'menuInviteToggle')
+    .addItem('invites 시트 열기', 'menuOpenInvites')
+    .addSeparator()
+    .addItem('담당자 현황 링크 만들기…', 'menuCreateDashboard')
+    .addItem('담당자 현황 링크 목록', 'menuListDashboards')
+    .addItem('선택한 현황: 사용중지 / 재개', 'menuToggleDashboard')
+    .addItem('선택한 현황: 담당자 안내문 보기', 'menuDashboardNotice')
+    .addItem('dashboards 시트 열기', 'menuOpenDashboards')
+    .addSeparator()
     .addItem('코드 일괄 발급…', 'menuBatchIssue')
     .addItem('명단(성명·이메일·연락처)에 코드 채우기', 'menuFillRoster')
-    .addSeparator()
     .addItem('codes 시트 열기', 'menuOpenCodes')
-    .addItem('설정(ADMIN_KEY·열람일수) 열기', 'menuOpenSettings')
-    .addItem('관리자 키 보기', 'menuShowAdminKey')
+    .addItem('선택한 행 코드 재발송', 'menuResendCodes')
     .addItem('완료 건 열람 기간 연장…', 'menuExtend')
     .addSeparator()
     .addItem('테스트 이메일 1통 보내기…', 'menuSendTestEmail')
     .addItem('안내 이메일 일괄 발송…', 'menuSendEmails')
+    .addItem('발급 알림 요약 지금 보내기', 'menuSendAlertDigest')
     .addSeparator()
+    .addItem('설정(ADMIN_KEY·열람일수·알림) 열기', 'menuOpenSettings')
+    .addItem('관리자 키 보기', 'menuShowAdminKey')
     .addItem('사용 안내', 'menuHelp')
     .addToUi();
 }
@@ -515,7 +1228,7 @@ function menuBatchIssue() {
     if (!first) first = c;
     last = c;
     rows.push([c, '미사용', '', org, '', '', '', '', '', '', '', '',
-      base + '/?code=' + encodeURIComponent(c) + '&admin=' + encodeURIComponent(adminKey), '', '']);
+      base + '/?code=' + encodeURIComponent(c) + '&admin=' + encodeURIComponent(adminKey), '', '', '', '', '', '']);
   }
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, CODE_HEADERS.length).setValues(rows);
   ui.alert('완료', org + ' · ' + n + '개 코드를 발급했습니다.\n예: ' + first + ' ~ ' + last +
@@ -556,7 +1269,7 @@ function menuFillRoster() {
   var isCodes = (sh.getName() === SHEET_CODES);
   var cStatus = findCol(['상태']);
   var cLink = findCol(['관리자링크']);
-  if (isCodes) ensureMailHeader_(sh);
+  if (isCodes) ensureCodeTailHeaders_(sh);
   if (!cCode) {
     cCode = lastCol + 1;
     sh.getRange(1, cCode).setValue('코드').setFontWeight('bold').setBackground('#F4F8DA');
@@ -588,7 +1301,7 @@ function menuFillRoster() {
     }
     if (!isCodes) {
       newRows.push([code, '미사용', nm, og, em, ph, '', '', '', '', '', '',
-        base + '/?code=' + encodeURIComponent(code) + '&admin=' + encodeURIComponent(adminKey), '', '']);
+        base + '/?code=' + encodeURIComponent(code) + '&admin=' + encodeURIComponent(adminKey), '', '', '', '', '', '']);
     }
   }
   if (made) {
@@ -608,7 +1321,7 @@ function menuOpenCodes() {
 function menuOpenSettings() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ensureSettings_(ss);
-  getSetting_('ADMIN_KEY');
+  Object.keys(SET_DEFAULTS).forEach(function (k) { getSetting_(k); });
   ss.setActiveSheet(sh);
 }
 
@@ -877,17 +1590,673 @@ function menuSendEmails() {
   ui.alert('안내 이메일 일괄 발송 완료', summary, ui.ButtonSet.OK);
 }
 
+/* ============================================================
+   시트 메뉴 — 초대 링크
+   ============================================================ */
+function inviteDialogCss_() {
+  return '<style>'
+    + '*{box-sizing:border-box}'
+    + 'body{margin:0;padding:0;font-family:\'Malgun Gothic\',\'Apple SD Gothic Neo\',Dotum,sans-serif;color:#25262B;background:#fff}'
+    + '.wrap{padding:18px 20px 20px}'
+    + 'h2{margin:0 0 6px;font-size:17px;letter-spacing:-.02em;color:#25262B}'
+    + '.hint{font-size:12px;color:#6B7280;line-height:1.65;margin:0 0 6px}'
+    + 'label{display:block;font-size:12px;font-weight:700;color:#4B4F58;margin:12px 0 5px}'
+    + 'input{width:100%;height:38px;border:1px solid #DDE1E6;border-radius:8px;padding:0 10px;font-size:14px;font-family:inherit;color:#25262B;background:#fff}'
+    + 'input:focus{outline:none;border-color:#3F8278;box-shadow:0 0 0 3px rgba(63,130,120,.14)}'
+    + '.row{display:flex;gap:12px}.row>div{flex:1;min-width:0}'
+    + '.mini{display:block;font-size:11px;color:#8A9088;margin-top:4px;line-height:1.5}'
+    + '.msg{margin:10px 0 0;font-size:12px;color:#B03A2E;line-height:1.5;min-height:15px}'
+    + '.acts{display:flex;gap:8px;margin-top:14px}'
+    + 'button{flex:1;height:42px;border-radius:9px;border:1px solid #DDE1E6;background:#fff;font-size:14px;font-weight:700;font-family:inherit;color:#25262B;cursor:pointer}'
+    + 'button.primary{background:#25262B;border-color:#25262B;color:#fff}'
+    + 'button:disabled{opacity:.55;cursor:default}'
+    + '.sum{margin:12px 0 4px;border:1px solid #DDE1E6;background:#F8F9F5;border-radius:10px;padding:10px 14px}'
+    + '.sum div{font-size:13px;line-height:1.95}.sum b{display:inline-block;min-width:104px;color:#4B4F58}'
+    + '.lk{margin-top:2px}'
+    + 'table{width:100%;border-collapse:collapse;font-size:12.5px}'
+    + 'th,td{border-bottom:1px solid #EAECE4;padding:9px 8px;text-align:left;vertical-align:middle}'
+    + 'th{background:#F4F6F0;color:#4B4F58;font-size:11.5px;font-weight:800;white-space:nowrap}'
+    + 'td.n{text-align:right;white-space:nowrap}'
+    + 'td.url input{height:30px;font-size:11.5px;color:#4B4F58}'
+    + '.bg{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap}'
+    + '.bg.on{background:#E9F2F0;color:#2F6A61}.bg.full{background:#FBF3E3;color:#8A5A0D}'
+    + '.bg.exp{background:#F1F2F4;color:#6B7280}.bg.stop{background:#FDECEA;color:#B03A2E}'
+    + '.bg.p{background:#F2EFF9;color:#4A3094}'
+    + '.org b{display:block;font-size:13px}.org span{display:block;font-size:11px;color:#8A9088;margin-top:2px}'
+    + '.empty{padding:26px 8px;text-align:center;color:#8A9088;font-size:12.5px;line-height:1.7}'
+    + '.foot{margin:12px 0 0;font-size:11px;color:#8A9088;line-height:1.6}'
+    + '.closebar{margin-top:14px;display:flex;justify-content:flex-end}'
+    + '.closebar button{flex:0 0 110px}'
+    + '</style>';
+}
+
+function menuCreateInvite() {
+  try {
+    var html = HtmlService.createHtmlOutput(inviteFormHtml_()).setWidth(560).setHeight(560);
+    SpreadsheetApp.getUi().showModalDialog(html, '초대 링크 만들기');
+  } catch (e) {
+    menuCreateInvitePrompt_();
+  }
+}
+
+function inviteFormHtml_() {
+  var dflt = Number(getSetting_('INVITE_DAYS') || 14) || 14;
+  var h = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">' + inviteDialogCss_() + '</head><body>';
+  h += '<div class="wrap" id="wrap">';
+  h += '<h2>초대 링크 만들기</h2>';
+  h += '<p class="hint">이 링크로 들어온 사람이 <b>이름·이메일·휴대폰</b>을 남기면 그 자리에서 인증 코드(HC-XXXX-XXXX)가 만들어져 메일로 발송됩니다.</p>';
+  h += '<p class="hint">기관에는 <b>기관명 + 허용인원</b>, 개인에게 보낼 때는 <b>받는 분 이름 + 허용 1명</b>으로 보내시면 됩니다.</p>';
+  h += '<label for="org">받는 곳 / 받는 분</label>';
+  h += '<input id="org" type="text" placeholder="예: OO공사 인사팀 / 김진수">';
+  h += '<div class="row">';
+  h += '<div><label for="allowed">허용인원 (몇 명까지)</label><input id="allowed" type="number" min="1" max="2000" placeholder="예: 10"><span class="mini">개인에게 보낼 때는 1</span></div>';
+  h += '<div><label for="days">사용기한 (일)</label><input id="days" type="text" value="' + dflt + '"><span class="mini">비우면 ' + dflt + '일 · 무기한</span></div>';
+  h += '</div>';
+  h += '<label for="memo">메모 (선택)</label><input id="memo" type="text" placeholder="예: 1월 관리자 교육 · 담당 김과장">';
+  h += '<div class="msg" id="msg"></div>';
+  h += '<div class="acts"><button class="primary" id="ok">만들기</button><button id="cancel">취소</button></div>';
+  h += '</div>';
+  h += inviteFormScript_();
+  h += '</body></html>';
+  return h;
+}
+
+function inviteFormScript_() {
+  return '<script>'
+    + 'var busy=false;'
+    + 'function $(i){return document.getElementById(i);}'
+    + 'function msg(t){$("msg").textContent=t||"";}'
+    + 'function show(o){'
+    +   'var w=$("wrap");while(w.firstChild){w.removeChild(w.firstChild);}'
+    +   'function el(t,c,x){var e=document.createElement(t);if(c){e.className=c;}if(x!=null){e.textContent=x;}return e;}'
+    +   'w.appendChild(el("h2",null,"초대 링크를 만들었습니다"));'
+    +   'w.appendChild(el("p","hint","아래 링크를 카톡·메일로 보내세요. 이 링크로 들어온 사람만 코드를 받을 수 있습니다."));'
+    +   'var s=el("div","sum");'
+    +   'function row(k,v){var d=el("div");d.appendChild(el("b",null,k));d.appendChild(document.createTextNode(v));s.appendChild(d);}'
+    +   'row("받는 곳 / 받는 분",o.org);row("허용인원",o.allowed+"명");row("사용기한",o.expiresText);'
+    +   'w.appendChild(s);'
+    +   'w.appendChild(el("label",null,"초대 링크 (길게 눌러 복사)"));'
+    +   'var u=document.createElement("input");u.className="lk";u.readOnly=true;u.value=o.url;u.id="url";w.appendChild(u);'
+    +   'var a=el("div","acts");'
+    +   'var c=el("button","primary","링크 복사");c.id="copy";'
+    +   'var x=el("button",null,"닫기");x.id="close";'
+    +   'a.appendChild(c);a.appendChild(x);w.appendChild(a);'
+    +   'c.addEventListener("click",function(){try{u.focus();u.select();document.execCommand("copy");c.textContent="복사했습니다";}catch(e){c.textContent="길게 눌러 복사해 주세요";}});'
+    +   'x.addEventListener("click",function(){google.script.host.close();});'
+    + '}'
+    + '$("ok").addEventListener("click",function(){'
+    +   'if(busy){return;}'
+    +   'var org=$("org").value.trim(),al=$("allowed").value.trim(),dy=$("days").value.trim(),me=$("memo").value.trim();'
+    +   'if(!org){msg("받는 곳 / 받는 분을 입력해 주세요.");$("org").focus();return;}'
+    +   'var n=parseInt(String(al).replace(/[^0-9]/g,""),10);'
+    +   'if(!n||n<1){msg("허용인원(몇 명까지)을 숫자로 입력해 주세요.");$("allowed").focus();return;}'
+    +   'busy=true;$("ok").disabled=true;$("ok").textContent="만드는 중…";msg("");'
+    +   'google.script.run.withSuccessHandler(function(r){'
+    +     'busy=false;$("ok").disabled=false;$("ok").textContent="만들기";'
+    +     'var o=null;try{o=JSON.parse(r);}catch(e){o=null;}'
+    +     'if(!o||!o.ok){msg("만들지 못했습니다. "+((o&&o.error)||"다시 시도해 주세요."));return;}'
+    +     'show(o);'
+    +   '}).withFailureHandler(function(err){'
+    +     'busy=false;$("ok").disabled=false;$("ok").textContent="만들기";'
+    +     'msg("오류: "+((err&&err.message)||err));'
+    +   '}).createInviteFromDialog(org,al,dy,me);'
+    + '});'
+    + '$("cancel").addEventListener("click",function(){google.script.host.close();});'
+    + '</script>';
+}
+
+/* 다이얼로그에서 호출 — 만들고 결과(기관·허용인원·기한·링크)를 돌려준다 */
+function createInviteFromDialog(org, allowed, days, memo) {
+  try {
+    return JSON.stringify(createInvite_(org, allowed, days, memo));
+  } catch (e) {
+    return JSON.stringify({ ok: false, error: String((e && e.message) ? e.message : e) });
+  }
+}
+
+function createInvite_(org, allowedIn, daysIn, memo) {
+  var orgT = String(org || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (!orgT) return { ok: false, error: '받는 곳 / 받는 분을 입력해 주세요.' };
+  var n = parseInt(String(allowedIn == null ? '' : allowedIn).replace(/[^0-9]/g, ''), 10);
+  if (!n || n < 1) return { ok: false, error: '허용인원을 1 이상의 숫자로 입력해 주세요.' };
+  n = Math.min(n, 2000);
+
+  var dflt = Number(getSetting_('INVITE_DAYS') || 14) || 14;
+  var txt = String(daysIn == null ? '' : daysIn).trim();
+  var days = dflt;
+  if (!txt) days = dflt;
+  else if (/무기한|무제한|없|^0$/.test(txt)) days = 0;
+  else {
+    var d = parseInt(txt.replace(/[^0-9]/g, ''), 10);
+    days = (!d || d < 1) ? dflt : Math.min(d, 3650);
+  }
+  var expireAt = days ? new Date(new Date().getTime() + days * 86400000) : '';
+
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ensureInvites_(ss);
+  var taken = {};
+  readInvites_(sh).forEach(function (r) { taken[r.token] = 1; });
+  var token;
+  do { token = newInviteToken_(); } while (taken[token]);
+  var url = inviteUrl_(token);
+  sh.appendRow([token, orgT, 'HC', n, 0, expireAt, String(memo || '').trim().slice(0, 200),
+    new Date(), '사용중', url, '']);
+  return {
+    ok: true, org: orgT, token: token, url: url, allowed: n, days: days,
+    expiresAt: expireAt ? iso_(expireAt) : '',
+    expiresText: days ? (inviteDateText_(expireAt) + ' (' + days + '일)') : '무기한'
+  };
+}
+
+/* 다이얼로그를 띄울 수 없는 환경을 위한 예전 방식 입력 */
+function menuCreateInvitePrompt_() {
+  var ui = SpreadsheetApp.getUi();
+  var r1 = ui.prompt('초대 링크 만들기 (1/4)', '받는 곳 / 받는 분(기관명 또는 개인 이름)을 입력하세요.', ui.ButtonSet.OK_CANCEL);
+  if (r1.getSelectedButton() !== ui.Button.OK) return;
+  var r2 = ui.prompt('초대 링크 만들기 (2/4)', '허용인원(몇 명까지)을 숫자로 입력하세요.\n개인에게 보낼 때는 1을 넣으세요.', ui.ButtonSet.OK_CANCEL);
+  if (r2.getSelectedButton() !== ui.Button.OK) return;
+  var dflt = Number(getSetting_('INVITE_DAYS') || 14) || 14;
+  var r3 = ui.prompt('초대 링크 만들기 (3/4)', '사용기한을 일수로 입력하세요. 비워 두면 ' + dflt + '일, 「무기한」도 됩니다.', ui.ButtonSet.OK_CANCEL);
+  if (r3.getSelectedButton() !== ui.Button.OK) return;
+  var r4 = ui.prompt('초대 링크 만들기 (4/4)', '메모 (선택). 비워도 됩니다.', ui.ButtonSet.OK_CANCEL);
+  if (r4.getSelectedButton() !== ui.Button.OK) return;
+  var res = createInvite_(r1.getResponseText(), r2.getResponseText(), r3.getResponseText(), r4.getResponseText());
+  if (!res.ok) { ui.alert('만들지 못했습니다', res.error || '다시 시도해 주세요.', ui.ButtonSet.OK); return; }
+  ui.alert('초대 링크를 만들었습니다',
+    '받는 곳 / 받는 분: ' + res.org + '\n' +
+    '허용인원: ' + res.allowed + '명\n' +
+    '사용기한: ' + res.expiresText + '\n\n' +
+    '초대 링크:\n' + res.url + '\n\n' +
+    '이 링크를 보내신 분만 인증 코드를 받을 수 있습니다.',
+    ui.ButtonSet.OK);
+}
+
+/* ---------------- 목록 ---------------- */
+function menuListInvites() {
+  try {
+    var html = HtmlService.createHtmlOutput(inviteListHtml_()).setWidth(1000).setHeight(600);
+    SpreadsheetApp.getUi().showModalDialog(html, '초대 링크 목록');
+  } catch (e) {
+    var data = JSON.parse(inviteListJson_());
+    var lines = data.rows.map(function (r, i) {
+      return (i + 1) + ') ' + r.org + ' [' + r.state + '] · 발급 ' + r.used + '/' + r.allowed + '명 · 남은 ' + r.remaining + '명 · ' + r.expiresText;
+    });
+    SpreadsheetApp.getUi().alert('초대 링크 목록',
+      (lines.length ? lines.join('\n') : '아직 만든 초대 링크가 없습니다.') +
+      '\n\n링크는 invites 시트의 [초대링크] 열에서 복사하세요.', SpreadsheetApp.getUi().ButtonSet.OK);
+  }
+}
+
+function inviteListJson_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ensureInvites_(ss);
+  var rows = readInvites_(sh);
+  var out = [];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var ev = inviteEval_(r);
+    if (ev.used !== r.used) sh.getRange(r.row, INV.USED).setValue(ev.used);
+    if (r.status !== '중지' && (ev.state === '사용중' || ev.state === '소진') && ev.state !== r.status) {
+      sh.getRange(r.row, INV.STATUS).setValue(ev.state);
+    }
+    out.push({
+      row: r.row, org: r.org, token: r.token, url: inviteUrl_(r.token),
+      allowed: ev.allowed, used: ev.used, remaining: ev.remaining,
+      expiresText: ev.expiresText, state: (r.status === '중지') ? '중지' : ev.state,
+      kind: ev.kind, memo: r.memo
+    });
+  }
+  out.sort(function (a, b) { return b.row - a.row; });
+  return JSON.stringify({
+    ok: true, rows: out,
+    today: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd')
+  });
+}
+
+function inviteBadge_(state) {
+  var cls = 'on';
+  if (state === '소진') cls = 'full';
+  else if (state === '기한만료') cls = 'exp';
+  else if (state === '중지') cls = 'stop';
+  return '<span class="bg ' + cls + '">' + esc_(state) + '</span>';
+}
+
+function inviteListHtml_() {
+  var data = { ok: true, rows: [], today: '' };
+  try { data = JSON.parse(inviteListJson_()); } catch (e0) {}
+  var rows = data.rows || [];
+  var h = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">' + inviteDialogCss_() + '</head><body><div class="wrap">';
+  h += '<h2>초대 링크 목록</h2>';
+  h += '<p class="hint">' + rows.length + '개 · ' + esc_(data.today || '') + ' 기준 · 허용인원에 도달한 링크는 <b>소진</b>으로 새 신청을 막고, 이미 발급된 코드는 그대로 쓸 수 있습니다.</p>';
+  h += '<table><thead><tr><th>받는 곳 / 받는 분</th><th>상태</th><th>발급 / 허용</th><th>남은 인원</th><th>사용기한</th><th>메모</th><th>초대 링크</th></tr></thead><tbody>';
+  if (!rows.length) {
+    h += '<tr><td colspan="7" class="empty">아직 만든 초대 링크가 없습니다.<br>메뉴 「초대 링크 만들기…」로 만드세요.</td></tr>';
+  }
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    h += '<tr>';
+    h += '<td class="org"><b>' + esc_(r.org) + '</b><span>' + (r.kind === '개인' ? '<span class="bg p">개인</span> ' : '') + '토큰 ' + esc_(String(r.token).slice(0, 10)) + '…</span></td>';
+    h += '<td>' + inviteBadge_(r.state) + '</td>';
+    h += '<td class="n"><b>' + r.used + '</b> / ' + r.allowed + '명</td>';
+    h += '<td class="n">' + r.remaining + '명</td>';
+    h += '<td class="n">' + esc_(r.expiresText) + '</td>';
+    h += '<td>' + esc_(r.memo || '—') + '</td>';
+    h += '<td class="url"><input readonly value="' + esc_(r.url) + '" onclick="this.select()"></td>';
+    h += '</tr>';
+  }
+  h += '</tbody></table>';
+  h += '<p class="foot">· 발급 숫자는 codes 시트의 [초대토큰] 열을 그 링크로 센 값입니다(회사/기관 열로 본 것과 같습니다).<br>';
+  h += '· 인원·기한·중지는 invites 시트에서 그 행을 고른 뒤 메뉴 「선택한 초대: …」로 바꿉니다. 기존에 발급된 코드는 그대로 유지됩니다.</p>';
+  h += '<div class="closebar"><button onclick="google.script.host.close()">닫기</button></div>';
+  h += '</div></body></html>';
+  return h;
+}
+
+/* ---------------- 선택한 초대 바꾸기 ---------------- */
+function currentInviteRow_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ensureInvites_(ss);
+  if (ss.getActiveSheet().getName() !== SHEET_INVITES) return null;
+  var row = sh.getActiveRange().getRow();
+  if (row < 2) return null;
+  var list = readInvites_(sh);
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].row === row) return { sh: sh, rec: list[i] };
+  }
+  return null;
+}
+
+function needInviteRow_(title) {
+  var ui = SpreadsheetApp.getUi();
+  var ctx = currentInviteRow_();
+  if (ctx) return ctx;
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  ss.setActiveSheet(ensureInvites_(ss));
+  ui.alert(title, 'invites 시트를 열었습니다.\n바꿀 초대 링크의 행(2행부터)을 먼저 클릭한 뒤 메뉴를 다시 실행해 주세요.', ui.ButtonSet.OK);
+  return null;
+}
+
+function menuInviteAllowed() {
+  var ui = SpreadsheetApp.getUi();
+  var ctx = needInviteRow_('허용인원 변경');
+  if (!ctx) return;
+  var rec = ctx.rec, ev = inviteEval_(rec);
+  var r = ui.prompt('허용인원 변경',
+    rec.org + '\n지금 허용 ' + rec.allowed + '명 · 발급 ' + ev.used + '명\n\n새 허용인원(몇 명까지)을 숫자로 입력하세요. (1~2000)\n줄여도 이미 발급된 코드는 그대로 쓸 수 있습니다.',
+    ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  var n = parseInt(String(r.getResponseText()).replace(/[^0-9]/g, ''), 10);
+  if (!n || n < 1) { ui.alert('허용인원을 1 이상의 숫자로 입력해 주세요.'); return; }
+  n = Math.min(n, 2000);
+  ctx.sh.getRange(rec.row, INV.ALLOWED).setValue(n);
+  var st = (ev.used >= n) ? '소진' : (rec.status === '중지' ? '중지' : '사용중');
+  ctx.sh.getRange(rec.row, INV.STATUS).setValue(st);
+  ui.alert('허용인원 변경',
+    rec.org + ' · 허용 ' + n + '명 / 발급 ' + ev.used + '명 → 남은 ' + Math.max(n - ev.used, 0) + '명\n상태: ' + st, ui.ButtonSet.OK);
+}
+
+function menuInviteExpire() {
+  var ui = SpreadsheetApp.getUi();
+  var ctx = needInviteRow_('사용기한 변경');
+  if (!ctx) return;
+  var rec = ctx.rec, ev = inviteEval_(rec);
+  var r = ui.prompt('사용기한 변경',
+    rec.org + '\n지금 기한: ' + ev.expiresText + ' · 발급 ' + ev.used + '/' + rec.allowed + '명\n\n' +
+    '· 숫자만 (예: 7): 오늘부터 그 일수\n' +
+    '· +30 처럼: 지금 기한에서 그만큼 더\n' +
+    '· 0 또는 「무기한」: 기한 없음\n\n' +
+    '기한이 지나면 새 코드 발급만 막고, 이미 발급된 코드는 계속 쓸 수 있습니다.',
+    ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  var raw = String(r.getResponseText()).trim();
+  var now = new Date();
+  if (/무기한|무제한|^0$|없/.test(raw)) {
+    ctx.sh.getRange(rec.row, INV.EXPIRE).setValue('');
+  } else if (raw.charAt(0) === '+') {
+    var add = parseInt(raw.replace(/[^0-9]/g, ''), 10);
+    if (!add) { ui.alert('숫자를 확인해 주세요. 예: +30'); return; }
+    var cur = rec.expireAt ? new Date(rec.expireAt) : null;
+    var from = (cur && isFinite(cur.getTime()) && cur.getTime() > now.getTime()) ? cur : now;
+    ctx.sh.getRange(rec.row, INV.EXPIRE).setValue(new Date(from.getTime() + add * 86400000));
+  } else {
+    var d = parseInt(raw.replace(/[^0-9]/g, ''), 10);
+    if (!d || d < 1) { ui.alert('숫자를 확인해 주세요. 예: 14'); return; }
+    ctx.sh.getRange(rec.row, INV.EXPIRE).setValue(new Date(now.getTime() + Math.min(d, 3650) * 86400000));
+  }
+  var rec2 = null;
+  var list = readInvites_(ctx.sh);
+  for (var i = 0; i < list.length; i++) if (list[i].row === rec.row) rec2 = list[i];
+  if (rec2 && rec2.status !== '중지') {
+    var ev2 = inviteEval_(rec2);
+    ctx.sh.getRange(rec.row, INV.STATUS).setValue((rec2.allowed > 0 && ev2.used >= rec2.allowed) ? '소진' : '사용중');
+  }
+  var ev3 = rec2 ? inviteEval_(rec2) : ev;
+  ui.alert('사용기한 변경', rec.org + '\n새 기한: ' + ev3.expiresText + '\n상태: ' + ev3.state, ui.ButtonSet.OK);
+}
+
+function menuInviteToggle() {
+  var ui = SpreadsheetApp.getUi();
+  var ctx = needInviteRow_('사용중지 / 재개');
+  if (!ctx) return;
+  var rec = ctx.rec, ev = inviteEval_(rec);
+  if (rec.status === '중지') {
+    var back = (rec.allowed > 0 && ev.used >= rec.allowed) ? '소진' : '사용중';
+    ctx.sh.getRange(rec.row, INV.STATUS).setValue(back);
+    ui.alert('초대 재개', rec.org + '\n상태: ' + back + '\n이제 이 링크로 다시 코드를 받을 수 있습니다.', ui.ButtonSet.OK);
+    return;
+  }
+  var res = ui.alert('초대 사용중지',
+    rec.org + '\n지금 상태: ' + ev.state + ' · 발급 ' + ev.used + '/' + rec.allowed + '명\n\n' +
+    '이 링크를 중지할까요?\n중지해도 이미 발급된 코드는 그대로 쓸 수 있고, 새 신청만 막힙니다.',
+    ui.ButtonSet.OK_CANCEL);
+  if (res !== ui.Button.OK) return;
+  ctx.sh.getRange(rec.row, INV.STATUS).setValue('중지');
+  ui.alert('사용중지', rec.org + ' 링크를 중지했습니다.\n다시 열려면 같은 메뉴를 한 번 더 실행하세요.', ui.ButtonSet.OK);
+}
+
+function menuOpenInvites() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  ss.setActiveSheet(ensureInvites_(ss));
+}
+
+/* ---------------- 선택한 행 코드 재발송 ---------------- */
+function resendCountToday_(sh, row) {
+  var v = String(sh.getRange(row, COL.RESEND).getValue() || '');
+  var today = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd');
+  if (v.indexOf(today) !== 0) return 0;
+  var m = v.match(/(\d+)\s*회/);
+  return m ? parseInt(m[1], 10) : 1;
+}
+
+function menuResendCodes() {
+  var ui = SpreadsheetApp.getUi();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ensureCodes_(ss);
+  if (ss.getActiveSheet().getName() !== SHEET_CODES) {
+    ss.setActiveSheet(sh);
+    ui.alert('코드 재발송', 'codes 시트를 열었습니다.\n재발송할 행(2행부터)을 선택한 뒤 메뉴를 다시 실행해 주세요.', ui.ButtonSet.OK);
+    return;
+  }
+  var range = sh.getActiveRange();
+  var last = sh.getLastRow();
+  var r1 = Math.max(range.getRow(), 2);
+  var r2 = Math.min(range.getRow() + range.getNumRows() - 1, last);
+  if (r2 < r1) { ui.alert('코드 재발송', 'codes 시트에서 재발송할 행을 먼저 선택해 주세요.', ui.ButtonSet.OK); return; }
+
+  var byRow = {};
+  readCodesLite_(sh).forEach(function (r) { byRow[r.row] = r; });
+
+  var targets = [], skipped = [];
+  for (var r = r1; r <= r2; r++) {
+    var rec = byRow[r];
+    if (!rec || !rec.code) continue;
+    var label = (rec.name || rec.code) + (rec.org ? '(' + rec.org + ')' : '');
+    if (rec.status === '완료') { skipped.push(label + ' · 완료된 건'); continue; }
+    if (rec.status === '중지') { skipped.push(label + ' · 중지된 건'); continue; }
+    if (!validEmail_(rec.email)) { skipped.push(label + ' · 이메일 없음'); continue; }
+    var n = resendCountToday_(sh, r);
+    if (n >= 3) { skipped.push(label + ' · 오늘 3회 발송함'); continue; }
+    targets.push({ row: r, rec: rec, n: n });
+  }
+
+  if (!targets.length) {
+    ui.alert('코드 재발송',
+      '재발송할 행이 없습니다.' + (skipped.length ? '\n\n제외된 행:\n· ' + skipped.slice(0, 10).join('\n· ') : ''),
+      ui.ButtonSet.OK);
+    return;
+  }
+
+  var quota = MailApp.getRemainingDailyQuota();
+  if (quota < targets.length) {
+    ui.alert('발송 한도 부족',
+      '대상 ' + targets.length + '건 · 오늘 남은 한도 ' + quota + '통\n한도가 모자라 시작하지 않았습니다.', ui.ButtonSet.OK);
+    return;
+  }
+
+  var sample = targets.slice(0, 3).map(function (t) { return t.rec.email; }).join(', ');
+  var res = ui.alert('코드 재발송',
+    '선택한 ' + (r2 - r1 + 1) + '행 중 ' + targets.length + '건을 재발송합니다.\n예: ' + sample + (targets.length > 3 ? ' 외' : '') +
+    '\n오늘 남은 한도: ' + quota + '통' +
+    (skipped.length ? '\n\n제외: ' + skipped.slice(0, 5).join(', ') + (skipped.length > 5 ? ' 외' : '') : '') +
+    '\n\n진행할까요?',
+    ui.ButtonSet.OK_CANCEL);
+  if (res !== ui.Button.OK) return;
+
+  var tz = Session.getScriptTimeZone();
+  var ok = 0, fail = 0, failNotes = [];
+  for (var k = 0; k < targets.length; k++) {
+    var tg = targets[k];
+    try {
+      sendGuideMail_(tg.rec.name, tg.rec.org, tg.rec.code, tg.rec.email);
+      var n2 = tg.n + 1;
+      var stamp = Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd HH:mm');
+      sh.getRange(tg.row, COL.MAIL_SENT).setValue('재발송 (' + stamp + ')');
+      sh.getRange(tg.row, COL.RESEND).setValue(Utilities.formatDate(new Date(), tz, 'yyyy-MM-dd') + ' ' +
+        Utilities.formatDate(new Date(), tz, 'HH:mm') + ' · ' + n2 + '회');
+      ok++;
+    } catch (e) {
+      var msg = String((e && e.message) ? e.message : e).slice(0, 200);
+      sh.getRange(tg.row, COL.MAIL_SENT).setValue('실패: ' + msg);
+      fail++;
+      if (failNotes.length < 5) failNotes.push(tg.rec.email + ' (' + msg.slice(0, 60) + ')');
+    }
+    if (k < targets.length - 1) Utilities.sleep(600);
+  }
+  ui.alert('코드 재발송',
+    '성공 ' + ok + '건, 실패 ' + fail + '건' +
+    (fail ? '\n\n실패: ' + failNotes.join(' · ') + '\n[메일발송] 열의 「실패: 사유」를 확인하세요.' : '') +
+    '\n\n같은 코드는 하루 3회까지 재발송할 수 있습니다.',
+    ui.ButtonSet.OK);
+}
+
+/* ============================================================
+   담당자용 진행 현황 링크 (dashboards)
+   ============================================================ */
+function menuCreateDashboard() {
+  var ui = SpreadsheetApp.getUi();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var invites = readInvites_(ensureInvites_(ss));
+  var orgs = [];
+  invites.forEach(function (r) {
+    if (Number(r.allowed) === 1) return;
+    if (r.org && orgs.indexOf(r.org) < 0) orgs.push(r.org);
+  });
+
+  var r1 = ui.prompt('담당자 현황 링크 만들기 (1/3)',
+    '받는 곳(기관명)을 입력하세요.' + (orgs.length ? '\n(지금 만든 기관 초대: ' + orgs.slice(0, 6).join(', ') + (orgs.length > 6 ? ' 외' : '') + ')' : '') +
+    '\n\n같은 기관명의 초대 링크로 발급된 응시자가 한 화면에 모입니다.',
+    ui.ButtonSet.OK_CANCEL);
+  if (r1.getSelectedButton() !== ui.Button.OK) return;
+  var org = String(r1.getResponseText()).replace(/\s+/g, ' ').trim();
+  if (!org) { ui.alert('받는 곳(기관명)을 입력해 주세요.'); return; }
+
+  var r2 = ui.prompt('담당자 현황 링크 만들기 (2/3)',
+    '담당자 이름을 입력하세요. (선택 · 비워도 됩니다)', ui.ButtonSet.OK_CANCEL);
+  if (r2.getSelectedButton() !== ui.Button.OK) return;
+  var manager = String(r2.getResponseText()).trim();
+
+  var r3 = ui.prompt('담당자 현황 링크 만들기 (3/3)',
+    '담당자 이메일(또는 연락처)을 입력하세요. (선택)\n이메일을 적어 두면 안내문을 바로 보내실 수 있습니다. 실제 발송은 지현님이 확인하신 뒤에 하세요.',
+    ui.ButtonSet.OK_CANCEL);
+  if (r3.getSelectedButton() !== ui.Button.OK) return;
+  var contact = String(r3.getResponseText()).trim();
+
+  var res = createDashboard_(org, manager, contact, '');
+  if (!res.ok) { ui.alert('만들지 못했습니다', res.error || '', ui.ButtonSet.OK); return; }
+
+  var matched = invites.filter(function (r) { return r.org === org && Number(r.allowed) !== 1; });
+  ui.alert('담당자 현황 링크를 만들었습니다',
+    '받는 곳: ' + res.org + '\n' +
+    '담당자: ' + (manager || '—') + (contact ? ' · ' + contact : '') + '\n' +
+    '묶이는 초대 링크: ' + matched.length + '개\n\n' +
+    '현황 링크 (담당자에게만 보내세요):\n' + res.url + '\n\n' +
+    '· 이 링크에는 이름·이메일·진행 상태만 보이고 점수·리포트는 보이지 않습니다.\n' +
+    '· 담당자가 「저도 진단해 보기」로 본인 응시도 할 수 있습니다(허용인원 제외).',
+    ui.ButtonSet.OK);
+}
+
+function createDashboard_(org, manager, contact, memo) {
+  var orgT = String(org || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (!orgT) return { ok: false, error: '받는 곳(기관명)을 입력해 주세요.' };
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ensureDashboards_(ss);
+  var taken = {};
+  readDashboards_(sh).forEach(function (r) { taken[r.token] = 1; });
+  var token;
+  do { token = newInviteToken_(); } while (taken[token]);
+  var url = dashUrl_(token);
+  sh.appendRow([token, orgT, String(manager || '').trim().slice(0, 60), String(contact || '').trim().slice(0, 120),
+    new Date(), '사용중', String(memo || '').trim().slice(0, 200)]);
+  return { ok: true, org: orgT, token: token, url: url };
+}
+
+function dashListJson_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ensureDashboards_(ss);
+  var rows = readDashboards_(sh);
+  var out = rows.map(function (r) {
+    return {
+      row: r.row, org: r.org, manager: r.manager, contact: r.contact,
+      url: dashUrl_(r.token), status: r.status || '사용중'
+    };
+  });
+  out.sort(function (a, b) { return b.row - a.row; });
+  return JSON.stringify({ ok: true, rows: out });
+}
+
+function menuListDashboards() {
+  var html = HtmlService.createHtmlOutput(dashListHtml_()).setWidth(900).setHeight(560);
+  SpreadsheetApp.getUi().showModalDialog(html, '담당자 현황 링크');
+}
+
+function dashListHtml_() {
+  var data = { ok: true, rows: [] };
+  try { data = JSON.parse(dashListJson_()); } catch (e) {}
+  var rows = data.rows || [];
+  var h = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">' + inviteDialogCss_() + '</head><body><div class="wrap">';
+  h += '<h2>담당자 현황 링크</h2>';
+  h += '<p class="hint">담당자에게 보내는 링크입니다. 이름·이메일·진행 상태만 보이고 <b>점수·리포트·응답은 보이지 않습니다.</b> 초대 링크와는 별개 주소입니다.</p>';
+  h += '<table><thead><tr><th>받는 곳</th><th>담당자</th><th>연락처</th><th>상태</th><th>현황 링크</th></tr></thead><tbody>';
+  if (!rows.length) h += '<tr><td colspan="5" class="empty">아직 만든 현황 링크가 없습니다.<br>메뉴 「담당자 현황 링크 만들기…」로 만드세요.</td></tr>';
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    h += '<tr><td class="org"><b>' + esc_(r.org) + '</b></td>';
+    h += '<td>' + esc_(r.manager || '—') + '</td>';
+    h += '<td>' + esc_(r.contact || '—') + '</td>';
+    h += '<td>' + inviteBadge_(r.status === '중지' ? '중지' : '사용중') + '</td>';
+    h += '<td class="url"><input readonly value="' + esc_(r.url) + '" onclick="this.select()"></td></tr>';
+  }
+  h += '</tbody></table>';
+  h += '<p class="foot">· 사용을 중지하려면 dashboards 시트에서 그 행을 고른 뒤 메뉴 「선택한 현황: 사용중지 / 재개」를 실행하세요.</p>';
+  h += '<div class="closebar"><button onclick="google.script.host.close()">닫기</button></div>';
+  h += '</div></body></html>';
+  return h;
+}
+
+function currentDashRow_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ensureDashboards_(ss);
+  if (ss.getActiveSheet().getName() !== SHEET_DASHBOARDS) return null;
+  var row = sh.getActiveRange().getRow();
+  if (row < 2) return null;
+  var list = readDashboards_(sh);
+  for (var i = 0; i < list.length; i++) if (list[i].row === row) return { sh: sh, rec: list[i] };
+  return null;
+}
+
+function needDashRow_(title) {
+  var ui = SpreadsheetApp.getUi();
+  var ctx = currentDashRow_();
+  if (ctx) return ctx;
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  ss.setActiveSheet(ensureDashboards_(ss));
+  ui.alert(title, 'dashboards 시트를 열었습니다.\n바꿀 현황 링크의 행(2행부터)을 먼저 클릭한 뒤 메뉴를 다시 실행해 주세요.', ui.ButtonSet.OK);
+  return null;
+}
+
+function menuToggleDashboard() {
+  var ui = SpreadsheetApp.getUi();
+  var ctx = needDashRow_('현황 링크 사용중지 / 재개');
+  if (!ctx) return;
+  var rec = ctx.rec;
+  if (rec.status === '중지') {
+    ctx.sh.getRange(rec.row, DASH.STATUS).setValue('사용중');
+    ui.alert('현황 링크 재개', rec.org + '\n상태: 사용중\n이제 담당자가 다시 열 수 있습니다.', ui.ButtonSet.OK);
+    return;
+  }
+  var res = ui.alert('현황 링크 사용중지',
+    rec.org + (rec.manager ? ' · ' + rec.manager : '') + '\n\n이 현황 링크를 중지할까요?\n담당자가 더 이상 진행 현황을 볼 수 없습니다. (응시자 코드·초대 링크는 그대로)',
+    ui.ButtonSet.OK_CANCEL);
+  if (res !== ui.Button.OK) return;
+  ctx.sh.getRange(rec.row, DASH.STATUS).setValue('중지');
+  ui.alert('사용중지', rec.org + ' 현황 링크를 중지했습니다.', ui.ButtonSet.OK);
+}
+
+/* 담당자에게 보낼 안내문 — 보내지는 않고 문안만 보여 준다 */
+function dashboardNoticeText_(rec) {
+  var links = readInvites_(ensureInvites_(SpreadsheetApp.getActiveSpreadsheet())).filter(function (r) {
+    return r.org === rec.org && Number(r.allowed) !== 1;
+  });
+  var lines = [];
+  lines.push('안녕하세요, ' + (rec.manager || '담당자') + '님.');
+  lines.push('휴먼코칭앤컨설팅(주) 이지현입니다.');
+  lines.push('');
+  lines.push(rec.org + ' U-ACE 생애설계 진단(다시, 에이스)을 아래 링크로 진행해 주세요.');
+  lines.push('');
+  if (links.length) {
+    for (var i = 0; i < links.length; i++) {
+      var ev = inviteEval_(links[i]);
+      lines.push('■ 응시자용 초대 링크 (' + links[i].org + ' · 허용 ' + links[i].allowed + '명 · ' + ev.expiresText + ')');
+      lines.push(inviteUrl_(links[i].token));
+      lines.push('');
+    }
+  } else {
+    lines.push('■ 응시자용 초대 링크');
+    lines.push('(아직 이 기관명으로 만든 초대 링크가 없습니다. 초대 링크를 먼저 만들어 주세요.)');
+    lines.push('');
+  }
+  lines.push('응시자는 링크를 열고 이름·이메일·휴대폰을 입력하고 동의하면, 인증 코드를 메일로 받아 바로 시작합니다.(약 15분, 중간 저장 가능)');
+  lines.push('');
+  lines.push('■ 담당자 현황 링크');
+  lines.push(dashUrl_(rec.token));
+  lines.push('누가 했는지·안 했는지와 진행 상태만 보실 수 있고, 개인 점수·결과는 보이지 않습니다.');
+  lines.push('');
+  lines.push('■ 유의 사항');
+  lines.push('· 위 링크는 외부에 공개하지 마세요.');
+  lines.push('· 인원이 차거나 기한이 지나면 저에게 연락 주시면 늘려 드립니다.');
+  lines.push('· 담당자님도 현황 화면의 「저도 진단해 보기」로 직접 받아 보실 수 있습니다.');
+  lines.push('');
+  lines.push('문의: jeehyunlee@humancnc.com · 휴먼코칭앤컨설팅(주) 이지현');
+  return lines.join('\n');
+}
+
+function menuDashboardNotice() {
+  var ctx = needDashRow_('담당자 안내문');
+  if (!ctx) return;
+  var txt = dashboardNoticeText_(ctx.rec);
+  var html = '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">' + inviteDialogCss_() + '</head><body><div class="wrap">'
+    + '<h2>담당자 안내문 (문안)</h2>'
+    + '<p class="hint">아래 문안을 그대로 복사해 담당자에게 보내세요. <b>자동 발송은 하지 않습니다</b> — 보내기 전에 지현님이 확인하세요.</p>'
+    + '<textarea readonly style="width:100%;height:360px;border:1px solid #DDE1E6;border-radius:8px;padding:10px;font-family:inherit;font-size:12.5px;line-height:1.7;color:#25262B">' + esc_(txt) + '</textarea>'
+    + '<div class="closebar"><button onclick="google.script.host.close()">닫기</button></div>'
+    + '</div></body></html>';
+  SpreadsheetApp.getUi().showModalDialog(HtmlService.createHtmlOutput(html).setWidth(640).setHeight(560), '담당자 안내문');
+}
+
+function menuOpenDashboards() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  ss.setActiveSheet(ensureDashboards_(ss));
+}
+
 function menuHelp() {
   var ui = SpreadsheetApp.getUi();
   ui.alert('U-ACE 생애설계 진단 관리 · 사용 안내',
-    '1) 코드 일괄 발급…\n   회사/기관명·인원수·접두어를 넣으면 codes 시트에 HC-XXXX-XXXX 코드가 생깁니다.\n\n' +
-    '2) 명단에 코드 채우기\n   이름·이메일·연락처를 붙여넣은 시트에서 실행하면 빈 코드 칸을 자동으로 채웁니다.\n\n' +
-    '3) 응답자는 웹앱 첫 화면에서 코드를 입력합니다.\n   영역이 끝날 때마다 자동 저장되어 다른 기기에서 이어서 할 수 있습니다.\n\n' +
-    '4) 최종 제출 시 완료시각과 열람만료일(기본 7일)이 기록되고, [관리자링크]로 언제든 리포트를 열 수 있습니다.\n\n' +
-    '5) 열람 기간은 설정 시트의 EXPIRE_DAYS로 전체 기본값을, [완료 건 열람 기간 연장…]으로 건별 값을 바꿉니다.\n\n' +
-    '6) 안내 이메일\n   먼저 [테스트 이메일 1통 보내기…]로 내 메일함에서 모습을 확인한 뒤 [안내 이메일 일괄 발송…]을 실행합니다.\n' +
-    '   대상은 상태 「미사용」·이메일 있음·[메일발송] 비어 있음(또는 「실패」)인 행입니다.\n' +
-    '   성공하면 [메일발송]에 발송시각이, 실패하면 「실패: 사유」가 적힙니다.\n' +
-    '   보낸 뒤 0.6초 간격으로 천천히 발송하며, 웹앱 재배포는 필요 없습니다.',
+    '1) 초대 링크 만들기… (권장)\n   받는 곳/받는 분 + 허용인원 + 기한(기본 14일)을 넣으면 ?invite= 링크가 생깁니다.\n   그 링크로 들어온 사람이 이름·이메일·휴대폰을 남기면 코드가 그 자리에서 만들어져 메일로 가고, 지현님께도 알림 메일이 옵니다.\n   개인에게 보낼 때는 이름 + 허용 1명.\n\n' +
+    '2) 초대 링크 목록 / 선택한 초대: 허용인원·기한·중지\n   invites 시트에서 행을 고른 뒤 메뉴를 실행합니다. 이미 발급된 코드는 건드리지 않습니다.\n   허용인원이 차면 [소진], 기한이 지나면 [기한만료]로 표시되고 새 신청만 막힙니다.\n\n' +
+    '3) 담당자 현황 링크 만들기…\n   기관명을 넣으면 ?dash= 링크가 생깁니다. 담당자는 이름·이메일·진행 상태만 보고 점수·리포트는 보지 못합니다.\n   담당자가 「저도 진단해 보기」로 본인 응시도 할 수 있습니다(허용인원 제외).\n\n' +
+    '4) 코드를 잃어버렸을 때\n   같은 이메일로 다시 신청하면 기존 미사용 코드를 재안내합니다.\n   codes 시트에서 행을 골라 [선택한 행 코드 재발송]을 실행하면 [재발송] 열에 시각·횟수가 적힙니다(하루 3회까지).\n\n' +
+    '5) 코드 일괄 발급 / 명단에 코드 채우기 / 안내 이메일 일괄 발송\n   예전 방식도 그대로 쓸 수 있습니다(명단을 미리 아는 교육·행사에 편합니다).\n\n' +
+    '6) 알림\n   settings 시트의 알림수신(기본 jhlee@huntech.biz)과 알림방식(건마다 / 하루요약 / 끄기)을 따릅니다.\n   하루요약은 다음 발급 때 이전 건을 묶어 보내거나, [발급 알림 요약 지금 보내기]로 바로 보냅니다.\n\n' +
+    '7) 열람 기간\n   완료 후 기본 7일(EXPIRE_DAYS). [완료 건 열람 기간 연장…]으로 건별 변경, [관리자링크]로 언제든 리포트를 엽니다(지현님 전용).',
     ui.ButtonSet.OK);
 }
