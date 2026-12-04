@@ -17,9 +17,25 @@
   - (2026-12-03 컬러 통일 v14) 인증 화면 `preview_auth_v14.png` · 모바일 `preview_auth_v14_mobile.png` · 시작 화면 `preview_intro_v14.png` · 설문 시작 `preview_survey_v14_start.png` · 설문 진행 `preview_survey_v14_progress.png` · 모바일 `preview_survey_v14_progress_mobile.png` — 앱 화면에 남아 있던 형광 라임을 회사 공식 딥퍼플·차콜로 통일
   - (2026-12-04 초대 링크 v16) **신청자 화면** 초대 첫 화면 `preview_invite_v16_mobile.png`(390px) · `preview_invite_v16.png`(1280px) · 코드 발송 안내 `preview_invite_sent_v16_mobile.png` · 소진·만료 안내 `preview_invite_error_v16.png` · 받는 메일 예시 `preview_invite_mail_v16.png`
   - (2026-12-04 담당자 v16) 현황 화면 `preview_dash_v16.png`(1280px, 표) · `preview_dash_v16_mobile.png`(390px, 카드) · 시트 메뉴 `preview_sheet_create_v16.png` · `preview_sheet_create_done_v16.png` · `preview_sheet_list_v16.png` · `preview_sheet_dash_v16.png`
-  - 화면 확인용 목 데모: `preview_invite_demo.html?invite=demo` · `?invite=full` · `?invite=exp` · `?dash=demo` (서버 없이 화면만; `&w=390`/`&w=1280`으로 폭 고정)
+  - (2026-12-04 v17) 15쪽 PDF `preview_report_v17_full.pdf` · 생성 중 화면 `preview_loading_v17.png` — 문항·채점·해석을 서버로 옮긴 뒤에도 리포트 출력은 v16과 100% 동일합니다
+  - ~~화면 확인용 목 데모(`preview_invite_demo.html`)~~ — 앱 전체 로직이 들어 있어 v17에서 저장소에서 제거했습니다(서버 은닉 목적).
   - (2026-12-04 명칭 변경 v15) 인증 화면 `preview_auth_v15.png` · 모바일 `preview_auth_v15_mobile.png` · 시작 화면 `preview_intro_v15.png` · 15쪽 PDF `preview_report_v15_full.pdf` · 표지 `preview_report_v15_p01_cover.png` · 안내 `preview_report_v15_p02_guide.png` · 6개 핵심 영역 `preview_report_v15_p03_areas.png` · 종합 `preview_report_v15_p05_summary.png` · 6개 영역 결과 `preview_report_v15_p08_domains.png` · 우선순위 `preview_report_v15_p09_priority.png` · 영역 상세 `preview_report_v15_p10_detail.png` · QR `preview_report_v15_p13_qr.png` · 실천 계획 `preview_report_v15_p15_plan.png` — 「정년퇴직 준비도 진단」을 **U-ACE 생애설계 진단 · 다시, 에이스**로 바꾸고 샘플 응답의 2순위를 귀촌에서 프리랜서·컨설팅·강의로 교체
   - (이전 버전 참고) `preview_report_v8_full.pdf`, `preview_report_v8_p05_summary.png`
+
+## v17 (2026-12-04) — 문항·채점 로직을 서버로 옮김
+
+브라우저 개발자도구(F12)로 구조·로직이 보이던 문제를 줄이기 위해, **문항·채점·해석·유형 판정·행동계획을 Apps Script 안으로 옮겼습니다.**
+
+| 무엇 | v16 | v17 |
+| --- | --- | --- |
+| 75문항(기본·진로·48문항) 텍스트 | `index.html`에 평문 | 인증(`verify`)·발급(`issue`)을 통과한 사람에게만 서버가 전송 |
+| 채점 가중치·계산식·유형 판정 | `index.html`의 `computeResult()` | 서버 `rrCompute_()` — 웹앱에는 없음 |
+| 6개 영역 해석 문구·실천 제안(`tip`) | `index.html` | 서버 — 제출 결과에만 담겨 전송 |
+| `?demo=1` 샘플 리포트 | 열림 | **차단** (인증 화면으로) |
+| 제출 | 화면에서 즉시 채점 | 서버로 전송 → 채점·해석 조합 → 결과 객체 수신 (2~3초 "리포트를 생성하고 있습니다…") |
+| 우클릭·드래그 복사 | 기본 | 설문·리포트 화면에서 차단(입력창은 정상 입력) |
+
+**배포 순서(중요)** — ① `collector-apps-script.gs` 전체를 Apps Script에 붙여넣고 저장 → ② 배포 → 배포 관리 → 수정 → **새 버전** → ③ 그다음 `index.html`을 올립니다. 순서를 바꾸면 인증 후 문항을 받지 못합니다.
 
 ## 당일 사용 순서 (강의·교육 현장 — 2026-12-17 롯데정밀화학 예시)
 
@@ -121,7 +137,7 @@ var APPS_SCRIPT_URL = '';   // ← 여기에 .../exec 주소
 
 ### 5) 개발용 미리보기
 
-- `index.html?demo=1` — 샘플 응답으로 15쪽 리포트만 미리 봅니다(저장·인증 없음). 문항 수정·설정 버튼은 열리지 않습니다.
+- ~~`index.html?demo=1`~~ — v17에서 **차단**했습니다. 주소에 붙여도 인증 화면으로 돌아가며, 초대 링크(`?invite=`)나 발급된 인증 코드로만 들어갈 수 있습니다.
 - `index.html?setup=1` — 인증 서버(`APPS_SCRIPT_URL`)가 비어 있을 때 관리자용 안내를 인증 화면 아래에 보여 줍니다(응답자 화면에는 나오지 않습니다).
 - 일반 주소에는 샘플 버튼이 없습니다.
 
@@ -237,10 +253,11 @@ var APPS_SCRIPT_URL = '';   // ← 여기에 .../exec 주소
 천천히(15초에 한 바퀴) 돌아가게 했습니다. 막대기와 하늘은 사진 그대로 멈춰 있어
 바람개비만 바람에 도는 것처럼 보입니다(`prefers-reduced-motion`에서는 정지).
 
-## 해석 개인화 (토큰 0원 · 순수 JS)
+## 해석 개인화 (토큰 0원 · 서버 계산)
 
 - 6대 영역 × 4구간(80+/60~79/40~59/40미만)마다 기본 해석과 편차형 해석 두 가지를 두고, 그 영역 8문항의 점수 폭(최고−최저)이 3점 이상이면 편차형을 고릅니다.
 - "왜 지금인가"는 영역별 한 줄 근거 + 중요도×준비도 네 칸(A/B/C/D) 상황 문장 + 퇴직 예정 시기별 시급성 문장을 조합해 만듭니다. 응답마다 문장이 달라지고, 외부 API는 쓰지 않습니다.
+- **v17부터 이 계산은 모두 Apps Script(`collector-apps-script.gs`) 안에서 합니다.** 웹앱은 결과 문장을 받아 그리기만 합니다.
 
 ## 구성
 
@@ -267,14 +284,12 @@ var APPS_SCRIPT_URL = '';   // ← 여기에 .../exec 주소
 
 - Q12에서 **「일할 계획 없음」** → Q13~Q15(일 계획)를 건너뛰고 Q16으로 이동
 
-### 채점 (설문지 v1 「채점 및 해석 가이드」 기준)
+### 채점 (v17부터 서버 전용)
 
-- 영역 점수 = (8문항 합계 − 8) ÷ 32 × 100 (0~100)
-- 종합 준비도 = 6개 영역 환산 점수의 평균
-- 해석 구간: 80점 이상 잘 준비됨 / 60~79 보통 / 40~59 보완 필요 / 40점 미만 우선 관리 (잠정)
-- 중요도 × 준비도 매트릭스: Q24 70점 이상 = 중요도 높음, 환산 60점 이상 = 준비도 높음
-- Q24는 1~100점으로 받고, 예전 1~5점 저장값은 불러올 때 ×20으로 보정합니다(`normalizeImp`, `impScale` 플래그).
-  - A 우선 개선(중요↑·준비↓) / B 강점 유지(중요↑·준비↑) / C 인식 전환(중요↓·준비↓) / D 현상 유지(중요↓·준비↑)
+- 채점식·해석 구간·유형 판정·문항별 실천 제안은 **`collector-apps-script.gs` 안에만** 있습니다. `index.html`에는 없습니다.
+- 영역 준비도는 8문항(5점 척도)을 0~100점으로 환산하고, 종합 준비도는 6개 영역의 평균입니다(계산식은 스크립트 참고).
+- 중요도는 Q24에서 1~100점으로 받습니다(예전 1~5점 저장값은 불러올 때 ×20 보정, `normalizeImp`·`impScale`).
+- 웹앱은 제출(`action:'submit'`) 때 응답만 보내고, 서버가 채점해 돌려준 **완성된 결과 객체**만 그립니다.
 
 ## 리포트 15쪽
 
@@ -293,19 +308,17 @@ var APPS_SCRIPT_URL = '';   // ← 여기에 .../exec 주소
 
 인쇄는 A4·여백 16mm/14mm, 본문 11.5pt 이상·보조 문구 9pt 이상, 쪽 높이 267mm 이내로 검증했습니다(15쪽, 넘침 0, 9pt 미만 0건). PDF 파일명은 `YYYY-MM-DD_이름_U-ACE생애설계진단_결과`이며 날짜는 **완료일**입니다.
 
-## 문항별 키워드 · 영역별 해석
+## 문항별 키워드 · 영역별 해석 (v17: 서버로 이동)
 
-- `ITEM_KW`: 48문항 각각의 6~10자 키워드(막대 그래프 라벨)
-- `AREA_INFO`: 6대 영역별 지원 창구 한 줄(핵심 제도 · 공식 사이트·연락처)
-- `INTERP`: 영역별 해석 문장. 점수 구간(`hi`/`mid`/`low`/`bot`)과 `why`(왜 지금인가)로 나누어, 지금 상태가 무엇을 뜻하는지·놓치기 쉬운 지점·50대 후반에 왜 중요한지를 적었습니다.
-- `SITES`: 13~14쪽 추천 사이트 카드. 2026년 12월 직접 접속해 확인한 공식 사이트만 수록합니다.
+- 48문항 텍스트·문항별 키워드(`RR_ITEM_KW`)·실천 제안·연계 기관·`INTERP`(영역별 해석)는 **`collector-apps-script.gs`** 의 `RR_*` 블록에 있습니다.
+  - 인증을 통과하면 `rrSurvey_()`가 **문항 텍스트만** 내려주고, 제출하면 `rrCompute_()`가 해석·키워드·실천 제안까지 담은 결과를 만듭니다.
+- `AREA_INFO`(영역별 지원 창구 한 줄)와 `SITES`(13~14쪽 추천 사이트 카드)는 공개 정보라 웹앱에 그대로 둡니다. `SITES`는 2026년 12월 직접 접속해 확인한 공식 사이트만 수록합니다.
 
 ## 파일
 
 ```
 index.html                        앱 본체 (인증 코드 + 설문 + 채점 + 15쪽 리포트)
 collector-apps-script.gs          인증 코드·초대 링크·현황·알림·중간 저장·7일 열람 (Google Apps Script)
-preview_invite_demo.html          화면 확인용 목(서버 없이 초대·현황 화면 미리보기)
 담당자용_안내문.md                기관 담당자에게 보낼 안내문 초안(복사용)
 pinwheel-hero.jpg                 첫 페이지 바람개비 히어로 이미지
 pin-wheel-head.webp/.png          사진 위에서 실제로 회전하는 바람개비 날개
@@ -340,4 +353,5 @@ Apps Script를 대신하는 목 서버로 `index.html`의 `APPS_SCRIPT_URL`만 �
 
 - Apps Script는 `application/json` POST에 preflight(OPTIONS)를 받지 못합니다. 앱은 항상 `Content-Type: text/plain;charset=utf-8`로 POST하고 서버가 `JSON.parse(e.postData.contents)`로 읽습니다.
 - 시트를 DB로 쓰는 구조라 20~30명 규모에는 충분하지만, 수백 명·동시 접속이 많아지면 Supabase 같은 DB로 옮기는 것이 좋습니다.
-- 인증 코드는 화면 잠금 장치입니다. 문항·채점 로직은 공개 저장소에 있으므로, 코드 없이도 결과를 재현하려는 사람까지 막지는 못합니다. 유료 배포·대규모 운영에서는 서버에서 채점하는 구조로 옮기는 편이 안전합니다.
+- **v17(2026-12-04)부터 문항·채점·해석은 Apps Script(서버)에만 있습니다.** 웹앱은 인증을 통과한 사람에게만 문항을, 제출한 사람에게만 완성된 결과를 받습니다. 다만 지난 커밋 이력에는 v16까지의 파일이 남아 있으므로, 완전한 비공개가 필요하면 저장소를 비공개로 돌리거나 이력을 정리해야 합니다.
+- 앱을 새 버전으로 올릴 때는 **`collector-apps-script.gs` 를 먼저 붙여넣고 새 버전으로 재배포**한 뒤 `index.html`을 배포합니다(순서가 바뀌면 인증 후 문항을 받지 못합니다).

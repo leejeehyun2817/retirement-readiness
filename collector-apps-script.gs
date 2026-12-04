@@ -390,7 +390,7 @@ function answeredOf_(answers) {
 }
 
 function codeState_(rec, status) {
-  return {
+  var out = {
     ok: true,
     code: rec.code,
     status: status,
@@ -406,6 +406,11 @@ function codeState_(rec, status) {
     expiresAt: iso_(rec.expireAt),
     expireDays: Number(getSetting_('EXPIRE_DAYS')) || 7
   };
+  /* v17 — 인증을 통과한 사람에게만 문항을 내려준다(채점 정보 없음).
+     완료된 건은 서버가 채점한 완성 결과만 내려준다. */
+  if (status === 'done') out.result = rrCompute_(rec.answers || {});
+  else if (status === 'new' || status === 'progress') out.survey = rrSurvey_();
+  return out;
 }
 
 /* ============================================================
@@ -669,6 +674,7 @@ function apiIssue_(d) {
     reused: reused, status: out.status || '미사용',
     mailed: mailed, mailError: mailErr, quotaLeft: Math.max(quota, 0),
     marketing: !!d.marketing,
+    survey: rrSurvey_(),
     invite: {
       org: rec.org, kind: ev.kind, allowed: rec.allowed, used: usedNow,
       remaining: Math.max(rec.allowed - usedNow, 0), expiresText: ev.expiresText
@@ -1046,6 +1052,723 @@ function apiDash_(d) {
 }
 
 /* ============================================================
+   v17 · 진단 문항·채점·해석 (서버 전용)
+   ------------------------------------------------------------
+   웹앱(index.html)에는 문항·가중치·채점 공식·해석 문구·유형 판정·
+   행동계획 데이터가 없다. 인증(verify)을 통과한 사람에게만 문항을
+   내려주고(채점 정보는 제외), 제출(submit)했을 때만 이 스크립트가
+   채점해 완성된 결과 객체(result)를 돌려준다.
+   ============================================================ */
+
+function rrEsc_(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+  });
+}
+
+function rrToday_() {
+  try {
+    return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy. M. d') + '.';
+  } catch (e) {
+    var d = new Date(Date.now() + 9 * 3600000);
+    return d.getUTCFullYear() + '. ' + (d.getUTCMonth() + 1) + '. ' + d.getUTCDate() + '.';
+  }
+}
+
+
+/* 진로 묶음 — 일(재취업·창업) / 귀농·귀촌 */
+var RR_RURAL_CODES = ['⑥','⑦','⑧','⑨','⑩'];
+var RR_WORK_CODES = ['①','②','③','④','⑤'];
+var LEVEL_COLS = ['① 전혀 그렇지 않다','② 그렇지 않다','③ 보통이다','④ 그렇다','⑤ 매우 그렇다'];
+var LEVEL_SHORT = ['전혀','아니오','보통','그렇다','매우'];
+/* Q24 중요도: 1~100점 (예전 1~5점 저장값은 ×20으로 환산) */
+var RR_IMP_BANDS = [[1,20,'전혀 중요하지 않다'],[21,40,'중요하지 않다'],[41,60,'보통'],[61,80,'중요하다'],[81,100,'매우 중요하다']];
+var RR_IMP_HIGH = 70;   /* 중요도 높음 기준 (1~100점) */
+function rrImpBand_(v){
+  var n = Number(v) || 0;
+  for(var i=0;i<RR_IMP_BANDS.length;i++){ if(n >= RR_IMP_BANDS[i][0] && n <= RR_IMP_BANDS[i][1]) return RR_IMP_BANDS[i][2]; }
+  return n > 80 ? '매우 중요하다' : '보통';
+}
+
+
+/* ---------- 6대 영역 · 48문항 ---------- */
+
+var RR_DOMAINS = [
+  { key:'job', name:'직업/일', slogan:'제2의 직업, 제2의 전성기',
+    color:'#256D85', soft:'#EAF2F6', border:'#C7DBE3',
+    org:'중장년내일센터 경력설계·전직지원 상담',
+    items:[
+      ['퇴직 후에도 재취업, 창업, 프리랜서, 사회공헌형 일 등 어떤 형태로 일할지 방향을 정해 두었다.','일의 방향 설정',
+        '관심 진로 2개를 골라 각각 "첫 3개월에 할 일"을 세 줄씩 적어 보기','중장년내일센터 경력설계 상담'],
+      ['퇴직 후 내가 하고 싶은 일과 할 수 있는 일을 구체적으로 말할 수 있다.','하고 싶은 일·할 수 있는 일',
+        '하고 싶은 일 5개, 할 수 있는 일 5개를 따로 적고 겹치는 것에 표시하기',''],
+      ['지금까지의 경력에서 다른 곳에서도 통하는 나의 핵심역량(전문지식, 기술, 노하우)을 정리해 두었다.','핵심역량 정리',
+        '핵심역량 3가지와 대표 성과 사례 3개로 경력기술서 초안 만들기',''],
+      ['원하는 일에 필요한 자격증, 교육, 경력증명 등 준비를 이미 시작했다.','자격·교육 준비 착수',
+        '원하는 일에 필요한 자격·교육 과정 1개를 정해 신청일을 달력에 표시하기','HRD-Net 직업능력개발 과정 검색'],
+      ['중장년 채용시장 현황과 정부 지원제도(중장년내일센터, 재취업지원서비스 등)를 알아보았다.','지원제도 파악',
+        '중장년내일센터·재취업지원서비스·고용24의 지원 내용을 한 장으로 정리하기','중장년내일센터 · 고용24'],
+      ['이력서와 경력기술서를 지금 바로 제출할 수 있는 수준으로 갖춰 두었다.','이력서·경력기술서',
+        '최근 10년 경력 중심으로 이력서 1장, 경력기술서 2장 완성하기',''],
+      ['퇴직 후에는 지금보다 낮은 직급, 보수, 근무조건도 받아들일 마음의 준비가 되어 있다.','낮은 조건 수용',
+        '"받아들일 수 있는 최소 조건"(직급·보수·근무일)을 숫자로 정해 두기',''],
+      ['일자리 정보나 추천을 받을 수 있는 사람이나 기관이 있다.','일자리 네트워크',
+        '추천이나 소개를 부탁할 사람 3명을 정해 안부 인사와 함께 의사를 전하기','']
+    ]},
+  { key:'self', name:'자기계발', slogan:'나를 알아야 방향을 볼 수 있다',
+    color:'#63449C', soft:'#F1EDF9', border:'#DACFEE',
+    org:'K-MOOC · 서울시50플러스 e배움 등 공공 학습 플랫폼',
+    items:[
+      ['나의 강점과 약점을 잘 알고 있다.','강점·약점 인식',
+        '강점 5가지, 약점 3가지를 적고 약점마다 보완 방법을 한 줄씩 붙이기',''],
+      ['내 삶에서 가장 중요하게 여기는 가치가 무엇인지 분명히 알고 있다.','가치 인식',
+        '삶의 가치 목록에서 5개를 고른 뒤 3개로 좁혀 보기',''],
+      ['퇴직 후 어떤 모습으로 살고 싶은지 나만의 비전이 있다.','퇴직 후 비전',
+        '"퇴직 5년 뒤 나의 하루"를 한 페이지로 써 보기',''],
+      ['최근 1년 동안 새로운 지식이나 기술을 배우는 데 꾸준히 시간을 썼다.','최근 1년의 학습',
+        '주 2시간 학습 시간을 요일과 시간으로 고정하기','K-MOOC · 서울시50플러스 e배움'],
+      ['앞으로 배우고 싶은 분야와 구체적인 학습 계획이 있다.','학습 계획',
+        '배우고 싶은 분야 1개를 정해 6개월 학습 로드맵 만들기',''],
+      ['스마트폰, 온라인 서비스, AI 등 디지털 도구를 일상에서 불편 없이 쓴다.','디지털 활용',
+        '매주 하나씩 모바일 신분증, 간편결제, AI 검색 등을 직접 써 보기','디지털배움터(한국지능정보사회진흥원)'],
+      ['큰 변화가 생겨도 새로운 환경에 적응할 수 있다는 자신감이 있다.','변화 적응 자신감',
+        '최근 적응에 성공했던 경험 2가지를 적어 나만의 적응 방식을 정리하기',''],
+      ['퇴직해서 직함이 없어져도 나의 정체성과 자존감을 지킬 수 있을 것이다.','정체성·자존감',
+        '직함 없이 나를 소개하는 30초 문장 만들기','']
+    ]},
+  { key:'family', name:'가족·사회관계', slogan:'기회를 부르는 관계의 힘',
+    color:'#A8445A', soft:'#FAEDF0', border:'#EFD2D8',
+    org:'종합사회복지관 가족 프로그램 · 1365 자원봉사포털',
+    items:[
+      ['배우자(또는 가장 가까운 가족)와 퇴직 후 생활, 역할분담, 함께 보낼 시간에 대해 충분히 이야기했다.','배우자와 퇴직 후 생활 대화',
+        '배우자와 퇴직 후 하루 시간표와 역할분담을 함께 그려 보기',''],
+      ['가족과 대화가 원활하고 서로의 마음을 잘 이해한다.','가족과의 대화',
+        '주 1회 30분 가족 대화 시간을 정해 달력에 넣기',''],
+      ['요리, 청소, 세탁 등 집안일을 스스로 할 수 있다.','집안일 수행',
+        '요리·청소·세탁 중 하나를 2주간 직접 맡아 보기',''],
+      ['자녀 지원(교육, 결혼)과 부모 부양에 대한 역할과 범위를 가족과 합의해 두었다.','자녀·부모 역할 합의',
+        '자녀 지원 범위와 부모 부양 분담을 금액과 기간으로 합의하기',''],
+      ['고민을 털어놓을 수 있는 사람이 직장 밖에 2명 이상 있다.','직장 밖 지지자',
+        '고민을 털어놓을 사람 2명을 정해 정기적으로 만나기',''],
+      ['회사와 관계없는 모임(동창, 취미, 종교, 지역 등)에 정기적으로 참여한다.','정기 모임 참여',
+        '동창·취미·종교·지역 모임 중 하나에 월 1회 참여를 달력에 넣기',''],
+      ['새로운 사람을 만나 관계를 맺는 것이 어렵지 않다.','새로운 만남',
+        '관심사 기반 모임 1곳에 이번 달 안에 가입하기',''],
+      ['봉사나 재능기부처럼 지역사회에 기여하는 활동을 하고 있거나 계획하고 있다.','지역사회 기여',
+        '재능기부 아이디어 1개를 적고 관련 기관에 문의하기','1365 자원봉사포털']
+    ]},
+  { key:'health', name:'건강', slogan:'흔들림 없는 체력',
+    color:'#2E7D5B', soft:'#E9F4EF', border:'#C9E3D8',
+    org:'보건소 건강증진 프로그램(금연·절주 등)',
+    items:[
+      ['나의 건강상태가 전반적으로 좋다고 생각한다.','전반적 건강',
+        '올해 건강검진 결과를 꺼내 확인해야 할 수치 3개를 적기',''],
+      ['정기적으로 건강검진을 받고, 결과에 따라 필요한 관리(만성질환 포함)를 하고 있다.','검진·만성질환 관리',
+        '검진 주기와 복약·관리 항목을 달력에 등록하기',''],
+      ['일주일에 3회 이상, 한 번에 30분 이상 운동(걷기 포함)을 한다.','규칙적 운동',
+        '걷기 30분을 주 3회, 요일과 시간으로 고정하기',''],
+      ['규칙적으로 식사하고 균형 잡힌 식단을 유지하려고 노력한다.','규칙적 식사',
+        '하루 한 끼는 채소와 단백질 중심으로 바꾸기',''],
+      ['잠을 충분히 자고, 자고 나면 개운하다.','수면',
+        '취침·기상 시간을 정해 2주간 지켜 보기',''],
+      ['담배를 피우지 않고, 술은 적정 수준 이하로 마신다.','흡연·음주',
+        '2주 동안 음주 횟수와 양을 기록하기','보건소 금연·절주 프로그램'],
+      ['스트레스를 나만의 방법으로 적절히 해소한다.','스트레스 해소',
+        '나만의 해소법 3가지를 적고 주 2회 실천하기',''],
+      ['최근 한 달 동안 마음이 평온했고 우울하거나 불안한 날이 적었다.','정서 상태',
+        '2주간 기분 일기를 쓰고 우울감이 이어지면 전문 상담 받기','정신건강복지센터(1577-0199)']
+    ]},
+  { key:'leisure', name:'여가', slogan:'50-60이 잘 노는 법',
+    color:'#B36B1E', soft:'#FBF2E6', border:'#EEDCC2',
+    org:'지자체 문화센터·평생학습관 여가 프로그램',
+    items:[
+      ['꾸준히 즐기는 취미나 여가활동이 1가지 이상 있다.','꾸준한 취미',
+        '1년 이상 이어갈 취미 1가지를 정해 첫 수업·첫 모임을 예약하기',''],
+      ['현재 나의 여가생활에 만족한다.','여가 만족',
+        '지금 만족하는 여가를 퇴직 후에도 계속할 방법 찾기',''],
+      ['혼자서도 즐겁게 시간을 보낼 수 있는 활동이 있다.','혼자 즐기기',
+        '혼자 할 수 있는 활동 3가지를 목록으로 만들기',''],
+      ['다른 사람과 함께 즐기는 여가활동(동호회 등)이 있다.','함께 즐기기',
+        '함께하는 모임 1곳을 정해 정기 일정 확인하기',''],
+      ['퇴직 후 늘어나는 하루 시간을 어떻게 보낼지 구체적으로 계획해 두었다.','퇴직 후 시간 계획',
+        '퇴직 후 일주일 시간표를 시간대별로 그려 보기',''],
+      ['퇴직 후 해보고 싶은 활동(여행, 운동, 문화예술 등)을 미리 시작했거나 정보를 알아보았다.','해보고 싶은 활동',
+        '여행·운동·문화 활동 3개를 골라 올해 안에 하나 미리 해 보기',''],
+      ['여가활동에 드는 비용을 노후 생활비 계획에 반영해 두었다.','여가 비용 반영',
+        '여가활동에 드는 월 예상 비용을 계산해 생활비 계획에 넣기',''],
+      ['여가를 단순한 휴식이 아니라 삶의 활력과 의미를 찾는 시간으로 생각한다.','여가의 의미',
+        '여가에서 얻고 싶은 것(활력·관계·의미)을 한 문장으로 적기','']
+    ]},
+  { key:'money', name:'자산관리', slogan:'돈 걱정 없는 노후 30년',
+    color:'#4A3094', soft:'#F0EBF9', border:'#D8CDEF',
+    org:'국민연금공단 노후준비서비스 재무 상담',
+    items:[
+      ['매월 우리 집 수입과 지출 흐름을 파악하고 있다.','수입·지출 파악',
+        '최근 3개월 카드·통장 내역으로 월평균 지출표 만들기',''],
+      ['나의 순자산(총자산에서 부채를 뺀 금액)을 정확히 알고 있다.','순자산 파악',
+        '자산·부채 목록으로 순자산표 만들기',''],
+      ['국민연금, 퇴직연금, 개인연금의 예상 수령액과 수령 시기를 확인했다.','연금 예상 수령액',
+        '국민연금 예상 수령액과 수령 시기를 조회해 적어 두기','국민연금공단 내연금 알아보기'],
+      ['퇴직 후 한 달에 필요한 생활비를 계산해 보았다.','퇴직 후 생활비',
+        '퇴직 후 월 생활비를 최소와 희망 두 가지로 계산하기',''],
+      ['정년퇴직부터 국민연금 수령 전까지 소득 공백기에 대한 대책이 있다.','소득 공백기 대책',
+        '퇴직부터 국민연금 수령까지 연도별 현금흐름표 작성하기',''],
+      ['남은 부채를 퇴직 전후로 감당할 수 있는 상환계획이 있다.','부채 상환계획',
+        '남은 부채를 금액·기간·월 상환액으로 표로 정리하기',''],
+      ['의료비, 간병 등 예상치 못한 지출에 대비한 보험이나 비상자금이 있다.','의료비·비상자금',
+        '6개월치 생활비 규모의 비상자금 목표 정하기',''],
+      ['주택 활용, 자녀 지원 범위, 상속·증여 등 자산 운용 방향을 정해 두었다.','자산 운용 방향',
+        '주택 활용·자녀 지원 범위·상속·증여 방향을 가족과 한 번 정리하기','국민연금공단 노후준비서비스']
+    ]}
+];
+var RR_ITEMS = [];
+RR_DOMAINS.forEach(function(d, di){ d.items.forEach(function(it, ii){ RR_ITEMS.push({ no: di*8 + ii + 1, dom: di, idx: ii, text: it[0], short: it[1], tip: it[2], link: it[3] }); }); });
+
+var RR_ITEM_KW = {
+  1:'일 방향 설정',   2:'하고 싶은 일',   3:'핵심역량 정리', 4:'자격·교육 착수',
+  5:'지원제도 파악',  6:'경력·이력서',    7:'조건 수용도',   8:'일자리 네트워크',
+  9:'강점·약점 파악', 10:'가치관 정리',   11:'퇴직 후 비전', 12:'최근 1년 학습',
+  13:'학습 계획',     14:'디지털 활용',   15:'변화 적응력',  16:'정체성·자존감',
+  17:'배우자와 대화', 18:'가족 소통',     19:'집안일 수행',  20:'부양 역할 합의',
+  21:'직장 밖 지지자',22:'정기 모임',     23:'새로운 만남',  24:'지역사회 기여',
+  25:'전반적 건강',   26:'검진·질환 관리',27:'규칙적 운동',  28:'균형 잡힌 식사',
+  29:'수면의 질',     30:'흡연·음주',     31:'스트레스 해소',32:'정서 안정',
+  33:'꾸준한 취미',   34:'여가 만족도',   35:'혼자 즐기기',  36:'함께 즐기기',
+  37:'퇴직 후 시간표',38:'해보고 싶은 활동',39:'여가 비용 계획',40:'여가의 의미',
+  41:'수입·지출 파악',42:'순자산 파악',   43:'연금 수령액',  44:'퇴직 후 생활비',
+  45:'소득 공백기 대책',46:'부채 상환계획',47:'의료비·비상자금',48:'자산 운용 방향'
+};
+
+
+var RR_CAREERS = [
+  { c:'①', g:'일', t:'재취업 (같은 분야)', d:'지금까지의 직무·업종 경력을 살려 취업' },
+  { c:'②', g:'일', t:'재취업 (다른 분야)', d:'새로운 직무·업종으로 전환해 취업' },
+  { c:'③', g:'일', t:'창업', d:'자영업, 소상공인, 프랜차이즈 등' },
+  { c:'④', g:'일', t:'프리랜서·컨설팅·강의', d:'전문성을 살려 독립적으로 활동' },
+  { c:'⑤', g:'일', t:'사회공헌형 일자리', d:'신중년 사회공헌활동, 공공·비영리 일자리 등' },
+  { c:'⑥', g:'지역 이주', t:'귀농', d:'농촌으로 이주해 농업에 종사' },
+  { c:'⑦', g:'지역 이주', t:'귀촌', d:'농촌에 거주하되 농업 외 활동 중심' },
+  { c:'⑧', g:'지역 이주', t:'귀어', d:'어촌으로 이주해 어업·양식업에 종사' },
+  { c:'⑨', g:'지역 이주', t:'귀산촌', d:'산촌으로 이주해 임업(산림경영, 임산물 재배 등)에 종사' },
+  { c:'⑩', g:'지역 이주', t:'두 지역 살기', d:'도시와 농어촌을 오가는 생활 (예: 5도 2촌)' },
+  { c:'⑪', g:'배움·여가', t:'학업·자격 취득', d:'대학원, 전문교육, 자격 과정 등' },
+  { c:'⑫', g:'배움·여가', t:'여가·휴식 중심', d:'취미, 여행, 봉사 등 소득활동 없이 생활' },
+  { c:'⑬', g:'기타', t:'아직 정하지 못함', d:'' },
+  { c:'⑭', g:'기타', t:'기타', d:'' }
+];
+
+/* 진로 선택지 조회 */
+function rrCareerByCode_(c){ for (var i = 0; i < RR_CAREERS.length; i++) { if (RR_CAREERS[i].c === c) return RR_CAREERS[i]; } return null; }
+function rrCareerLabel_(c){ var x = rrCareerByCode_(c); return x ? (x.c + ' ' + x.t) : (c || '—'); }
+
+/* ---------- 설문 단계(문항) ---------- */
+
+var RR_STEPS = [
+  { id:'basic', title:'Ⅰ. 기본 정보', help:'연령, 퇴직 예정 시기, 가족 상황 등 기본적인 사항입니다.', qs:[
+    { k:'q1', type:'num', label:'Q1. 귀하의 연령은? (만 나이, 숫자만)', unit:'세', min:40, max:75, req:true, hint:'40~75 사이 숫자로 입력해 주세요.' },
+    { k:'q2', type:'radio', label:'Q2. 귀하의 성별은?', opts:['남성','여성'], req:true },
+    { k:'q3', type:'radio', label:'Q3. 정년퇴직 예정 시기는 언제입니까?', opts:['1년 이내','1년 초과 ~ 2년 이내','2년 초과 ~ 3년 이내','3년 초과 ~ 5년 이내','5년 초과'], req:true },
+    { k:'q4', type:'radio', label:'Q4. 현 직장 근속 연수는?', opts:['10년 미만','10년 ~ 20년 미만','20년 ~ 30년 미만','30년 이상'], req:true },
+    { k:'q5', type:'radio', label:'Q5. 현재 직무(직종)는?', opts:['사무·관리직','연구·기술직','생산·기능직','영업·서비스직'], other:true, req:true },
+    { k:'q6', type:'radio', label:'Q6. 현재 혼인 상태는?', opts:['기혼 (배우자 있음)','미혼','기타 (사별·이혼 등)'], req:true },
+    { k:'q7', type:'radio', label:'Q7. 배우자가 현재 소득활동을 하고 있습니까?', opts:['예','아니오','해당 없음'], req:true },
+    { k:'q8', type:'checks', label:'Q8. 현재 경제적으로 부양하고 있는 가족은? (해당하는 것 모두)', opts:['학생 자녀 (중·고·대학생)','미혼 성인 자녀','본인 또는 배우자의 부모','없음'], other:true, req:true },
+    { k:'q9', type:'radio', label:'Q9. 현재 주거 형태는?', opts:['자가','전세','월세'], other:true, req:true }
+  ]},
+  { id:'career', title:'Ⅱ. 퇴직 후 진로 계획 (1/4)', help:'퇴직 후 무엇을 하며 살고 싶은지에 대한 질문입니다.', qs:[
+    { k:'q10', type:'radio', label:'Q10. 퇴직 후 진로(무엇을 하며 살지)에 대해 얼마나 구체적으로 생각해 보셨습니까?',
+      opts:['① 전혀 생각해 본 적 없다','② 막연하게 생각만 하고 있다','③ 몇 가지 대안을 놓고 검토 중이다','④ 방향을 정하고 준비하고 있다','⑤ 구체적인 계획이 있고 실행 중이다'], req:true },
+    { k:'q11_1', type:'select', label:'Q11-1. 퇴직 후 희망하는 진로 (1순위)', careers:true, req:true, hint:'14가지 중에서 가장 가까운 것을 골라 주세요. 번호와 유형이 함께 표시됩니다.' },
+    { k:'q11_2', type:'select', label:'Q11-2. 퇴직 후 희망하는 진로 (2순위)', careers:true, noneOpt:true, req:true },
+    { k:'q11_3', type:'text', label:'Q11-3. ⑭ 기타를 고르셨다면 내용을 적어 주세요.', req:false, rows:2 },
+    { k:'q12', type:'radio', label:'Q12. 퇴직 후 소득이 있는 일을 하고 싶은 가장 큰 이유는 무엇입니까?',
+      opts:['생활비 마련','노후자금 추가 확보','건강·활력 유지','자아실현·보람','사회적 관계 유지',{ v:'일할 계획 없음', hint:'선택하면 일에 대한 계획(Q13~Q15)은 건너뜁니다' }], req:true },
+    { k:'q12x', type:'text', label:'Q12-1. 기타 의견이 있으면 적어 주세요.', req:false, rows:2 }
+  ]},
+  { id:'work', title:'Ⅱ. 퇴직 후 진로 계획 (2/4)', title2:'일에 대한 계획', help:'일에 대한 계획입니다. Q12에서 \'일할 계획 없음\'을 고르신 경우 이 단계는 나타나지 않습니다.', qs:[
+    { k:'q13', type:'radio', label:'Q13. 퇴직 후 일을 한다면 언제까지 하고 싶으십니까?', opts:['만 65세까지','만 70세까지','만 75세까지','건강이 허락하는 한 계속'], req:true },
+    { k:'q14', type:'radio', label:'Q14. 희망하는 근무 형태는?', opts:['전일제 (주 5일)','시간제·단축근무','계약직 (일정 기간)','프로젝트·자유 근무','자영업·창업'], other:true, req:true },
+    { k:'q15', type:'radio', label:'Q15. 퇴직 후 일을 통해 기대하는 월 소득은?', opts:['100만 원 미만','100만 ~ 200만 원 미만','200만 ~ 300만 원 미만','300만 ~ 400만 원 미만','400만 원 이상','소득보다 보람이 중요'], req:true }
+  ]},
+  { id:'prep', title:'Ⅱ. 퇴직 후 진로 계획 (3/4)', title2:'준비 현황', help:'지금까지 해 온 준비를 확인합니다.', qs:[
+    { k:'q16', type:'checks', label:'Q16. 희망 진로를 위해 지금까지 해 본 준비는? (해당하는 것 모두)',
+      opts:['관련 교육·훈련 이수','자격증 취득','이력서·경력기술서 작성','구인 정보 탐색·지원','인적 네트워크를 통한 정보 수집','창업·귀농어촌 현장 답사·체험','전문 상담 (진로·재무 등)','아직 준비한 것 없음'], req:true }
+  ]},
+  { id:'needs', title:'Ⅱ. 퇴직 후 진로 계획 (4/4)', title2:'걱정과 필요한 지원', help:'걱정과 필요한 지원에 대한 질문입니다.', qs:[
+    { k:'q21', type:'checks', label:'Q17. 퇴직 후 가장 걱정되는 것은 무엇입니까? (2개 이내)',
+      opts:['소득·생활비','건강','일자리','늘어난 여유 시간','부부·가족 관계','외로움·사회적 고립','자녀 교육·결혼','부모 부양·간병','주거'], other:true, max:2, req:true },
+    { k:'q22', type:'checks', label:'Q18. 퇴직 준비를 위해 받고 싶은 교육이나 상담은? (해당하는 것 모두)',
+      opts:['진로·경력 설계 상담','재취업 정보·알선','창업 교육','귀농·귀촌·귀어·귀산촌 교육','재무 설계','건강 관리','여가·취미 프로그램','부부·가족 관계 및 소통','디지털 활용 역량','변화 관리·심리 상담'], req:true },
+    { k:'q23', type:'radio', label:'Q19. 퇴직 준비 교육에 참여하기 좋은 방식은?', opts:['근무시간 중 집합교육','근무시간 외 집합교육','온라인 교육','1:1 개인 상담','집합교육 + 개인 상담 병행'], req:true }
+  ]},
+  { id:'importance', title:'Ⅲ. 영역별 중요도', help:'퇴직 후 행복한 삶을 위해 각 영역이 귀하에게 얼마나 중요한지 1~100점으로 표시해 주십시오.', imp:true },
+  { id:'d0', dom:0 }, { id:'d1', dom:1 }, { id:'d2', dom:2 }, { id:'d3', dom:3 }, { id:'d4', dom:4 }, { id:'d5', dom:5 },
+  { id:'free', title:'Ⅴ. 자유 의견', help:'마지막입니다. 자유롭게 적어 주세요. (선택)', qs:[
+    { k:'q25', type:'text', label:'Q21. 퇴직 후 꼭 해보고 싶은 일이나 이루고 싶은 것이 있다면 적어 주십시오.', req:false, rows:3 },
+    { k:'q26', type:'text', label:'Q22. 퇴직 준비와 관련해 회사나 교육 기관에 바라는 점이 있다면 적어 주십시오.', req:false, rows:3 }
+  ]}
+];
+
+
+/* ============================================================
+   채점 · 해석 · 유형 판정
+   ============================================================ */
+
+var RR_PROBE = {
+  job:'경력기술서 정비와 근무 조건의 우선순위',
+  self:'퇴직 후 비전과 학습 계획',
+  family:'부모 부양·자녀 지원 범위, 배우자와의 역할 합의',
+  health:'검진 결과와 운동·음주 습관',
+  leisure:'퇴직 후 시간표와 이어갈 취미',
+  money:'소득 공백기 대책과 연도별 현금흐름'
+};
+var RR_BENEFIT = {
+  job:'구직·전직에 드는 시간이 눈에 띄게 줄어듭니다',
+  self:'퇴직 후 방향을 잡는 속도가 빨라집니다',
+  family:'퇴직 후 새 생활에 적응하는 힘이 됩니다',
+  health:'퇴직 후 활동의 폭 자체가 달라집니다',
+  leisure:'늘어난 시간이 지루함이 아니라 활력이 됩니다',
+  money:'노후 30년의 불안이 크게 줄어듭니다'
+};
+var RR_STRENGTH_LINE = {
+  job:'경력과 네트워크가 살아 있어 일로 이어가기 좋은 조건입니다.',
+  self:'자기이해가 탄탄해 변화가 와도 방향을 다시 잡을 힘이 있습니다.',
+  family:'관계망이 두터워 퇴직 후에도 고립되지 않습니다.',
+  health:'체력이 받쳐 주어 새 활동을 시작하기 좋습니다.',
+  leisure:'잘 노는 힘이 있어 늘어난 시간이 두렵지 않습니다.',
+  money:'돈의 흐름을 파악하고 있어 계획을 세우기 수월합니다.'
+};
+
+/* ---------- 영역별 해석 (점수 구간 · 응답 패턴 · 50대 후반의 의미) ---------- */
+var RR_INTERP = {
+  job:{
+    hi:'일의 방향과 서류·인맥이 함께 서 있어, 퇴직 후 첫 1년이 빠르게 움직일 수 있습니다. 더 갖추기보다 먼저 제안하는 쪽에 서십시오.',
+    mid:'방향은 잡혔으나 서류·자격·소개망 중 한두 가지가 비어 있습니다. 정한 방향의 증빙을 3개월 안에 채우는 편이 훨씬 빠릅니다.',
+    low:'일을 계속할 뜻은 있으나 시장에 보여 줄 준비가 시작 단계입니다. 정보를 더 모으기보다 서류 한 장과 상담 약속 하나를 먼저 만드십시오.',
+    bot:'소득과 하루의 구조를 좌우하는 축인데 손대기 어려워 미뤄 둔 상태입니다. 방향이 서지 않으면 다른 영역도 흩어지므로 여기가 출발점입니다.',
+    why:'50대 후반에는 같은 경력도 채용의 문이 좁아지고, 마지막 근무 연도의 인맥이 가장 값진 자산이 됩니다. 그 인맥은 퇴직과 함께 줄어듭니다.'
+  },
+  self:{
+    hi:'자기이해와 학습 습관이 함께 자리 잡아 변화가 와도 방향을 다시 잡을 힘이 있습니다. 배운 것을 올해 실행 결과 하나로 남겨 두십시오.',
+    mid:'나를 아는 힘은 있으나 퇴직 후의 모습과 학습 계획으로 옮기는 데서 멈춰 있습니다. 무엇을 위해 배우는지 한 문장으로 정하십시오.',
+    low:'강점·가치·비전의 정리가 얕고 최근 1년의 학습도 뜸했습니다. 관심 강좌 하나와 ‘퇴직 5년 뒤 나의 하루’부터 시작하십시오.',
+    bot:'이 영역이 비면 여가·관계·건강의 계획도 남의 것을 따라가게 됩니다. 강점 5가지와 가치 3개를 적는 정리부터 하십시오.',
+    why:'직함이 사라진 자리에 무엇을 세울지 준비한 사람이, 퇴직 전후의 흔들림을 상실이 아니라 시작으로 바꿉니다.'
+  },
+  family:{
+    hi:'배우자와의 대화, 집안일, 직장 밖 인맥과 지역 활동이 함께 서 있어 고립될 위험이 낮습니다. 관계를 ‘무엇을 함께 하는가’로 다시 묶어 두십시오.',
+    mid:'가까운 가족과의 관계는 유지되나 직장 밖 지지자와 정기 모임이 얇습니다. 모임 하나와 털어놓을 사람 두 명을 지금 정해 두십시오.',
+    low:'가족과의 대화·집안일·직장 밖 관계 중 여러 곳이 비어 있습니다. 배우자와 하루 시간표를 함께 그리고 지역 활동 하나를 찾아가 보십시오.',
+    bot:'관계가 비면 외로움이 건강과 여가까지 끌어내립니다. 넓히기보다 가까운 한 사람과의 대화를 먼저 회복하십시오.',
+    why:'직장 인맥은 퇴직 후 1년 안에 절반이 사라집니다. 지금 관계를 직장 밖으로 옮겨 두는 일이 노후의 외로움을 막습니다.'
+  },
+  health:{
+    hi:'검진·운동·수면·마음이 고르게 서 있어 새 활동을 시작할 체력과 회복력이 있습니다. 검진 수치를 기록으로 남겨 두십시오.',
+    mid:'건강에 대한 인식과 실제 습관 사이에 간격이 있습니다. 새 운동을 늘리기보다 하는 것을 주 3회·시간 고정으로 만드십시오.',
+    low:'검진·운동·수면·정서 중 여러 항목이 관리되지 않고 있습니다. 늘어난 시간이 생활 리듬을 무너뜨리기 전에 수치 3개와 걷기 30분부터 정하십시오.',
+    bot:'다른 준비를 해도 그것을 누릴 체력이 없다는 뜻입니다. 계획을 늘리기보다 수면·식사·걷기로 몸의 기본을 되돌리십시오.',
+    why:'퇴직 후 10년의 활동량은 50대 후반에 만든 습관이 정합니다. 지금의 검진·운동·수면이 은퇴 후 활동의 폭을 그대로 결정합니다.'
+  },
+  leisure:{
+    hi:'혼자와 함께 즐기는 활동, 시간 계획, 여가 비용까지 갖춰져 늘어난 시간이 활력이 되는 상태입니다. 여가 비용만 생활비 계획과 맞춰 보십시오.',
+    mid:'취미는 있으나 퇴직 후 늘어날 시간의 계획과 비용 반영이 약합니다. 1년 이상 이어갈 취미 하나를 정해 첫 모임을 예약하십시오.',
+    low:'꾸준한 취미와 퇴직 후 시간 계획이 아직 자리 잡지 않았습니다. 혼자 할 수 있는 활동 3가지를 적고 강좌 하나를 신청해 보십시오.',
+    bot:'여가가 비면 퇴직 후의 시간이 곧 고립과 무기력으로 이어집니다. 새로 배우기보다 예전에 즐겼던 일 하나를 다시 꺼내는 것으로 충분합니다.',
+    why:'퇴직 후 하루는 8~10시간이 비어 있는 상태로 시작됩니다. 그 시간을 미리 채운 사람만이 여가를 의미 있는 시간으로 씁니다.'
+  },
+  money:{
+    hi:'수입·지출·순자산·연금·공백기 대책이 숫자로 서 있어 노후의 불안이 가장 작습니다. 매년 표를 갱신하고 배우자와 함께 보십시오.',
+    mid:'생활비와 연금은 파악했으나 순자산·부채·비상자금 중 일부가 비어 있습니다. 퇴직부터 연금 수령까지의 현금흐름표 한 장이 먼저입니다.',
+    low:'수입·지출이나 연금·생활비 같은 핵심 항목의 파악이 부족합니다. 최근 3개월 내역으로 월 지출을 정리하고 연금 예상액을 조회하십시오.',
+    bot:'퇴직 후 첫 1~2년이 가장 위험한 상태입니다. 투자·창업·큰 이사는 미루고, 6개월치 생활비 비상자금 목표부터 세우십시오.',
+    why:'정년퇴직부터 국민연금 수령까지 5~10년의 소득 공백이 가장 큰 재무 위험입니다. 그 기간을 버틸 현금흐름이 노후 30년의 출발점입니다.'
+  }
+};
+function rrBandOf_(p){ return p >= 80 ? 'hi' : p >= 60 ? 'mid' : p >= 40 ? 'low' : 'bot'; }
+
+/* ---------- 해석 변주(편차형) — 응답이 문항별로 쏠렸을 때 쓰는 두 번째 해석 ---------- */
+var RR_INTERP_ALT = {
+  job:{
+    hi:'문항별로 보면 대부분 높지만 두세 항목이 눈에 띄게 낮습니다. 평균 80점대에 가려진 그 문항이 실제 약점이니, 가장 낮은 항목 하나만 먼저 보완하십시오.',
+    mid:'방향은 잡혔으나 문항마다 점수 차가 큽니다. 잘하는 항목과 못하는 항목이 섞여 있다는 뜻이니, 낮은 문항 두 개를 골라 3개월 안에 채우십시오.',
+    low:'낮은 문항이 많지만 일부는 이미 서 있습니다. 그 한두 항목을 지렛대 삼아, 가장 낮은 문항부터 상담과 함께 메우십시오.',
+    bot:'거의 모든 문항이 낮아 어디서 시작할지 막막한 상태입니다. 방향·서류·인맥을 한꺼번에 다루지 말고, 상담 예약 하나만 이번 주에 잡으십시오.'
+  },
+  self:{
+    hi:'배움과 자기이해가 고루 높지만, 특정 문항은 아직 낮습니다. 그 문항이 퇴직 후 흔들릴 지점이니 하나만 골라 보완하십시오.',
+    mid:'나를 아는 편이나 문항별 차이가 큽니다. 강점은 살아 있고 계획·실행 쪽이 비어 있다는 뜻이니, 학습 계획 한 줄을 먼저 적으십시오.',
+    low:'정리의 깊이가 문항마다 다릅니다. 잘 답한 항목을 바탕으로 비전과 학습 계획 두 문항만 집중해서 채우십시오.',
+    bot:'문항 대부분이 낮아 스스로를 정리할 시간이 없었던 상태입니다. 강점 5가지 적기처럼 30분이면 되는 일부터 시작하십시오.'
+  },
+  family:{
+    hi:'관계가 전반적으로 좋으나 일부 문항은 낮습니다. 그 부분은 퇴직 후 대화가 줄어들 때 먼저 드러나니, 퇴직 전에 손봐 두십시오.',
+    mid:'가까운 관계는 높고 직장 밖의 관계는 낮게 나왔습니다. 퇴직과 함께 줄어들 쪽이 낮은 문항이니, 모임 하나를 지금 정하십시오.',
+    low:'문항별 편차가 큽니다. 집안일처럼 바로 할 수 있는 일부터 맡고, 대화와 모임은 요일과 시간을 정해 반복하십시오.',
+    bot:'관계 문항이 전반적으로 낮습니다. 넓히기보다 가장 가까운 한 사람과의 대화부터 회복하십시오.'
+  },
+  health:{
+    hi:'전반적으로 좋으나 한두 문항이 낮습니다. 그 항목은 몇 년 뒤 만성질환으로 드러나기 쉬우니, 올해 검진에서 확인하십시오.',
+    mid:'하고 있는 것과 안 하는 것의 차이가 큽니다. 새 운동을 늘리지 말고, 비어 있는 항목 하나를 주 3회로 고정하십시오.',
+    low:'관리되는 항목과 방치된 항목이 섞여 있습니다. 낮은 문항 두 개(예: 수면·검진)만 골라 이번 달에 시작하십시오.',
+    bot:'대부분의 문항이 낮습니다. 계획을 늘리지 말고 걷기 30분과 검진 예약 두 가지부터 하십시오.'
+  },
+  leisure:{
+    hi:'여가가 전반적으로 서 있으나 일부 문항이 낮습니다. 특히 비용·시간 계획 쪽이 낮다면 그 부분만 맞춰 보십시오.',
+    mid:'취미는 있으나 계획·비용 문항이 낮습니다. 지금 하는 활동을 평일로 옮겨 보고, 그때 드러나는 빈틈을 채우십시오.',
+    low:'문항 편차가 큽니다. 이미 즐기는 활동 하나를 정해 요일과 시간을 고정하는 것부터 시작하십시오.',
+    bot:'여가 문항이 전반적으로 낮습니다. 새로 배우기보다 예전에 즐겼던 일 하나를 다시 꺼내십시오.'
+  },
+  money:{
+    hi:'큰 항목은 서 있으나 일부 문항이 낮습니다. 비상자금·부채처럼 낮게 나온 항목만 따로 확인해 보십시오.',
+    mid:'생활비·연금은 파악했고 순자산·공백기 쪽이 낮습니다. 그 두 항목만 숫자로 채우면 다른 결정의 기준이 생깁니다.',
+    low:'핵심 항목의 파악이 고르지 않습니다. 월 지출 정리와 국민연금 예상액 조회 두 가지만 이번 달에 하십시오.',
+    bot:'대부분의 문항이 낮아 지금 큰 결정을 내리기 어려운 상태입니다. 투자·창업은 미루고, 6개월치 생활비 목표부터 세우십시오.'
+  }
+};
+/* 영역별 한 줄 근거 · 점검 대상 */
+var RR_WHY_SHORT = { job:'인맥은 퇴직과 함께 줄어듭니다.', self:'직함이 사라진 자리에 설 것이 필요합니다.',
+                  family:'직장 인맥은 1년 안에 절반으로 줄어듭니다.', health:'퇴직 후 활동량은 지금 만든 습관이 정합니다.',
+                  leisure:'퇴직 후 하루는 8~10시간이 비어 있습니다.', money:'연금까지 5~10년의 소득 공백이 가장 위험합니다.' };
+var RR_CHK = { job:['이력서와 인맥을','이력서와 인맥부터'], self:['학습 계획을','학습 계획부터'],
+            family:['가족과의 대화를','가족과의 대화부터'], health:['검진과 운동을','검진과 운동부터'],
+            leisure:['취미와 시간표를','취미와 시간표부터'], money:['현금흐름표를','현금흐름표부터'] };
+function rrSpreadOf_(c){ var s = c.scores || []; return s.length ? Math.max.apply(null, s) - Math.min.apply(null, s) : 0; }
+function rrImpSentence_(c){
+  if(c.quad === 'A') return '중요도 ' + c.imp + '점인데 준비도 ' + c.pct + '점 — 순서상 여기가 먼저입니다.';
+  if(c.quad === 'B') return '중요도 ' + c.imp + '점·준비도 ' + c.pct + '점 — 이미 60점을 넘겨 갖춘 편입니다.';
+  if(c.quad === 'C') return '중요도는 ' + c.imp + '점으로 낮지만 준비도도 ' + c.pct + '점 — 퇴직 뒤에 먼저 부딪힐 지점입니다.';
+  return '중요도 ' + c.imp + '점·준비도 ' + c.pct + '점 — 지금은 급히 손댈 자리는 아닙니다.';
+}
+function rrTimeSentence_(c, period){
+  if(!period) return '';
+  var chk = RR_CHK[c.key] || ['이 영역을','이 영역부터'];
+  var keep = (c.quad === 'B' || c.quad === 'D');
+  var span, when;
+  if(period.indexOf('1년 이내') === 0){ span = '1년이 채 남지 않았으니,'; when = keep ? '이번 달에' : '이번 달 안에'; }
+  else if(period.indexOf('1년 초과') === 0){ span = '1~2년이니,'; when = '올해 안에'; }
+  else if(period.indexOf('2년 초과') === 0){ span = '2~3년이니,'; when = keep ? '내년에' : '6개월 안에'; }
+  else if(period.indexOf('3년 초과') === 0){ span = '3~5년이니,'; when = keep ? '내년에' : '올해 계획을 세워'; }
+  else { span = '5년이 넘으니,'; when = keep ? '몇 해에 걸쳐' : '서두르지 말고'; }
+  return '퇴직까지 ' + span + ' ' + when + ' ' + chk[0] + ' ' + (keep ? '한 번 점검하면 됩니다.' : '챙기십시오.');
+}
+function rrWhyLine_(c, period){
+  return (RR_WHY_SHORT[c.key] || '') + ' ' + rrImpSentence_(c) + ' ' + rrTimeSentence_(c, period);
+}
+
+function rrLevelOf_(p){ return p >= 80 ? '잘 준비됨' : p >= 60 ? '보통' : p >= 40 ? '보완 필요' : '우선 관리'; }
+function rrTypeOf_(overall, gap, topName, botName){
+  if(overall >= 80) return gap >= 20 ? topName + ' 강점형' : '균형 완성형';
+  if(overall >= 60) return gap >= 20 ? topName + ' 중심 준비형' : '균형 준비형';
+  if(overall >= 40) return gap >= 20 ? botName + ' 보완 집중형' : '기반 다지기형';
+  return gap >= 20 ? botName + ' 우선 관리형' : '전반 보완형';
+}
+function rrLastHangul_(s){
+  for(var i = s.length - 1; i >= 0; i--){
+    var c = s.charCodeAt(i);
+    if(c >= 0xAC00 && c <= 0xD7A3) return c;
+    if(/[0-9A-Za-z]/.test(s.charAt(i))) return null;
+  }
+  return null;
+}
+function rrJosa_(s, withC, withoutC){
+  var c = rrLastHangul_(s);
+  if(c == null) return s + withoutC;
+  return s + (((c - 0xAC00) % 28 !== 0) ? withC : withoutC);
+}
+function rrGroupScores_(list){
+  var order = [], map = {};
+  list.forEach(function(x){
+    if(!(x.pct in map)){ map[x.pct] = []; order.push(x.pct); }
+    map[x.pct].push(x.name);
+  });
+  return order.map(function(p){ return map[p].join('·') + '(' + p + '점)'; }).join(', ');
+}
+function rrRefOf_(it){ return it.short + '(문항 ' + it.no + ')'; }
+
+function rrCompute_(a){
+  var domains = RR_DOMAINS.map(function(d, di){
+    var scores = [], sum = 0;
+    for(var i = 0; i < 8; i++){ var v = (a.diag || [])[di * 8 + i] || 0; scores.push(v); sum += v; }
+    var pct1 = Math.round(((sum - 8) / 32 * 100) * 10) / 10;
+    var imp = (a.q24 || [])[di];
+    imp = (imp == null || imp === '') ? 50 : Math.max(1, Math.min(100, Math.round(Number(imp))));
+    return { di:di, key:d.key, name:d.name, slogan:d.slogan, scores:scores, sum:sum, pct1:pct1,
+             pct:Math.round(pct1), imp:imp, level:rrLevelOf_(pct1), ready:pct1 >= 60, impHigh:imp >= RR_IMP_HIGH };
+  });
+  domains.forEach(function(d){ d.quad = d.impHigh ? (d.ready ? 'B' : 'A') : (d.ready ? 'D' : 'C'); });
+  var overall1 = domains.reduce(function(s, d){ return s + d.pct1; }, 0) / 6;
+  var overall = Math.round(overall1);
+  var sorted = domains.slice().sort(function(x, y){ return y.pct1 - x.pct1 || x.di - y.di; });
+  var gap = Math.round(sorted[0].pct1 - sorted[5].pct1);
+  var type = rrTypeOf_(overall, gap, sorted[0].name, sorted[5].name);
+  function S(no){ return (a.diag || [])[no - 1] || 0; }
+  function D(key){ return domains.filter(function(d){ return d.key === key; })[0]; }
+  var sel = domains.filter(function(d){ return d.key === a.q24_1; })[0] || null;
+  var c1 = a.q11_1 || '', c2 = a.q11_2 || '';
+  var q21 = a.q21 || [], q22 = a.q22 || [], q16 = a.q16 || [], q8 = a.q8 || [];
+  var q10n = a.q10 ? (a.q10.match(/[①-⑤]/) || [''])[0] : '';
+  var q10num = ['①','②','③','④','⑤'].indexOf(q10n) + 1;
+  var q10short = a.q10 ? a.q10.replace(/^[①-⑤]\s*/, '') : '응답 없음';
+  var job = D('job'), money = D('money'), health = D('health'), leisure = D('leisure');
+
+  /* ── 한눈에 보기 ── */
+  var allReady = domains.every(function(d){ return d.pct1 >= 60; });
+  var s1 = allReady
+    ? '6개 영역이 모두 60점 이상으로 고르게 준비된 <b>' + rrEsc_(type) + '</b>입니다.'
+    : '6개 영역 평균 ' + overall + '점(' + rrLevelOf_(overall) + ' 구간)으로 <b>' + rrEsc_(type) + '</b>이며, ' + rrEsc_(sorted[5].name) + '(' + sorted[5].pct + '점)이 가장 낮습니다.';
+  s1 += ' 특히 <b>' + rrEsc_(sorted[0].name) + '(' + sorted[0].pct + '점)</b>, <b>' + rrEsc_(sorted[1].name) + '(' + sorted[1].pct + '점)</b>이 강점입니다.';
+
+  var midList = domains.filter(function(d){ return d.pct1 >= 60 && d.pct1 < 80; }).sort(function(x, y){ return y.pct1 - x.pct1; });
+  var lowList = domains.filter(function(d){ return d.pct1 < 60; }).sort(function(x, y){ return x.pct1 - y.pct1; });
+  var lowCnt = 0, threeCnt = 0;
+  domains.forEach(function(d){ d.scores.forEach(function(s){ if(s <= 2) lowCnt++; if(s === 3) threeCnt++; }); });
+  var s2 = '';
+  if(midList.length) s2 += "'보통'(60~79점) 구간에는 " + rrGroupScores_(midList) + '이 있습니다. ';
+  if(lowList.length) s2 += '60점 미만인 영역은 ' + rrGroupScores_(lowList) + '입니다. ';
+  if(!s2) s2 = '모든 영역이 80점 이상입니다. ';
+  s2 += (lowCnt ? lowCnt + '개 문항이 1~2점, ' : '1~2점 응답은 없고, ') + threeCnt + '개 문항이 3점입니다. ';
+  s2 += (lowCnt ? '낮은 문항부터 하나씩 실행으로 옮기면 전체 점수가 빠르게 올라갑니다.' : '3점 문항 몇 개만 다듬으면 한 단계 올라갈 수 있습니다.');
+
+  /* ── 진로 점검 포인트 ── */
+  var points = [];
+  var partTime = ['시간제·단축근무','프로젝트·자유 근무','계약직 (일정 기간)'].indexOf(a.q14) >= 0;
+  var bigIncome = ['300만 ~ 400만 원 미만','400만 원 이상'].indexOf(a.q15) >= 0;
+  var prepList = q16.filter(function(x){ return x !== '아직 준비한 것 없음'; });
+
+  if(partTime && bigIncome){
+    points.push({ title:'근무 형태와 기대 소득', body:(a.q14 || '') + '을 원하시면서 월 ' + (a.q15 || '') + '을 기대하고 계십니다. 두 조건을 함께 충족하는 일자리가 실제로 있는지 확인하고, 둘 중 무엇을 우선할지 정해 두면 구직 기간을 줄일 수 있습니다. (문항 7 \'낮은 조건 수용\'은 ' + S(7) + '점으로 ' + (S(7) >= 4 ? '유연성은 있는 편입니다' : '조건을 낮출 준비는 아직 더 필요합니다') + '.)' });
+  }
+  if((RR_WORK_CODES.indexOf(c1) >= 0 || RR_WORK_CODES.indexOf(c2) >= 0) && (RR_RURAL_CODES.indexOf(c1) >= 0 || RR_RURAL_CODES.indexOf(c2) >= 0)){
+    points.push({ title:'재취업과 귀촌의 순서', body:'1순위는 ' + rrCareerLabel_(c1) + ', 2순위는 ' + rrCareerLabel_(c2) + '입니다. 근무지와 거주지가 맞는지, \'재취업 몇 년 후 귀촌\'인지 \'귀촌 지역에서 일자리를 찾기\'인지 순서를 정해 보세요.' });
+  }
+  if((a.q10 && (a.q10.indexOf('①') === 0 || a.q10.indexOf('②') === 0)) || c1 === '⑬'){
+    points.push({ title:'진로 탐색이 먼저', body:'진로가 \'' + q10short + '\' 단계입니다. 이럴 때는 결론을 서두르기보다 중장년내일센터 생애경력설계 상담으로 3~5개의 대안을 좁히는 것이 효율적입니다. 지금 직업/일 점수는 ' + job.pct + '점입니다.' });
+  }
+  if(a.q12 === '일할 계획 없음'){
+    points.push({ title:'일 없이 사는 설계', body:'소득이 있는 일은 하지 않겠다고 답하셨습니다. 그러면 생활비의 원천과 하루 시간 구조가 두 축이 됩니다. 문항 39(여가 비용), 44(퇴직 후 생활비), 45(소득 공백기)를 우선 확인하고 여가·자기계발·관계 영역의 계획을 함께 세워 보세요.' });
+  }
+  if(['1년 이내','1년 초과 ~ 2년 이내','2년 초과 ~ 3년 이내'].indexOf(a.q3) >= 0 && S(45) > 0 && S(45) <= 3){
+    points.push({ title:'소득 공백기 대책', body:'퇴직까지 ' + a.q3 + ' 남았는데 소득 공백기 대책(문항 45)이 ' + S(45) + '점입니다. 퇴직부터 국민연금 수령까지 연도별 현금흐름표를 지금 만들어 두면 필요한 준비 금액이 숫자로 드러납니다.' });
+  }
+  if(q8.indexOf('본인 또는 배우자의 부모') >= 0){
+    points.push({ title:'부모 부양·간병 리스크', body:'부모 부양을 하고 계십니다. 간병은 시작 시기와 기간을 예측하기 어려워 퇴직 후 계획을 흔드는 대표적 변수입니다. 문항 20(역할 합의), 47(비상자금)을 가족과 함께 점검해 두세요.' });
+  }
+  if((a.q6 || '').indexOf('기혼') === 0 && a.q7 === '아니오'){
+    points.push({ title:'부부 재무 대화', body:'배우자가 현재 소득활동을 하지 않고 있어, 퇴직 후에는 두 사람의 생활비를 한 사람의 연금·자산으로 감당하는 구조가 됩니다. 국민연금 수령 시기와 생활비 분담을 미리 맞춰 두세요.' });
+  }
+  if(['③','④'].indexOf(c1) >= 0 && money.pct < 60){
+    points.push({ title:'창업·독립의 자금 계획', body:'1순위가 ' + rrCareerLabel_(c1) + '인데 자산관리가 ' + money.pct + '점입니다. 초기 투자비와 손익분기까지 버틸 생활비(최소 12개월)를 먼저 숫자로 정해 두세요.' });
+  }
+  if(c1 === '⑫'){
+    points.push({ title:'생활비와 소득 공백기', body:'여가·휴식 중심의 진로를 골랐습니다. 소득이 없어지는 구조이므로 문항 39(여가 비용), 44(퇴직 후 생활비), 45(소득 공백기 대책)로 생활비와 공백기 대비를 먼저 확인하세요.' });
+  }
+  if(a.q12 === '생활비 마련' && money.pct < 60){
+    points.push({ title:'재무 설계 우선', body:'일을 하는 가장 큰 이유가 \'생활비 마련\'인데 자산관리가 ' + money.pct + '점입니다. 어떤 일을 할지보다 한 달에 얼마가 필요한지부터 확정하는 편이 빠릅니다.' });
+  }
+  if(health.pct < 60 && q21.indexOf('건강') >= 0){
+    points.push({ title:'건강이 먼저', body:'건강을 걱정하면서 건강 영역이 ' + health.pct + '점입니다. 운동·검진처럼 혼자 시작할 수 있는 항목부터 3개월 계획으로 잡아 보세요.' });
+  }
+  if(leisure.pct < 60 && q21.indexOf('늘어난 여유 시간') >= 0){
+    points.push({ title:'늘어난 시간의 설계', body:'늘어난 여유 시간을 걱정하시면서 여가가 ' + leisure.pct + '점입니다. 퇴직 후 일주일 시간표를 먼저 그려 보세요.' });
+  }
+  if(q22.indexOf('부부·가족 관계 및 소통') >= 0 && (a.q6 || '').indexOf('기혼') === 0){
+    points.push({ title:'부부 관계의 재설계', body:'부부·가족 관계 및 소통 교육을 희망하셨습니다. 퇴직 후 함께 있는 시간이 늘어나는 만큼 역할분담과 각자의 시간을 미리 합의해 두는 것이 좋습니다.' });
+  }
+  var positives = [];
+  if(prepList.length >= 5){
+    positives.push({ good:true, title:'강점: 높은 실행력', body:'진로 준비 활동 ' + prepList.length + '가지를 이미 해 보셨습니다' + (prepList.length === 7 ? '(7가지 모두)' : '') + '. ' + (S(8) >= 4 ? '일자리 정보를 얻을 네트워크(문항 8)도 ' + S(8) + '점으로 탄탄합니다. ' : '') + (RR_WORK_CODES.indexOf(c1) >= 0 ? '같은 분야 재취업에 유리한 조건입니다.' : '이 실행력을 다른 영역에도 옮겨 보세요.') });
+  }
+  if(health.pct >= 80 && leisure.pct >= 70){
+    positives.push({ good:true, title:'강점: 체력과 여가 기반', body:'건강 ' + health.pct + '점, 여가 ' + leisure.pct + '점으로 퇴직 후 활동을 받쳐 줄 기반이 있습니다. 이 기반 위에 무엇을 채울지가 다음 과제입니다.' });
+  }
+  var chosen = points.slice(0, 4).concat(positives.slice(0, 1));
+  if(!chosen.length) chosen = positives.slice(0, 2);
+
+  var s3 = '진로는 5단계 중 ' + q10num + '단계(' + q10short + ')이고, 준비 활동을 ' + prepList.length + '가지 해 보셨습니다. ';
+  if(chosen.length) s3 += '다음 과제는 ' + chosen.slice(0, 2).map(function(p){ return p.title.replace('강점: ', ''); }).join(', ') + '입니다.';
+  var summary = [s1, s2, s3];
+
+  /* ── 강점 · 다듬을 영역 ── */
+  var strengthDomains = domains.filter(function(d){ return d.pct1 >= 80; }).sort(function(x, y){ return y.pct1 - x.pct1; });
+  if(!strengthDomains.length) strengthDomains = sorted.slice(0, 2);
+  var polishDomains = domains.filter(function(d){ return d.pct1 < 80; }).sort(function(x, y){ return x.pct1 - y.pct1; });
+  var polishWords = [];
+  polishDomains.slice(0, 3).forEach(function(d){
+    var its = RR_ITEMS.filter(function(x){ return x.dom === d.di; }).map(function(x){ return { no:x.no, short:x.short, s:d.scores[x.idx] }; });
+    var low = its.slice().sort(function(x, y){ return x.s - y.s || x.no - y.no; })[0];
+    if(low) polishWords.push(low.short);
+  });
+  var strengthText = strengthDomains.slice(0, 2).map(function(d){ return RR_STRENGTH_LINE[d.key]; }).join(' ');
+  var polishText = polishWords.length ? polishWords.slice(0, 3).join(', ') + ' 등이 공통 과제입니다.' : '특별히 낮은 항목이 없습니다. 지금 수준을 유지하며 균형을 점검해 보세요.';
+
+  /* ── 우선 준비 영역 코멘트 ── */
+  var selText = '';
+  if(!sel){
+    selText = '우선순위 영역을 고르지 않았습니다. 상담에서 아래 \'다듬을 영역\'의 첫 항목부터 정해 보세요.';
+  } else if(sel.key === sorted[0].key){
+    selText = '점수가 가장 높은 영역을 우선순위로 꼽으셨습니다. 이미 잘하고 있는 영역에서 무엇을 더 원하시는지(' + RR_PROBE[sel.key] + ')를 상담에서 함께 구체화하면 좋겠습니다.';
+  } else if(sel.key === sorted[5].key){
+    selText = '가장 낮은 영역을 정확히 짚으셨습니다. 이 영역은 ' + sel.pct + '점으로, 아래 상세 피드백의 실천 제안 2가지를 3개월 안에 해 보시길 권합니다.';
+  } else {
+    selText = sel.name + ' ' + sel.pct + '점을 우선순위로 꼽으셨습니다. ' + RR_PROBE[sel.key] + '를 중심으로 첫 3개월 계획을 세워 보세요.';
+  }
+
+  /* ── 매트릭스 코멘트 ── */
+  var Aq = domains.filter(function(d){ return d.quad === 'A'; });
+  var Bq = domains.filter(function(d){ return d.quad === 'B'; });
+  var Cq = domains.filter(function(d){ return d.quad === 'C'; });
+  var mparts = [];
+  if(Aq.length){
+    mparts.push('<b>우선 개선(A)</b> ' + Aq.slice(0, 3).map(function(d){ return d.name + '(중요도 ' + d.imp + '/100, 준비도 ' + d.pct + ')'; }).join(', ') + (Aq.length > 3 ? ' 외 ' + (Aq.length - 3) + '개' : '') + ' — 중요도에 비해 준비도가 60점 미만입니다. ' + RR_PROBE[Aq[0].key] + '부터 시작하세요.');
+  } else {
+    mparts.push('우선 개선(A)에 해당하는 영역이 없습니다.');
+    if(Bq.length){
+      var bmax = Math.max.apply(null, Bq.map(function(d){ return d.pct1; }));
+      var bmin = Math.min.apply(null, Bq.map(function(d){ return d.pct1; }));
+      if(bmin < bmax){
+        var bTop = Bq.filter(function(d){ return d.pct1 === bmin; });
+        mparts.push('다만 B 영역 중 ' + bTop.slice(0, 3).map(function(d){ return d.name + '(중요도 ' + d.imp + '/100, 준비도 ' + d.pct + ')'; }).join(', ') + ' — 중요도에 비해 준비도가 중간 수준이라 먼저 손볼 만합니다.');
+      }
+    }
+  }
+  if(Cq.length){
+    mparts.push('<b>인식 전환(C)</b> ' + Cq.map(function(d){ return d.name; }).join(', ') + ' — 중요도는 낮게 보셨지만 준비도도 낮아, 나중에 부딪힐 지점입니다.');
+    if(Cq.some(function(d){ return d.key === 'leisure'; }) && a.q25 && String(a.q25).trim()){
+      mparts.push('여가는 중요도를 ' + leisure.imp + '점으로 답하셨지만 Q21에 퇴직 후 하고 싶은 일로 \'' + rrEsc_(String(a.q25).trim()) + '\'를 적으셨습니다. 그 모습을 구체적인 활동 목록으로 바꾸면 여가가 강점이 될 수 있습니다.');
+    }
+  }
+  var matrixText = mparts.join(' ');
+
+  /* ── 영역별 상세 피드백 ── */
+  var cards = domains.map(function(d){
+    var its = RR_ITEMS.filter(function(x){ return x.dom === d.di; }).map(function(x){ return { no:x.no, short:x.short, tip:x.tip, link:x.link, s:d.scores[x.idx] }; });
+    var five = its.filter(function(x){ return x.s === 5; });
+    var four = its.filter(function(x){ return x.s === 4; });
+    var asc = its.slice().sort(function(x, y){ return x.s - y.s || x.no - y.no; });
+    var minS = asc[0].s;
+    var lows = its.filter(function(x){ return x.s === minS; }).slice(0, 3);
+    var good = '';
+    if(five.length){
+      good = '5점 문항 ' + five.length + '개(' + five.slice(0, 3).map(function(x){ return x.short; }).join('·') + (five.length > 3 ? ' 등' : '') + ')' + (four.length ? ' · 4점 ' + four.length + '개' : '') + '.';
+    } else if(four.length){
+      good = '4점 문항 ' + four.length + '개(' + four.slice(0, 3).map(function(x){ return x.short; }).join('·') + (four.length > 3 ? ' 등' : '') + ').';
+    } else {
+      good = '4점 이상 문항이 아직 없습니다.';
+    }
+    var watch = '';
+    if(minS <= 3){
+      watch = '가장 낮은 ' + minS + '점 · ' + lows.map(function(x){ return x.short + '(' + x.no + ')'; }).join(', ') + '.';
+    } else if(minS === 4){
+      watch = '4점 미만 문항이 없습니다. 지금 수준을 유지하며 균형을 보십시오.';
+    } else {
+      watch = '8문항 모두 5점입니다. 강점으로 활용하십시오.';
+    }
+    if(d.key === 'money' && q21.indexOf('소득·생활비') >= 0) watch += (q21[0] === '소득·생활비' ? ' 퇴직 후 걱정 1순위가 \'소득·생활비\'입니다.' : ' 퇴직 후 걱정으로 \'소득·생활비\'를 고르셨습니다.');
+    if(d.key === 'health' && q21.indexOf('건강') >= 0) watch += ' 퇴직 후 걱정으로 \'건강\'을, 받고 싶은 지원으로 ' + (q22.indexOf('건강 관리') >= 0 ? '\'건강 관리\'를 고르셨습니다.' : '건강 관련 지원은 고르지 않으셨습니다.');
+    if(d.key === 'job' && q21.indexOf('일자리') >= 0) watch += ' 퇴직 후 걱정으로 \'일자리\'를 골랐습니다.';
+    if(d.key === 'family' && q21.indexOf('부부·가족 관계') >= 0) watch += ' 퇴직 후 걱정으로 \'부부·가족 관계\'를 골랐습니다.';
+    if(d.key === 'leisure' && q21.indexOf('늘어난 여유 시간') >= 0) watch += ' 퇴직 후 걱정으로 \'늘어난 여유 시간\'을 골랐습니다.';
+    if(d.key === 'self' && q22.indexOf('변화 관리·심리 상담') >= 0) watch += ' 변화 관리·심리 상담을 희망하셨으므로 이 영역을 상담 주제로 삼기 좋습니다.';
+    if(sel && sel.key === d.key && d.pct1 >= 60 && minS >= 4){
+      watch += ' 이 영역을 가장 먼저 준비하고 싶다고 하셨으므로, 더 채우고 싶은 부분이 무엇인지 상담에서 확인합니다.';
+    }
+    var tips = asc.slice(0, 1).map(function(x){ return x.tip; }).filter(Boolean);
+    var linkItem = asc.filter(function(x){ return x.link; })[0];
+    var org = linkItem ? linkItem.link : RR_DOMAINS[d.di].org;
+    return { di:d.di, key:d.key, name:d.name, slogan:d.slogan, pct:d.pct, level:d.level, imp:d.imp, scores:d.scores,
+             good:good, watch:watch, tips:tips, org:org, band:rrBandOf_(d.pct1), quad:d.quad,
+             rank:(d.di === sorted[0].di ? 'top' : (d.di === sorted[5].di ? 'bottom' : '')),
+             isSel:!!(sel && sel.key === d.key) };
+  });
+
+  /* ── 진로 프로필 ── */
+  var rows = [];
+  rows.push(['진로 구체화 수준 (Q10)', a.q10 || '—']);
+  rows.push(['희망 진로 (Q11)', '<span class="chip b">1순위</span>' + rrEsc_(rrCareerLabel_(c1)) + ' &nbsp; <span class="chip y">2순위</span>' + rrEsc_(c2 === '없음' ? '없음' : rrCareerLabel_(c2))]);
+  rows.push(['일하려는 이유 (Q12)', a.q12 || '—']);
+  if(a.q12 === '일할 계획 없음'){
+    rows.push(['일 기간·형태·기대 소득 (Q13~Q15)', '일할 계획 없음으로 응답해 해당 문항은 건너뛰었습니다.']);
+  } else {
+    rows.push(['일 기간·형태·소득 (Q13~Q15)', [(a.q13 || '—'), (a.q14 || '—'), (a.q15 || '—')].join(' · ')]);
+  }
+  var prepTxt = prepList.length ? prepList.join(', ') + (prepList.length >= 6 ? ' <b>(' + prepList.length + '가지)</b>' : '') : '아직 준비한 것 없음';
+  rows.push(['해 본 준비 (Q16)', prepTxt]);
+  rows.push(['걱정 (Q17) · 받고 싶은 지원 (Q18·Q19)',
+    '걱정: ' + (q21.join(', ') || '—') + '<br>지원: ' + (q22.join(', ') || '—') + ' · 방식: ' + (a.q23 || '—')]);
+
+  /* ── 추천 지원 ── */
+  var method = (a.q23 || '').indexOf('1:1') >= 0 ? '1:1 개인 상담' : (a.q23 || '').indexOf('온라인') >= 0 ? '온라인 교육' : (a.q23 || '').indexOf('집합') >= 0 ? '집합교육' : (a.q23 || '—');
+  var recMap = {
+    '진로·경력 설계 상담': function(){ return '희망하신 지원 · 경력기술서 정비, 근무 형태와 기대 소득 조정, 진로 구체화 ' + q10num + '단계'; },
+    '재취업 정보·알선': function(){ return '1순위 ' + rrCareerLabel_(c1) + ' · 일자리 네트워크(문항 8) ' + S(8) + '점, 지원제도 파악(문항 5) ' + S(5) + '점'; },
+    '창업 교육': function(){ return '창업·독립 준비 · 자산관리 ' + money.pct + '점, 소득 공백기 대책(문항 45) ' + S(45) + '점'; },
+    '귀농·귀촌·귀어·귀산촌 교육': function(){ return '희망하신 지원 · 진로 1순위 ' + rrCareerLabel_(c1) + ' · 귀농귀촌종합센터 등 관련 기관과 교육 과정 안내'; },
+    '재무 설계': function(){ return '걱정 1순위 \'' + (q21[0] || '—') + '\' · 소득 공백기 대책(문항 45) ' + S(45) + '점, 순자산 파악(문항 42) ' + S(42) + '점'; },
+    '건강 관리': function(){ return '걱정: ' + (q21.join(', ') || '—') + ' · 흡연·음주(문항 30) ' + S(30) + '점, 운동(문항 27) ' + S(27) + '점'; },
+    '여가·취미 프로그램': function(){ return '여가 ' + leisure.pct + '점 · 꾸준한 취미(문항 33) ' + S(33) + '점, 퇴직 후 시간 계획(문항 37) ' + S(37) + '점'; },
+    '부부·가족 관계 및 소통': function(){ return '배우자와 퇴직 후 대화(문항 17) ' + S(17) + '점 · 부양 역할 합의(문항 20) ' + S(20) + '점'; },
+    '디지털 활용 역량': function(){ return '디지털 활용(문항 14) ' + S(14) + '점'; },
+    '변화 관리·심리 상담': function(){ return '변화 적응(문항 15) ' + S(15) + '점, 정체성·자존감(문항 16) ' + S(16) + '점'; }
+  };
+  var recs = [];
+  q22.slice(0, 3).forEach(function(x){
+    recs.push({ title:x, reason:recMap[x] ? recMap[x]() : x, method:method });
+  });
+  if(!recs.length){
+    polishDomains.slice(0, 2).forEach(function(d){
+      var title = d.key === 'money' ? '재무 설계 상담' : d.key === 'job' ? '진로·경력 설계 상담' : d.key === 'health' ? '건강 관리' : d.key === 'leisure' ? '여가·취미 프로그램' : d.key === 'family' ? '부부·가족 관계 및 소통' : '변화 관리·심리 상담';
+      recs.push({ title:title, reason:d.name + ' ' + d.pct + '점 · ' + RR_PROBE[d.key], method:method });
+    });
+  }
+
+  var out = {
+    date: rrToday_(), overall:overall, type:type, gap:gap, domains:domains, summary:summary,
+    strengthText:strengthText, polishText:polishText, selText:selText, selName:sel ? sel.name : '',
+    matrixText:matrixText, cards:cards, profileRows:rows, points:chosen, recs:recs,
+    q10nice:q10short, q10num:q10num, prepCount:prepList.length, c1:rrCareerLabel_(c1), c2:rrCareerLabel_(c2),
+    name:(a.name || '').trim(), org:(a.org || '').trim(), email:(a.email || '').trim(), phone:(a.phone || '').trim(), age:a.q1, gender:a.q2, retire:a.q3,
+    tenure:a.q4 || '—', career:a.q5 || '—', marital:a.q6 || '—', spouseWork:a.q7 || '—',
+    depend:(q8.length ? q8.join(', ') : '—'), housing:a.q9 || '—'
+  };
+
+  /* ── v17: 웹앱이 그대로 그릴 수 있도록 해석 문구·문항 키워드를 결과에 붙인다 ── */
+  out.overallLevel = rrLevelOf_(overall);
+  out.domains.forEach(function(d){ d.slogan = (RR_DOMAINS[d.di] || {}).slogan || ''; });
+  out.cards.forEach(function(c){
+    var alt = RR_INTERP_ALT[c.key] || {};
+    var base = RR_INTERP[c.key] || {};
+    c.interp = (rrSpreadOf_(c) >= 3 && alt[c.band]) ? alt[c.band] : (base[c.band] || '');
+    c.why = rrWhyLine_(c, a.q3 || '');
+    c.impBand = rrImpBand_(c.imp);
+    c.items = RR_ITEMS.filter(function(x){ return x.dom === c.di; }).map(function(x){
+      return { no:x.no, kw:RR_ITEM_KW[x.no] || x.short, text:x.text, s:c.scores[x.idx] || 0 };
+    });
+  });
+  return out;
+}
+
+
+
+/* ============================================================
+   v17 · 설문 문항 배포용 (인증 통과자에게만)
+   채점 가중치·해석·유형 판정은 담지 않는다.
+   ============================================================ */
+function rrSurvey_() {
+  return {
+    version: 'v17',
+    steps: RR_STEPS,
+    careers: RR_CAREERS,
+    domains: RR_DOMAINS.map(function (d, di) {
+      return {
+        di: di, key: d.key, name: d.name, slogan: d.slogan,
+        items: d.items.map(function (it, ii) { return { no: di * 8 + ii + 1, text: it[0], short: it[1] }; })
+      };
+    })
+  };
+}
+
+
+/* ============================================================
    웹 앱 API
    ============================================================ */
 function json_(o) {
@@ -1157,7 +1880,8 @@ function apiSubmit_(d) {
   if (already) {
     var done0 = rec.doneAt ? new Date(rec.doneAt) : new Date();
     var exp0 = rec.expireAt ? new Date(rec.expireAt) : new Date(done0.getTime() + days * 86400000);
-    return { ok: true, code: code, submittedAt: done0.toISOString(), expiresAt: exp0.toISOString(), expireDays: days, already: true };
+    return { ok: true, code: code, submittedAt: done0.toISOString(), expiresAt: exp0.toISOString(), expireDays: days, already: true,
+             result: rrCompute_(rec.answers || {}) };
   }
 
   var doneAt = new Date();
@@ -1180,7 +1904,8 @@ function apiSubmit_(d) {
   appendResponse_(ss, d, answers, doneAt);
   return {
     ok: true, code: code, submittedAt: doneAt.toISOString(),
-    expiresAt: expireAt.toISOString(), expireDays: days
+    expiresAt: expireAt.toISOString(), expireDays: days,
+    result: rrCompute_(answers)
   };
 }
 
@@ -1202,7 +1927,8 @@ function apiAdmin_(d) {
     ok: true, admin: true, code: code, status: rec.status, manager: rec.kind === '담당자',
     name: rec.name, org: rec.org, email: rec.email, phone: rec.phone,
     answers: rec.answers || {},
-    submittedAt: iso_(rec.doneAt), expiresAt: iso_(rec.expireAt)
+    submittedAt: iso_(rec.doneAt), expiresAt: iso_(rec.expireAt),
+    result: rrCompute_(rec.answers || {})
   };
 }
 
