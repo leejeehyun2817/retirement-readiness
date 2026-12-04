@@ -1711,7 +1711,7 @@ function inviteDialogCss_() {
     + '.bg.on{background:#E9F2F0;color:#2F6A61}.bg.full{background:#FBF3E3;color:#8A5A0D}'
     + '.bg.exp{background:#F1F2F4;color:#6B7280}.bg.stop{background:#FDECEA;color:#B03A2E}'
     + '.bg.p{background:#F2EFF9;color:#4A3094}'
-    + '.org b{display:block;font-size:13px}.org span{display:block;font-size:11px;color:#8A9088;margin-top:2px}'
+    + '.org b{display:block;font-size:13px}.org .tk{font-size:11px;color:#8A9088;margin-top:3px}.org .tk .bg{margin-right:4px}'
     + '.empty{padding:26px 8px;text-align:center;color:#8A9088;font-size:12.5px;line-height:1.7}'
     + '.foot{margin:12px 0 0;font-size:11px;color:#8A9088;line-height:1.6}'
     + '.closebar{margin-top:14px;display:flex;justify-content:flex-end}'
@@ -1924,7 +1924,7 @@ function inviteListHtml_() {
   for (var i = 0; i < rows.length; i++) {
     var r = rows[i];
     h += '<tr>';
-    h += '<td class="org"><b>' + esc_(r.org) + '</b><span>' + (r.kind === '개인' ? '<span class="bg p">개인</span> ' : '') + '토큰 ' + esc_(String(r.token).slice(0, 10)) + '…</span></td>';
+    h += '<td class="org"><b>' + esc_(r.org) + '</b><div class="tk">' + (r.kind === '개인' ? '<span class="bg p">개인</span>' : '') + '토큰 ' + esc_(String(r.token).slice(0, 10)) + '…</div></td>';
     h += '<td>' + inviteBadge_(r.state) + '</td>';
     h += '<td class="n"><b>' + r.used + '</b> / ' + r.allowed + '명</td>';
     h += '<td class="n">' + r.remaining + '명</td>';
