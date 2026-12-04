@@ -1700,7 +1700,7 @@ function inviteDialogCss_() {
     + 'button.primary{background:#25262B;border-color:#25262B;color:#fff}'
     + 'button:disabled{opacity:.55;cursor:default}'
     + '.sum{margin:12px 0 4px;border:1px solid #DDE1E6;background:#F8F9F5;border-radius:10px;padding:10px 14px}'
-    + '.sum div{font-size:13px;line-height:1.95}.sum b{display:inline-block;min-width:104px;color:#4B4F58}'
+    + '.sum div{font-size:13px;line-height:1.95}.sum b{display:inline-block;min-width:104px;margin-right:8px;color:#4B4F58}'
     + '.lk{margin-top:2px}'
     + 'table{width:100%;border-collapse:collapse;font-size:12.5px}'
     + 'th,td{border-bottom:1px solid #EAECE4;padding:9px 8px;text-align:left;vertical-align:middle}'
