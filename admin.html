@@ -293,6 +293,7 @@ var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyY5ga9KLxhJWbDql
 var LS_KEY = 'uace-admin-key-v1';
 
 var state = { key: '', busy: false, list: null, defaultDays: 14 };
+var NOT_DEPLOYED = '서버가 아직 이전 버전입니다. 구글 시트 → 확장 프로그램 → Apps Script 에 최신 collector-apps-script.gs 를 붙여넣고 「배포 → 배포 관리 → 수정 → 새 버전」으로 재배포해 주세요.';
 
 function $(id){ return document.getElementById(id); }
 function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -512,6 +513,13 @@ function loadList(silent){
     $('dashList').appendChild(el('div', 'empty', '불러오는 중…'));
   }
   return server({ action: 'admin_list', key: key, limit: 30 }).then(function(o){
+    if (o && o.ok && !Array.isArray(o.invites)){
+      var box0 = $('inviteList');
+      box0.innerHTML = '';
+      box0.appendChild(el('div', 'empty', NOT_DEPLOYED));
+      $('dashList').innerHTML = '';
+      return null;
+    }
     if (!o || !o.ok){
       if (o && o.error === 'auth'){
         lock();
@@ -617,6 +625,10 @@ function create(ev){
     org: f.org, allowed: f.allowed, days: f.days, memo: f.memo,
     dashboard: !!f.dashboard, manager: f.manager, contact: f.contact
   }).then(function(o){
+    if (o && o.ok && !(o.invite && o.invite.url)){
+      $('formErr').textContent = NOT_DEPLOYED;
+      return;
+    }
     if (!o || !o.ok){
       if (o && o.error === 'auth'){
         lock();
@@ -645,10 +657,12 @@ $('gateForm').addEventListener('submit', function(ev){
   var btn = $('gateBtn');
   btn.disabled = true; btn.textContent = '확인하는 중…';
   server({ action: 'admin_list', key: v, limit: 1 }).then(function(o){
-    if (o && o.ok){
+    if (o && o.ok && Array.isArray(o.invites)){
       state.key = v; writeKey(v);
       unlock();
       loadList(true);
+    } else if (o && o.ok){
+      $('gateErr').textContent = NOT_DEPLOYED;
     } else if (o && o.error === 'auth'){
       $('gateErr').textContent = '관리자 키가 올바르지 않습니다.';
       $('key').select();
@@ -698,7 +712,8 @@ $('reload').addEventListener('click', function(){ loadList(false); });
   var btn = $('gateBtn');
   btn.disabled = true; btn.textContent = '확인하는 중…';
   server({ action: 'admin_list', key: k, limit: 1 }).then(function(o){
-    if (o && o.ok){ unlock(); loadList(true); }
+    if (o && o.ok && Array.isArray(o.invites)){ unlock(); loadList(true); }
+    else if (o && o.ok){ writeKey(''); state.key = ''; $('gateErr').textContent = NOT_DEPLOYED; }
     else { writeKey(''); state.key = ''; $('gateErr').textContent = (o && o.message) || '다시 입력해 주세요.'; }
   }).catch(function(e){
     writeKey(''); state.key = '';
