@@ -324,22 +324,23 @@ select.big:focus{outline:none;border-color:var(--point);box-shadow:0 0 0 3px rgb
 .sc.on small{color:rgba(255,255,255,.66)}
 .legend{display:flex;justify-content:space-between;font-size:10px;color:#9AA09A;margin-top:5px}
 
-/* --- Q24 영역 중요도: 1~100점 슬라이더 + 숫자 --- */
-.imp-set{display:grid;grid-template-columns:1fr 5.6em;gap:10px;align-items:center;margin-top:8px}
-.imp-range{width:100%;height:30px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer;--pct:50%}
-.imp-range::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,#3F8278 0,#3F8278 var(--pct),#DDD5FD var(--pct),#DDD5FD 100%)}
-.imp-range::-moz-range-track{height:10px;border-radius:99px;background:#DDD5FD}
-.imp-range::-moz-range-progress{height:10px;border-radius:99px;background:#3F8278}
-.imp-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-9px;border-radius:50%;background:var(--ink);border:4px solid #fff;box-shadow:0 2px 6px rgba(37,38,43,.28)}
-.imp-range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--ink);border:4px solid #fff;box-shadow:0 2px 6px rgba(37,38,43,.28)}
-.imp-range:focus{outline:none}
-.imp-range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(63,130,120,.25)}
-.imp-num{width:100%;border:1px solid var(--line-2);border-radius:10px;padding:9px 6px;font-size:17px;font-weight:800;color:var(--ink);text-align:center;background:#fff;-moz-appearance:textfield}
-.imp-num::-webkit-outer-spin-button,.imp-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.imp-num:focus{outline:none;border-color:var(--point);box-shadow:0 0 0 3px rgba(63,130,120,.13)}
-.imp-num::placeholder{color:#B9BDAF;font-weight:700}
-.imp-row.unset .imp-range::-webkit-slider-thumb{background:#B9BDAF}
-.imp-row.unset .imp-num{border-style:dashed;color:#8A9088}
+/* --- Q24 영역 중요도: 10점 단위 버튼 (10~100) --- */
+.imp-btns{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin-top:8px}
+.imp-btn{
+  min-height:44px;border:1px solid var(--line-2);border-radius:9px;background:#fff;padding:0 2px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;
+  color:#5A5E56;font-size:14px;font-weight:800;letter-spacing:-.03em;line-height:1
+}
+.imp-btn:hover{border-color:#B9BCAF;background:#FAFAF6}
+.imp-btn.on{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 2px 6px rgba(37,38,43,.18)}
+.imp-btn.on:hover{background:var(--ink);border-color:var(--ink)}
+.imp-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(63,130,120,.22)}
+.imp-row.unset .imp-btn{color:#8A9088;border-style:dashed;border-color:#D8DBD0}
+.imp-row.unset .imp-btn:hover{color:#5A5E56;border-style:solid;border-color:#B9BCAF;background:#FAFAF6}
+@media (max-width:640px){
+  .imp-btns{grid-template-columns:repeat(5,1fr);gap:6px;margin-top:9px}
+  .imp-btn{min-height:46px;font-size:15px}
+}
 
 /* --- 5쪽 레이더 범례 --- */
 .radar-legend{display:flex;justify-content:center;gap:1.1em;margin-top:.25em;font-size:calc(var(--fs)*.8);color:#4B4B56}
@@ -813,16 +814,16 @@ h1.cov-title em{font-style:normal;color:var(--brand-purple)}
 .cov-areas{display:flex;flex-wrap:wrap;align-items:center;gap:0 1.1em;margin:calc(var(--fs)*1.05) 0 0;font-size:calc(var(--fs)*.86);color:#4B4860;font-weight:700;letter-spacing:-.01em}
 .cov-areas span{white-space:nowrap}
 .cov-areas span:not(:last-child)::after{content:" ·";color:#B4B0BF;font-weight:600}
-.cov-person{margin-top:calc(var(--fs)*2.3);border:1px solid #DED9EA;border-radius:13px;background:rgba(255,255,255,.8);display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
+.cov-person{margin-top:calc(var(--fs)*2.3);border:1px solid #E3E6DA;border-radius:13px;background:rgba(255,255,255,.8);display:grid;grid-template-columns:1fr 1fr;overflow:hidden}
 .cov-cell{padding:.85em 1.15em .9em;min-width:0}
-.cov-cell:nth-child(odd){border-right:1px solid #E4E0ED}
+.cov-cell:nth-child(odd){border-right:1px solid #E8EADF}
 .cov-cell .k{display:block;font-size:calc(var(--fs)*.8);font-weight:800;color:#8A9088;letter-spacing:.1em;margin-bottom:.32em}
 .cov-cell .v{display:block;font-size:calc(var(--fs)*1.42);font-weight:800;color:var(--ink);letter-spacing:-.03em;line-height:1.28;overflow-wrap:anywhere}
 .cov-cell .v small{font-size:calc(var(--fs)*.8);font-weight:700;color:var(--muted);letter-spacing:0}
 .cov-cell .v.soft{font-size:calc(var(--fs)*1.16);letter-spacing:-.02em}
 .cov-cell .s{display:block;font-size:calc(var(--fs)*.8);color:#6B7280;margin-top:.22em;line-height:1.5;overflow-wrap:anywhere}
 .cov-note{font-size:calc(var(--fs)*.8);color:#8A8A95;line-height:1.6;margin:.85em 0 0}
-.cov-foot{margin-top:auto;padding-top:calc(var(--fs)*1.4);border-top:1px solid #DCD8E8;display:flex;justify-content:space-between;align-items:flex-end;gap:1em}
+.cov-foot{margin-top:auto;padding-top:calc(var(--fs)*1.4);border-top:1px solid #E3E6DA;display:flex;justify-content:space-between;align-items:flex-end;gap:1em}
 .cov-foot-l{display:flex;align-items:center;gap:.55em;min-width:0}
 .cov-foot-l img.logo{width:calc(var(--fs)*1.75);height:calc(var(--fs)*1.75);flex:none;border-radius:50%;background:#fff;display:block}
 .cov-foot-l b{display:block;font-size:calc(var(--fs)*.96);color:var(--ink);font-weight:800;letter-spacing:-.01em}
@@ -857,7 +858,7 @@ h1.cov-title em{font-style:normal;color:var(--brand-purple)}
   /* 표지: A4 한 장에 정확히 (본문 영역 182×267mm 중 264mm 사용) */
   .page.page-cover{
     --fs:11.5pt;height:264mm;min-height:0;padding:12mm 12mm 10mm;border:0;border-radius:0;margin:16mm 14mm 14mm;
-    background:linear-gradient(160deg,#FCFBFD 0%,#F2EEF8 42%,#E3DCEF 100%);
+    background:linear-gradient(162deg,#FBFCF7 0%,#F5F7EE 44%,#EDF2E6 100%);
     display:flex;flex-direction:column;overflow:hidden
   }
   .page-cover .cov-main{margin-top:auto}
@@ -866,13 +867,13 @@ h1.cov-title em{font-style:normal;color:var(--brand-purple)}
   .cov-sub{font-size:11.5pt;line-height:1.6}
   .cov-eye{font-size:9.4pt}
   .cov-areas{font-size:9.6pt;line-height:1.6}
-  .cov-person{border-color:#DCD8E8;background:#fff;margin-top:8mm}
+  .cov-person{border-color:#E3E6DA;background:#fff;margin-top:8mm}
   .cov-cell{padding:4.4mm 4.6mm 4.6mm}
   .cov-cell .k{font-size:9pt}
   .cov-cell .v{font-size:15pt}
   .cov-cell .v.soft{font-size:12.4pt}
   .cov-cell .s{font-size:9pt}
-  .cov-foot{border-top-color:#DCD8E8;padding-top:5mm}
+  .cov-foot{border-top-color:#E3E6DA;padding-top:5mm}
   .cov-foot-l b{font-size:10pt}
   .cov-foot-l span,.cov-foot-r{font-size:9pt}
   .cov-note{font-size:9pt;margin-top:4mm}
@@ -1299,6 +1300,7 @@ function careerByCode(c){ for (var i=0;i<CAREERS.length;i++){ if (CAREERS[i].c =
 function careerLabel(c){ var x = careerByCode(c); return x ? (x.c + ' ' + x.t) : (c || '—'); }
 var LEVEL_COLS = ['① 전혀 그렇지 않다','② 그렇지 않다','③ 보통이다','④ 그렇다','⑤ 매우 그렇다'];
 var LEVEL_SHORT = ['전혀','아니오','보통','그렇다','매우'];
+var IMP_CHOICES = [10,20,30,40,50,60,70,80,90,100];   /* Q24 중요도 — 10점 단위 */
 
 /* ---------- 설문 단계 ---------- */
 /* ---------- 상태 ---------- */
@@ -1441,6 +1443,7 @@ function applyServerState(res, local){
   if(res.org && !state.answers.org) state.answers.org = res.org;
   if(res.email && !state.answers.email) state.answers.email = res.email;
   if(res.phone && !state.answers.phone) state.answers.phone = res.phone;
+  normalizeImp(state.answers);   /* 중요도는 10점 단위 */
   state.submitted = false; state.result = null; state.readonly = false; state.adminView = false;
   if(st === 'progress'){
     if(res.stepId) state.stepId = res.stepId;
@@ -1455,6 +1458,7 @@ function applyServerState(res, local){
 
 function restoreLocal(saved, why){
   state.answers = saved.answers || {};
+  normalizeImp(state.answers);   /* 중요도는 10점 단위 */
   state.consent = !!saved.consent;
   state.marketingConsent = !!saved.marketingConsent;
   state.sample = !!saved.sample;
@@ -1472,16 +1476,21 @@ function restoreLocal(saved, why){
     renderAuth({ error: why === 'no_endpoint' ? 'no_endpoint' : 'network', code:state.auth.code });
   }
 }
-/* 예전 1~5점 중요도 저장값을 1~100점으로 보정 */
+/* 예전 1~5점 중요도 저장값을 10~100점(10점 단위)으로 보정 */
 function normalizeImp(a){
   if(!a || !Array.isArray(a.q24)) return;
   a.q24 = a.q24.map(function(v){
-    if(v == null || v === '') return null;
-    var n = Number(v);
-    if(!isFinite(n)) return null;
-    if(n <= 5) n = n * 20;
-    return Math.max(1, Math.min(100, Math.round(n)));
+    var n = impStep(v);
+    return n;
   });
+}
+/* 10점 단위 버튼에 맞춰 가장 가까운 10단위(10~100)로 맞춘다. 값이 없으면 null. */
+function impStep(v){
+  if(v == null || v === '') return null;
+  var n = Number(v);
+  if(!isFinite(n) || n <= 0) return null;
+  if(n <= 5) n = n * 20;   /* 예전 1~5점 응답 */
+  return Math.max(10, Math.min(100, Math.round(n / 10) * 10));
 }
 function answeredCount(){
   var n = 0;
@@ -2153,7 +2162,7 @@ function renderIntro(){
   +   '<div class="what alt">'
   +     '<div class="hd"><span class="no">2</span><span class="kicker">생애설계 6대 영역</span></div>'
   +     '<h3>그 삶을 받쳐 줄 여섯 축</h3>'
-  +     '<p class="d">삶을 받쳐 줄 여섯 축을 영역마다 8문항, 5점 척도로 묻습니다. 각 영역이 얼마나 중요한지는 1~100점으로 따로 여쭙습니다.</p>'
+  +     '<p class="d">삶을 받쳐 줄 여섯 축을 영역마다 8문항, 5점 척도로 묻습니다. 각 영역이 얼마나 중요한지는 10~100점(10점 단위)으로 따로 여쭙습니다.</p>'
   +     '<div class="grp"><span class="lbl">생애설계 6대 영역</span><ul class="chips"><li>직업/일</li><li>자기계발</li><li>가족·사회관계</li><li>건강</li><li>여가</li><li>자산관리</li></ul></div>'
   +     '<div class="grp"><span class="lbl">리포트에 담기는 것</span><ul class="chips"><li>영역별 100점 환산</li><li>종합 준비도</li><li>준비 유형</li><li>중요도 × 준비도</li></ul></div>'
   +     '<p class="fine">정답이나 좋고 나쁨은 없습니다. 지금 자신의 모습에 가장 가까운 답을 고르실수록 리포트가 정확해집니다.</p>'
@@ -2259,7 +2268,11 @@ function renderSurvey(){
     help = '<b>' + esc(DOMAINS[step.dom].name) + '</b> · ' + esc(DOMAINS[step.dom].slogan) + '\n각 문항을 읽고 현재 자신의 모습에 가장 가까운 답을 골라 주십시오.';
   }
   var body = '';
-  if(step.imp) body = renderImportance();
+  if(step.imp){
+    body = renderImportance();
+    /* 문항 문구는 서버가 내려주지만, 중요도 입력은 10점 단위 버튼이므로 화면 안내를 맞춘다 */
+    help = '퇴직 후 행복한 삶을 위해 각 영역이 귀하에게 얼마나 중요한지 10점 단위(10~100점)로 골라 주십시오.';
+  }
   else if(step.dom != null) body = renderDiag(step.dom);
   else body = step.qs.map(function(q){ return renderQ(q); }).join('');
 
@@ -2347,17 +2360,20 @@ function renderImportance(){
   var sel = state.answers.q24_1;
   var h = '<section class="q" data-q="q24">'
     + '<div class="qlabel">Q20. 각 영역은 귀하에게 얼마나 중요합니까?<span class="req">*</span></div>'
-    + '<div class="qhint">1점(전혀 중요하지 않다)~100점(매우 중요하다) 사이에서, 각 영역이 퇴직 후 행복한 삶에 얼마나 중요한지 표시해 주십시오. 슬라이더를 움직이거나 오른쪽 칸에 숫자를 적으셔도 됩니다.</div>';
+    + '<div class="qhint">각 영역이 퇴직 후 행복한 삶에 얼마나 중요한지, 10점(전혀 중요하지 않다)부터 100점(매우 중요하다)까지 <b>10점 단위</b>로 골라 주십시오. 점수가 높을수록 그 영역을 더 중요하게 여기신다는 뜻입니다.</div>';
   DOMAINS.forEach(function(d, i){
     var v = imp[i];
     var has = (v != null && v !== '');
+    var cur = has ? impStep(v) : null;
     h += '<div class="dq imp-row' + (has ? '' : ' unset') + '" data-imp="' + i + '"><div class="no">' + (i + 1) + '</div><div class="body">'
       + '<div class="txt" style="font-weight:600">' + esc(d.name) + ' <span class="muted">' + esc(d.slogan) + '</span></div>'
-      + '<div class="imp-set">'
-      +   '<input type="range" class="imp-range" min="1" max="100" step="1" value="' + (has ? v : 50) + '" style="--pct:' + Math.round(((has ? v : 50) - 1) / 99 * 100) + '%" data-k="q24" data-i="' + i + '" aria-label="' + esc(d.name + ' 중요도 1~100점') + '">'
-      +   '<input type="number" class="imp-num" min="1" max="100" step="1" inputmode="numeric" value="' + (has ? v : '') + '" placeholder="──" data-k="q24" data-i="' + i + '" data-num="1" aria-label="' + esc(d.name + ' 중요도 숫자 입력') + '">'
+      + '<div class="imp-btns" role="group" aria-label="' + esc(d.name + ' 중요도 10~100점, 10점 단위') + '">'
+      + IMP_CHOICES.map(function(n){
+          var on = (cur === n);
+          return '<button type="button" class="imp-btn' + (on ? ' on' : '') + '" data-act="imp" data-k="q24" data-i="' + i + '" data-v="' + n + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + n + '</button>';
+        }).join('')
       + '</div>'
-      + '<div class="legend"><span>1 · 전혀 중요하지 않다</span><span>100 · 매우 중요하다</span></div></div></div>';
+      + '<div class="legend"><span>10 · 전혀 중요하지 않다</span><span>100 · 매우 중요하다</span></div></div></div>';
   });
   h += '</section>';
   h += '<section class="q" data-q="q24_1"><div class="qlabel">Q20-1. 6개 영역 중 지금 가장 먼저 준비하고 싶은 영역 1개를 골라 주십시오.<span class="req">*</span></div><div class="opts">'
@@ -2434,49 +2450,13 @@ function onScale(k, i, v){
   save();
   rerenderKeepScroll();
 }
-/* Q24 중요도 1~100점: 슬라이더·숫자 입력 (화면을 다시 그리지 않고 값만 반영) */
-function onImpInput(el){
-  var i = parseInt(el.dataset.i, 10);
+/* Q24 중요도: 10점 단위 버튼 선택 (선택 상태를 다시 그려 표시) */
+function onImpPick(i, n){
+  if(!IMP_CHOICES.length || IMP_CHOICES.indexOf(n) < 0) return;
   if(!Array.isArray(state.answers.q24)) state.answers.q24 = new Array(6).fill(null);
-  var row = el.closest ? el.closest('.imp-row') : null;
-  var range = row ? row.querySelector('.imp-range') : null;
-  var num = row ? row.querySelector('.imp-num') : null;
-  if(el.dataset.num){
-    var raw = String(el.value).trim();
-    if(raw === ''){
-      state.answers.q24[i] = null;
-      if(range){ range.value = 50; range.style.setProperty('--pct', '50%'); }
-      if(row) row.classList.add('unset');
-      save();
-      return;
-    }
-    var n = parseInt(raw, 10);
-    if(isNaN(n)) return;
-    if(n > 100){ n = 100; el.value = '100'; }
-    if(n < 1){ if(row) row.classList.add('unset'); save(); return; }
-    state.answers.q24[i] = n;
-    if(range){ range.value = n; range.style.setProperty('--pct', Math.round((n - 1) / 99 * 100) + '%'); }
-    if(row) row.classList.remove('unset');
-  } else {
-    var v = parseInt(el.value, 10);
-    if(isNaN(v)) return;
-    state.answers.q24[i] = v;
-    if(num) num.value = v;
-    el.style.setProperty('--pct', Math.round((v - 1) / 99 * 100) + '%');
-    if(row) row.classList.remove('unset');
-  }
+  state.answers.q24[i] = n;
   save();
-}
-function commitImpNum(el){
-  var n = parseInt(String(el.value).trim(), 10);
-  var row = el.closest ? el.closest('.imp-row') : null;
-  var range = row ? row.querySelector('.imp-range') : null;
-  if(isNaN(n)){ el.value = ''; return; }
-  n = Math.max(1, Math.min(100, n));
-  el.value = n;
-  if(range){ range.value = n; range.style.setProperty('--pct', Math.round((n - 1) / 99 * 100) + '%'); }
-  if(row) row.classList.remove('unset');
-  onImpInput(el);
+  rerenderKeepScroll();
 }
 
 /* ---------- 검증 ---------- */
@@ -2517,9 +2497,10 @@ function markMissing(keys){
   });
   if(first) first.scrollIntoView({ behavior:'smooth', block:'center' });
   if(keys.indexOf('q24') >= 0){
+    var impv = state.answers.q24 || [];
     document.querySelectorAll('.imp-row').forEach(function(r){
-      var inp = r.querySelector('.imp-num');
-      if(inp && inp.value === '') r.classList.add('miss');
+      var idx = parseInt(r.dataset.imp, 10);
+      if(impv[idx] == null || impv[idx] === '') r.classList.add('miss');
     });
   }
 }
@@ -2916,7 +2897,7 @@ function radarSvg(domains){
     var lp = pt(i, 126);
     s += '<text x="' + lp[0] + '" y="' + (lp[1] + 4) + '" font-size="12.6" text-anchor="middle" fill="#4A4A55">' + esc(d.name) + '</text>';
   });
-  /* 중요도(1~100) — 점선·연노랑 사각 마커 */
+  /* 중요도(10~100) — 점선·연노랑 사각 마커 */
   s += '<polygon points="' + domains.map(function(d, i){ return pt(i, Math.max(1, Math.min(100, d.imp))).join(','); }).join(' ') + '" fill="rgba(107,114,128,0.08)" stroke="#6B7280" stroke-width="1.8" stroke-dasharray="5 3.5" stroke-linejoin="round"/>';
   domains.forEach(function(d, i){
     var p = pt(i, Math.max(1, Math.min(100, d.imp)));
@@ -3033,7 +3014,7 @@ function renderReport(){
     + '<div class="statrow">'
     +   '<div class="stat"><b>2<small>개 축</small></b><span>퇴직 후 진로와 생애설계 6대 영역을 함께 봅니다</span></div>'
     +   '<div class="stat"><b>75<small>문항</small></b><span>기본·진로 27문항 + 영역별 48문항, 약 15분</span></div>'
-    +   '<div class="stat"><b>5<small>점 척도</small></b><span>영역 준비도는 5점, 영역 중요도는 1~100점으로 묻습니다</span></div>'
+    +   '<div class="stat"><b>5<small>점 척도</small></b><span>영역 준비도는 5점, 영역 중요도는 10~100점(10점 단위)으로 묻습니다</span></div>'
     + '</div>'
     + '<div class="focusbox">'
     +   '<b>퇴직 후 진로 프로필을 먼저 보는 이유</b>'
@@ -3060,7 +3041,7 @@ function renderReport(){
   var p0b = head('guide')
     + '<h2 class="rp">4. 점수와 유형 읽는 법</h2>'
     + '<h3 class="gh">1) 점수 — 어느 단계인지 봅니다</h3>'
-    + '<p class="lead" style="margin-top:.2em">각 영역(8문항, 5점 척도)의 응답을 <b>0~100점 만점으로 환산</b>합니다. 여섯 영역을 평균한 값이 <b>종합 준비도</b>이고, 구간은 <b>80점 이상 잘 준비됨 · 60~79점 보통 · 40~59점 보완 필요 · 40점 미만 우선 관리</b>로 나눕니다. 중요도는 응답자가 1~100점으로 매긴 값으로, 준비의 양이 아니라 <b>무엇부터 손댈지</b> 순서를 정합니다.</p>'
+    + '<p class="lead" style="margin-top:.2em">각 영역(8문항, 5점 척도)의 응답을 <b>0~100점 만점으로 환산</b>합니다. 여섯 영역을 평균한 값이 <b>종합 준비도</b>이고, 구간은 <b>80점 이상 잘 준비됨 · 60~79점 보통 · 40~59점 보완 필요 · 40점 미만 우선 관리</b>로 나눕니다. 중요도는 응답자가 10~100점(10점 단위)으로 매긴 값으로, 준비의 양이 아니라 <b>무엇부터 손댈지</b> 순서를 정합니다.</p>'
     + '<h3 class="gh">2) 유형 — 그래서 어떻게 준비할지 봅니다</h3>'
     + '<p class="lead" style="margin-top:.2em">유형은 <b>준비도의 수준</b>(네 단계)과 <b>영역 간 차이</b>(20점 이상이면 격차형, 20점 미만이면 균형형)로 정해집니다. ○○ 자리에는 가장 높은(격차형은 가장 낮은) 영역 이름이 들어갑니다.</p>'
     + '<table class="ty"><tr><th style="width:13%">점수 · 단계</th><th>균형형 <span class="th-s">영역 차이 20점 미만</span></th><th>격차형 <span class="th-s">영역 차이 20점 이상</span></th></tr>'
@@ -3184,7 +3165,7 @@ function renderReport(){
   /* ── 8쪽 · 6개 영역 결과 ── */
   var p2 = head()
     + '<h2 class="rp">6개 영역 결과</h2>'
-    + '<p class="rp-sub">준비도는 0~100점, 중요도는 응답자가 매긴 1~100점입니다. 레이더 차트는 두 값을 같은 눈금에 겹쳐 그렸습니다.</p>'
+    + '<p class="rp-sub">준비도는 0~100점, 중요도는 응답자가 매긴 10~100점(10점 단위)입니다. 레이더 차트는 두 값을 같은 눈금에 겹쳐 그렸습니다.</p>'
     + '<div class="radarwrap">' + radarSvg(r.domains)
     +   '<div class="radar-legend"><span><i></i>준비도</span><span><i class="imp"></i>중요도</span></div>'
     + '</div>'
@@ -3574,6 +3555,8 @@ document.addEventListener('click', function(e){
       onToggle(t.dataset.k, t.dataset.v, !!t.dataset.none); break;
     case 'scale':
       onScale(t.dataset.k, parseInt(t.dataset.i, 10), t.dataset.v); break;
+    case 'imp':
+      onImpPick(parseInt(t.dataset.i, 10), parseInt(t.dataset.v, 10)); break;
     case 'next': nextStep(); break;
     case 'prev': prevStep(); break;
     case 'home':
@@ -3615,7 +3598,6 @@ document.addEventListener('input', function(e){
   if(!el || !el.dataset || !el.dataset.k) return;
   if(el.tagName !== 'INPUT' && el.tagName !== 'TEXTAREA') return;
   var k = el.dataset.k;
-  if(k === 'q24' && el.dataset.i != null){ onImpInput(el); return; }
   if(el.type === 'number'){
     state.answers[k] = el.value === '' ? '' : Number(el.value);
   } else {
@@ -3625,7 +3607,6 @@ document.addEventListener('input', function(e){
 });
 document.addEventListener('change', function(e){
   var el = e.target;
-  if(el && el.tagName === 'INPUT' && el.classList && el.classList.contains('imp-num')){ commitImpNum(el); return; }
   if(el && el.tagName === 'SELECT' && el.dataset && el.dataset.k){
     state.answers[el.dataset.k] = el.value;
     save();

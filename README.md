@@ -19,6 +19,7 @@
   - (2026-12-04 담당자 v16) 현황 화면 `preview_dash_v16.png`(1280px, 표) · `preview_dash_v16_mobile.png`(390px, 카드) · 시트 메뉴 `preview_sheet_create_v16.png` · `preview_sheet_create_done_v16.png` · `preview_sheet_list_v16.png` · `preview_sheet_dash_v16.png`
   - (2026-12-04 v18 한 페이지 발급기) 관리자 키 화면 `preview_admin_gate_v18.png` · 발급 화면(PC) `preview_admin_v18.png` · 모바일 `preview_admin_v18_mobile.png` · 시트 안 대화상자 `preview_sheet_dialog_v18.png`
   - (2026-12-04 v17) 15쪽 PDF `preview_report_v17_full.pdf` · 생성 중 화면 `preview_loading_v17.png` — 문항·채점·해석을 서버로 옮긴 뒤에도 리포트 출력은 v16과 100% 동일합니다
+  - (2026-12-05 v19) 중요도 10점 단위 버튼 `preview_imp_buttons_v19.png`(1280px) · `preview_imp_buttons_v19_mobile.png`(390px) · 15쪽 PDF `preview_report_v19_full.pdf` · 표지 `preview_report_v19_p01_cover.png`
   - (2026-12-05 v18.2 인쇄 정리) 15쪽 PDF `preview_report_v18_full.pdf` · 표지 `preview_report_v18_p01_cover.png` · 안내 `preview_report_v18_p02_guide.png` · 실천 계획 `preview_report_v18_p15_plan.png` — 인쇄할 때 브라우저가 넣던 머리글·바닥글(페이지 제목·URL·날짜·쪽번호)이 사라졌고, 내용·쪽수·레이아웃은 v17과 같습니다
   - ~~화면 확인용 목 데모(`preview_invite_demo.html`)~~ — 앱 전체 로직이 들어 있어 v17에서 저장소에서 제거했습니다(서버 은닉 목적).
   - (2026-12-04 명칭 변경 v15) 인증 화면 `preview_auth_v15.png` · 모바일 `preview_auth_v15_mobile.png` · 시작 화면 `preview_intro_v15.png` · 15쪽 PDF `preview_report_v15_full.pdf` · 표지 `preview_report_v15_p01_cover.png` · 안내 `preview_report_v15_p02_guide.png` · 6개 핵심 영역 `preview_report_v15_p03_areas.png` · 종합 `preview_report_v15_p05_summary.png` · 6개 영역 결과 `preview_report_v15_p08_domains.png` · 우선순위 `preview_report_v15_p09_priority.png` · 영역 상세 `preview_report_v15_p10_detail.png` · QR `preview_report_v15_p13_qr.png` · 실천 계획 `preview_report_v15_p15_plan.png` — 「정년퇴직 준비도 진단」을 **U-ACE 생애설계 진단 · 다시, 에이스**로 바꾸고 샘플 응답의 2순위를 귀촌에서 프리랜서·컨설팅·강의로 교체
@@ -38,6 +39,22 @@
 | 우클릭·드래그 복사 | 기본 | 설문·리포트 화면에서 차단(입력창은 정상 입력) |
 
 **배포 순서(중요)** — ① `collector-apps-script.gs` 전체를 Apps Script에 붙여넣고 저장 → ② 배포 → 배포 관리 → 수정 → **새 버전** → ③ 그다음 `index.html`을 올립니다. 순서를 바꾸면 인증 후 문항을 받지 못합니다.
+
+## v19 (2026-12-05) — 영역 중요도 10점 단위 버튼 · 인쇄 표지 그린 통일
+
+Ⅲ. 영역별 중요도(Q20)를 **1~100점 슬라이더 + 숫자 입력**에서 **10점 단위 버튼**(10 · 20 · … · 100)으로 바꿨습니다. 손가락으로 한 번 누르면 끝나고, 지금 고른 점수가 진한 버튼으로 바로 보입니다.
+
+| 무엇 | v18.2 | v19 |
+| --- | --- | --- |
+| Q20 입력 | 1~100점 슬라이더 + 오른쪽 숫자 입력칸 | **10점 단위 버튼 10개** — PC는 한 줄 10칸, 모바일(390px)은 5×2 |
+| 저장값 | 1~100 정수 | 10의 배수. 예전 응답(1~5점, 75 같은 값)은 불러올 때 가장 가까운 10단위로 보정 (`normalizeImp`·`impStep`) |
+| 안내 문구 | “1~100점” | “10~100점(10점 단위)” — 시작 화면·설문 머리말·리포트 2·4·8쪽 |
+| 채점 기준 | 중요도 70점 이상 = 높음 | **그대로** (70/69점 경계, A·B·C·D 네 칸 모두 동일) |
+| 인쇄 표지 | 보라 그라데이션(`#FCFBFD~#E3DCEF`) | 화면과 같은 연한 그린(`#FBFCF7~#EDF2E6`), 표지 테두리도 그린 톤(`#E3E6DA`) |
+
+- 리포트 PDF·인쇄 표지가 웹 화면 표지와 **같은 그린**으로 찍힙니다. 본문 다른 쪽의 글자·레이아웃은 v18.2와 같습니다(15쪽, 넘침 0).
+- `collector-apps-script.gs` 는 바뀌지 않았습니다 — **Apps Script 재배포가 필요 없습니다.**
+- 서버가 내려주는 중요도 단계 도움말("1~100점")은 화면에서 10점 단위 문구로 바꿔 보여 줍니다(서버 문구는 그대로).
 
 ## v18.2 (2026-12-05) — 인쇄물에서 브라우저 머리글·바닥글 제거
 
@@ -299,7 +316,7 @@ var APPS_SCRIPT_URL = '';   // ← 여기에 .../exec 주소
 | --- | --- |
 | Ⅰ. 기본 정보 | Q1~Q9 (연령·성별·퇴직 시기·근속·직종·혼인·배우자 소득·부양가족·주거) |
 | Ⅱ. 퇴직 후 진로 | Q10~Q19 (진로 1·2순위, 일 계획, 준비 현황, 걱정, 필요 지원) |
-| Ⅲ. 영역별 중요도 | Q24(6영역 × 1~100점, 슬라이더·숫자 입력), Q24-1(가장 먼저 준비할 영역) |
+| Ⅲ. 영역별 중요도 | Q24(6영역 × 10~100점, 10점 단위 버튼), Q24-1(가장 먼저 준비할 영역) |
 | Ⅳ. 영역별 준비도 | 6영역 × 8문항 = 48문항 (각 1~5점) |
 | Ⅴ. 자유 의견 | Q25, Q26 |
 
@@ -322,7 +339,7 @@ var APPS_SCRIPT_URL = '';   // ← 여기에 .../exec 주소
 
 - 채점식·해석 구간·유형 판정·문항별 실천 제안은 **`collector-apps-script.gs` 안에만** 있습니다. `index.html`에는 없습니다.
 - 영역 준비도는 8문항(5점 척도)을 0~100점으로 환산하고, 종합 준비도는 6개 영역의 평균입니다(계산식은 스크립트 참고).
-- 중요도는 Q24에서 1~100점으로 받습니다(예전 1~5점 저장값은 불러올 때 ×20 보정, `normalizeImp`·`impScale`).
+- 중요도는 Q24에서 10~100점(10점 단위)으로 받습니다(예전 1~5점 저장값은 불러올 때 ×20, 75 같은 100점제 값은 가장 가까운 10단위로 보정 — `normalizeImp`·`impStep`·`impScale`).
 - 웹앱은 제출(`action:'submit'`) 때 응답만 보내고, 서버가 채점해 돌려준 **완성된 결과 객체**만 그립니다.
 
 ## 리포트 15쪽
@@ -383,6 +400,8 @@ preview_intro_v3.png, preview_survey_v3.png 등  이전 버전 화면
 Apps Script를 대신하는 목 서버로 `index.html`의 `APPS_SCRIPT_URL`만 바꿔 서빙하고, Playwright/Chromium으로 아래를 실제 브라우저에서 확인했습니다(33/33 통과).
 
 **v18 추가 검증** — ① Apps Script 목(quickjs) 단위 검사 79건(관리자 키 검증·admin_create/admin_list·권한 거부·목록 정렬·개인정보 미포함·현황 링크 재사용) ② `admin.html` 브라우저 검사 38건(키 잠금/오류/기억, 한 화면 저장, 결과 링크 2개, 복사, 목록 갱신, 새로고침 유지, 키 지우기, 재배포 전 안내, 모바일 카드형·가로 넘침 0) ③ 시트 대화상자 HTML 검사 15건(한 화면 폼·결과 카드·최근 목록·복사·오류 0). 기존 초대/현황/메일 검사 158건도 함께 돌려 회귀가 없음을 확인했습니다(메일 요약 3건은 시각 의존 검사로 이전과 동일).
+
+**v19 추가 검증** — Playwright로 PC(1280px)·모바일(390px)을 실제로 띄워 30건 통과: 6행×10버튼(10~100) · PC 10열/모바일 5열 · 클릭 시 `state.answers.q24` 저장과 선택 표시 · 재선택 시 이전 선택 해제 · 미응답 점선 표시 · 미응답 5개+우선순위 1개면 [다음] 차단 · 저장값 75→80 등 10단위 보정 · 가로 넘침 0(버튼 최소 PC 70×44px, 모바일 55×46px) · 콘솔 오류 0. 리포트 PDF 15쪽·쪽 넘침 0, 표지 배경이 화면과 같은 그린(`rgb(251,252,247)→rgb(237,242,230)`)임을 PDF에서 확인했습니다.
 
 1. 잘못된 코드 거부 · 2. 새 코드로 문항 진입 · 3. 중간 저장 · 4. 새 브라우저 컨텍스트에서 이어하기 · 5. 최종 제출 후 15쪽 · 6. 같은 코드 재접속 시 리포트 · 7. 7일 경과 잠금 · 8. 관리자 링크(만료 후에도 15쪽)·잘못된 키 거부 · 9. 인쇄 15쪽·높이 264mm·넘침 0·9pt 미만 0건·PDF 저장.
 
