@@ -4263,8 +4263,20 @@ function __demoApi(p) {
              marketing:!!p.marketing, invite:{ org:'롯데정밀화학', allowed:6, used:1, remaining:5 } };
   }
   if (p.action === 'verify') {
-    return { ok:true, code:p.code, status:'new', name:'', org:'', email:'', phone:'', answers:{},
+    var c = String(p.code || '').toUpperCase();
+    var ans = { q1:'1969', q2:'남', q3:'2027년', q4:'대기업', q12:'프리랜서·강의', diag:[4,5,3,4,4,3,5,4,3,4,5,4,3,4,4,5,3,4,5,3,4,4,3,5,4,4,3,4,5,4,3,4,4,5,3,4,5,4,3,4,4,3,5,4,4,3,4,5], q24:[80,60,70,90,50,85], q24_1:'자산관리' };
+    if (c.indexOf('DONE') >= 0) return { ok:true, code:c, status:'done', name:'이서연', org:'롯데정밀화학', email:'seoyeon@example.com', phone:'010-2222-3333', answers:ans, startedAt:'', savedAt:'', submittedAt:'2026-12-04T09:22:00+09:00', expiresAt:'2026-12-11T09:22:00+09:00', expireDays:7 };
+    if (c.indexOf('OLD') >= 0) return { ok:true, code:c, status:'expired', name:'최유진', org:'롯데정밀화학', email:'', phone:'', answers:{}, submittedAt:'2026-11-20T09:22:00+09:00', expiresAt:'2026-11-27T09:22:00+09:00', expireDays:7 };
+    if (c.indexOf('PROG') >= 0) return { ok:true, code:c, status:'progress', name:'김민수', org:'롯데정밀화학', email:'minsu@example.com', phone:'010-1234-5678', stepId:'basic', answers:{ q1:'1969', q2:'남' }, startedAt:'', savedAt:'2026-12-04T09:10:00+09:00', submittedAt:'', expiresAt:'', expireDays:7 };
+    return { ok:true, code:c, status:'new', name:'', org:'', email:'', phone:'', answers:{},
              startedAt:'', savedAt:'', submittedAt:'', expiresAt:'', expireDays:7 };
+  }
+  if (p.action === 'adminReport') {
+    var c2 = String(p.code || '').toUpperCase();
+    if (String(p.adminKey || '') !== 'ADM-DEMO') return { ok:false, error:'forbidden' };
+    return { ok:true, admin:true, code:c2, status:'완료', name:'이서연', org:'롯데정밀화학', email:'seoyeon@example.com', phone:'010-2222-3333',
+             answers:{ q1:'1969', q2:'남', q3:'2027년', q4:'대기업', q12:'프리랜서·강의', diag:[4,5,3,4,4,3,5,4,3,4,5,4,3,4,4,5,3,4,5,3,4,4,3,5,4,4,3,4,5,4,3,4,4,5,3,4,5,4,3,4,4,3,5,4,4,3,4,5], q24:[80,60,70,90,50,85], q24_1:'자산관리' },
+             submittedAt:'2026-12-04T09:22:00+09:00', expiresAt:'2026-12-11T09:22:00+09:00', manager:false };
   }
   if (p.action === 'saveProgress') return { ok:true, savedAt:new Date().toISOString(), answered:1 };
   if (p.action === 'submit') return { ok:true, code:p.code, submittedAt:new Date().toISOString(),
