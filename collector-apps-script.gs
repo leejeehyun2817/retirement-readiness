@@ -1092,6 +1092,41 @@ var LEVEL_SHORT = ['전혀','아니오','보통','그렇다','매우'];
 /* Q24 중요도: 1~100점 (예전 1~5점 저장값은 ×20으로 환산) */
 var RR_IMP_BANDS = [[1,20,'전혀 중요하지 않다'],[21,40,'중요하지 않다'],[41,60,'보통'],[61,80,'중요하다'],[81,100,'매우 중요하다']];
 var RR_IMP_HIGH = 70;   /* 중요도 높음 기준 (1~100점) */
+
+/* ── 핵심 문항 가중치 (2026-12-05) ────────────────────────────
+   영역마다 8문항 중 3문항을 '핵심 문항'으로 두고 RR_CORE_W배 가중한다.
+   숫자는 영역 안 1-indexed 문항 번호(각 영역 1~8번)이며, 분위기를 보고
+   조정하실 때는 아래 두 상수만 바꾸면 된다.
+   영역 점수 = (가중 합계 − 최소) ÷ (최대 − 최소) × 100
+   최소 9.5(8문항 모두 1점) · 최대 47.5(8문항 모두 5점) — 기존 (sum−8)/32와 같은 방식. */
+var RR_CORE_W = 1.5;
+var RR_CORE_ITEMS = {
+  job:     [1, 3, 7],
+  self:    [2, 3, 8],
+  family:  [1, 4, 5],
+  health:  [2, 3, 8],
+  leisure: [1, 5, 8],
+  money:   [3, 4, 5]
+};
+function rrWeightOf_(key, no1){
+  var core = RR_CORE_ITEMS[key] || [];
+  return core.indexOf(no1) >= 0 ? RR_CORE_W : 1;
+}
+/* 영역 8문항(1~5점)의 가중 합계·최소·최대 */
+function rrWeightSum_(key, scores){
+  var lo = 0, hi = 0, w = 0;
+  for(var i = 0; i < 8; i++){
+    var k = rrWeightOf_(key, i + 1);
+    w += (scores[i] || 0) * k;
+    lo += k; hi += 5 * k;
+  }
+  return { sum: Math.round(w * 100) / 100, min: lo, max: hi };
+}
+/* 영역 점수 0~100 (가중치 반영) */
+function rrPctOf_(key, scores){
+  var s = rrWeightSum_(key, scores);
+  return Math.round(((s.sum - s.min) / (s.max - s.min) * 100) * 10) / 10;
+}
 function rrImpBand_(v){
   var n = Number(v) || 0;
   for(var i=0;i<RR_IMP_BANDS.length;i++){ if(n >= RR_IMP_BANDS[i][0] && n <= RR_IMP_BANDS[i][1]) return RR_IMP_BANDS[i][2]; }
@@ -1497,10 +1532,12 @@ function rrCompute_(a){
   var domains = RR_DOMAINS.map(function(d, di){
     var scores = [], sum = 0;
     for(var i = 0; i < 8; i++){ var v = (a.diag || [])[di * 8 + i] || 0; scores.push(v); sum += v; }
-    var pct1 = Math.round(((sum - 8) / 32 * 100) * 10) / 10;
+    /* 영역 점수: 8문항 × 1~5점을 0~100으로 환산하되, 핵심 3문항은 ×1.5 가중 */
+    var w = rrWeightSum_(d.key, scores);
+    var pct1 = Math.round(((w.sum - w.min) / (w.max - w.min) * 100) * 10) / 10;
     var imp = (a.q24 || [])[di];
     imp = (imp == null || imp === '') ? 50 : Math.max(1, Math.min(100, Math.round(Number(imp))));
-    return { di:di, key:d.key, name:d.name, slogan:d.slogan, scores:scores, sum:sum, pct1:pct1,
+    return { di:di, key:d.key, name:d.name, slogan:d.slogan, scores:scores, sum:sum, wSum:w.sum, wMax:w.max, pct1:pct1,
              pct:Math.round(pct1), imp:imp, level:rrLevelOf_(pct1), ready:pct1 >= 60, impHigh:imp >= RR_IMP_HIGH };
   });
   domains.forEach(function(d){ d.quad = d.impHigh ? (d.ready ? 'B' : 'A') : (d.ready ? 'D' : 'C'); });
@@ -1958,9 +1995,9 @@ function appendResponse_(ss, d, answers, when) {
   if ((!scores || !scores.length) && answers && Array.isArray(answers.diag)) {
     scores = [];
     for (var di = 0; di < 6; di++) {
-      var sum = 0;
-      for (var i = 0; i < 8; i++) sum += answers.diag[di * 8 + i] || 0;
-      scores.push(Math.round(((sum - 8) / 32 * 100) * 10) / 10);
+      var eight = [];
+      for (var i = 0; i < 8; i++) eight.push(answers.diag[di * 8 + i] || 0);
+      scores.push(rrPctOf_((RR_DOMAINS[di] || {}).key, eight));
     }
     importance = answers.q24 || [];
     if (overall == null) {

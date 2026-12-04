@@ -2242,7 +2242,7 @@ function renderIntro(){
   +   '<div class="fb"><b>휴먼코칭앤컨설팅(주)</b><span>U-ACE 생애설계 진단</span>'
   +     '<button data-act="info">이 진단에 대하여</button>'
   +     '<button data-act="settings">설정</button></div>'
-  +   '<p style="margin:0">문항 구성: 기본·진로 20 + 영역 중요도 7 + 생애설계 48 = 총 75문항(진로 답에 따라 72~75문항). 채점은 생애설계 6대 영역(각 8문항, 5점 척도) 기준이며, 해석 구간은 잠정 기준으로 응답이 쌓이면 조정됩니다.</p>'
+  +   '<p style="margin:0">문항 구성: 기본·진로 20 + 영역 중요도 7 + 생애설계 48 = 총 75문항(진로 답에 따라 72~75문항). 채점은 생애설계 6대 영역(각 8문항, 5점 척도) 기준이며, 항목별 중요도에 따른 가중치(핵심 문항 1.5배)를 반영합니다. 해석 구간은 잠정 기준으로 응답이 쌓이면 조정됩니다.</p>'
   + '</footer>';
 
   var c = $('#consent');
@@ -2550,7 +2550,7 @@ function openInfo(){
   modalHost.innerHTML = '<div class="modal" data-act="closeModalBg"><div class="sheet" data-stop="1">'
     + '<h3>이 진단에 대하여</h3>'
     + '<p>휴먼코칭앤컨설팅(주)의 「U-ACE 생애설계 진단」입니다. 다시, 에이스 — 정년 이후를 위한 6대 영역 준비도 진단으로, 기본·진로 20문항, 영역 중요도 7문항, 생애설계 6대 영역 48문항으로 모두 75문항이며(진로 답에 따라 72~75문항), 응답은 인증 코드에 연결해 진단 서버(구글 시트)에 저장됩니다.</p>'
-    + '<p style="color:#3F4249">· 영역 점수: 각 영역(8문항, 5점 척도) 응답을 0~100점 만점으로 환산합니다<br>· 종합 준비도 = 6개 영역 환산 점수의 평균<br>· 해석 구간: 80점 이상 잘 준비됨 / 60~79 보통 / 40~59 보완 필요 / 40점 미만 우선 관리 (잠정 기준)</p>'
+    + '<p style="color:#3F4249">· 영역 점수: 각 영역(8문항, 5점 척도) 응답을 0~100점 만점으로 환산하며, 항목별 중요도에 따른 가중치(핵심 문항 1.5배)를 반영합니다<br>· 종합 준비도 = 6개 영역 환산 점수의 평균<br>· 해석 구간: 80점 이상 잘 준비됨 / 60~79 보통 / 40~59 보완 필요 / 40점 미만 우선 관리 (잠정 기준)</p>'
     + '<p style="color:#3F4249">· 리포트는 <b>표지 → 리포트 안내 → 종합 결과 → 영역별 상세 → 실천 계획</b> 순서입니다. 영역별 해석과 지원 정보, 영역별 공식 사이트를 담았습니다.</p>'
     + '<div class="row"><button class="btn primary mini" data-act="closeModal">확인</button></div></div></div>';
 }
@@ -3016,6 +3016,7 @@ function renderReport(){
     +   '<div class="stat"><b>75<small>문항</small></b><span>기본·진로 27문항 + 영역별 48문항, 약 15분</span></div>'
     +   '<div class="stat"><b>5<small>점 척도</small></b><span>영역 준비도는 5점, 영역 중요도는 10~100점(10점 단위)으로 묻습니다</span></div>'
     + '</div>'
+    + '<p class="muted" style="margin:.5em 0 0">영역 점수는 8문항 응답을 0~100점으로 환산하며, 항목별 중요도에 따른 가중치(핵심 문항 1.5배)를 반영합니다.</p>'
     + '<div class="focusbox">'
     +   '<b>퇴직 후 진로 프로필을 먼저 보는 이유</b>'
     +   '<p>무엇을 하며 살지 방향이 먼저 서야 6개 영역의 준비 기준도 잡힙니다. 재취업인지, 창업인지, 귀농·귀촌인지, 배움과 여가인지에 따라 필요한 자격과 인맥, 건강 관리, 생활비, 관계의 모양이 달라지기 때문입니다. 그래서 이 진단은 <b>진로, 무엇을 하며 살지를 먼저 묻고</b>, 그 위에서 <b>6대 영역, 무엇을 갖출지를 8문항씩</b> 확인합니다.</p>'
@@ -3041,7 +3042,7 @@ function renderReport(){
   var p0b = head('guide')
     + '<h2 class="rp">4. 점수와 유형 읽는 법</h2>'
     + '<h3 class="gh">1) 점수 — 어느 단계인지 봅니다</h3>'
-    + '<p class="lead" style="margin-top:.2em">각 영역(8문항, 5점 척도)의 응답을 <b>0~100점 만점으로 환산</b>합니다. 여섯 영역을 평균한 값이 <b>종합 준비도</b>이고, 구간은 <b>80점 이상 잘 준비됨 · 60~79점 보통 · 40~59점 보완 필요 · 40점 미만 우선 관리</b>로 나눕니다. 중요도는 응답자가 10~100점(10점 단위)으로 매긴 값으로, 준비의 양이 아니라 <b>무엇부터 손댈지</b> 순서를 정합니다.</p>'
+    + '<p class="lead" style="margin-top:.2em">각 영역(8문항, 5점 척도)의 응답을 <b>0~100점 만점으로 환산</b>합니다. 이때 문항마다 무게가 같지 않습니다. <b>항목별 중요도에 따른 가중치(핵심 문항 1.5배)</b>를 반영해 환산합니다. 여섯 영역을 평균한 값이 <b>종합 준비도</b>이고, 구간은 <b>80점 이상 잘 준비됨 · 60~79점 보통 · 40~59점 보완 필요 · 40점 미만 우선 관리</b>로 나눕니다. 중요도는 응답자가 10~100점(10점 단위)으로 매긴 값으로, 준비의 양이 아니라 <b>무엇부터 손댈지</b> 순서를 정합니다.</p>'
     + '<h3 class="gh">2) 유형 — 그래서 어떻게 준비할지 봅니다</h3>'
     + '<p class="lead" style="margin-top:.2em">유형은 <b>준비도의 수준</b>(네 단계)과 <b>영역 간 차이</b>(20점 이상이면 격차형, 20점 미만이면 균형형)로 정해집니다. ○○ 자리에는 가장 높은(격차형은 가장 낮은) 영역 이름이 들어갑니다.</p>'
     + '<table class="ty"><tr><th style="width:13%">점수 · 단계</th><th>균형형 <span class="th-s">영역 차이 20점 미만</span></th><th>격차형 <span class="th-s">영역 차이 20점 이상</span></th></tr>'
@@ -3271,6 +3272,7 @@ function renderReport(){
   }
   var p4 = head()
     + '<h2 class="rp">영역별 상세 해석 (1/3)</h2>'
+    + '<p class="rp-sub">준비도는 항목별 가중치(핵심 문항 1.5배)를 반영해 100점으로 환산한 값이고, 아래 문항별 막대는 응답 그대로(1~5점)입니다.</p>'
     + r.cards.slice(0, 2).map(cardHtml).join('')
     + foot();
   var p5 = head()
@@ -3380,7 +3382,7 @@ function exportJson(){
     answers:state.answers,
     result:{ overall:r.overall, type:r.type, gap:r.gap,
       summary:r.summary.map(function(s){ return s.replace(/<[^>]+>/g, ''); }),
-      domains:r.domains.map(function(d){ return { name:d.name, sum:d.sum, pct:d.pct, importance:d.imp, level:d.level, quadrant:d.quad }; }),
+      domains:r.domains.map(function(d){ return { name:d.name, sum:d.sum, weightedSum:(d.wSum == null ? null : d.wSum), pct:d.pct, importance:d.imp, level:d.level, quadrant:d.quad }; }),
       points:r.points.map(function(p){ return { title:p.title, body:p.body }; }),
       cards:r.cards, recommendations:r.recs }
   };
@@ -3403,7 +3405,8 @@ function exportText(){
   r.summary.forEach(function(s, i){ L.push('  ' + (i + 1) + '. ' + s.replace(/<[^>]+>/g, '')); });
   L.push('');
   L.push('6대 영역');
-  r.domains.forEach(function(d){ L.push('  - ' + d.name + ': ' + d.pct + '점 (' + d.level + ', 합계 ' + d.sum + '/40, 중요도 ' + d.imp + '/100, ' + d.quad + ' 영역)'); });
+  r.domains.forEach(function(d){ L.push('  - ' + d.name + ': ' + d.pct + '점 (' + d.level + ', 중요도 ' + d.imp + '/100, ' + d.quad + ' 영역)'); });
+  L.push('  ※ 영역 점수는 8문항(1~5점) 응답을 0~100점으로 환산하며, 항목별 중요도에 따른 가중치(핵심 문항 1.5배)를 반영했습니다.');
   L.push('');
   L.push('진로 점검 포인트');
   r.points.forEach(function(p, i){ L.push('  ' + (i + 1) + ') ' + p.title + ': ' + p.body); });
