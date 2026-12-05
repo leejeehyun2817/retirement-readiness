@@ -1602,10 +1602,17 @@ function rrCompute_(a){
 
   /* ── 한눈에 보기 ── */
   var allReady = domains.every(function(d){ return d.pct1 >= 60; });
+  /* 최저·최고가 같은 점수로 여럿이면 한 영역만 짚지 않는다 */
+  var botTie = domains.filter(function(d){ return d.pct1 === sorted[5].pct1; }).sort(function(x, y){ return x.di - y.di; });
+  var botPhrase = botTie.length === domains.length
+    ? '여섯 영역이 모두 ' + sorted[5].pct + '점입니다.'
+    : (botTie.length > 1
+      ? botTie.map(function(d){ return rrEsc_(d.name) + '(' + d.pct + '점)'; }).join('·') + '이 함께 가장 낮습니다.'
+      : rrEsc_(sorted[5].name) + '(' + sorted[5].pct + '점)이 가장 낮습니다.');
   var s1 = allReady
     ? '6개 영역이 모두 60점 이상으로 고르게 준비된 <b>' + rrEsc_(type) + '</b>입니다.'
-    : '6개 영역 평균 ' + overall + '점(' + rrLevelOf_(overall) + ' 구간)으로 <b>' + rrEsc_(type) + '</b>이며, ' + rrEsc_(sorted[5].name) + '(' + sorted[5].pct + '점)이 가장 낮습니다.';
-  s1 += ' 특히 <b>' + rrEsc_(sorted[0].name) + '(' + sorted[0].pct + '점)</b>, <b>' + rrEsc_(sorted[1].name) + '(' + sorted[1].pct + '점)</b>이 강점입니다.';
+    : '6개 영역 평균 ' + overall + '점(' + rrLevelOf_(overall) + ' 구간)으로 <b>' + rrEsc_(type) + '</b>이며, ' + botPhrase;
+  if(sorted[0].pct1 > sorted[5].pct1) s1 += ' 특히 <b>' + rrEsc_(sorted[0].name) + '(' + sorted[0].pct + '점)</b>, <b>' + rrEsc_(sorted[1].name) + '(' + sorted[1].pct + '점)</b>이 강점입니다.';
 
   var midList = domains.filter(function(d){ return d.pct1 >= 60 && d.pct1 < 80; }).sort(function(x, y){ return y.pct1 - x.pct1; });
   var lowList = domains.filter(function(d){ return d.pct1 < 60; }).sort(function(x, y){ return x.pct1 - y.pct1; });
@@ -1696,7 +1703,7 @@ function rrCompute_(a){
     selText = '우선순위 영역을 고르지 않았습니다. 상담에서 아래 \'다듬을 영역\'의 첫 항목부터 정해 보세요.';
   } else if(sel.key === sorted[0].key){
     selText = '점수가 가장 높은 영역을 우선순위로 꼽으셨습니다. 이미 잘하고 있는 영역에서 무엇을 더 원하시는지(' + RR_PROBE[sel.key] + ')를 상담에서 함께 구체화하면 좋겠습니다.';
-  } else if(sel.key === sorted[5].key){
+  } else if(sel.key === sorted[5].key && sorted[5].pct1 < sorted[4].pct1){
     selText = '가장 낮은 영역을 정확히 짚으셨습니다. 이 영역은 ' + sel.pct + '점으로, 아래 상세 피드백의 실천 제안 2가지를 3개월 안에 해 보시길 권합니다.';
   } else {
     selText = sel.name + ' ' + sel.pct + '점을 우선순위로 꼽으셨습니다. ' + RR_PROBE[sel.key] + '를 중심으로 첫 3개월 계획을 세워 보세요.';
@@ -1735,6 +1742,7 @@ function rrCompute_(a){
     var four = its.filter(function(x){ return x.s === 4; });
     var asc = its.slice().sort(function(x, y){ return x.s - y.s || x.no - y.no; });
     var minS = asc[0].s;
+    var maxS = asc[asc.length - 1].s;
     var lows = its.filter(function(x){ return x.s === minS; }).slice(0, 3);
     var good = '';
     if(five.length){
@@ -1745,7 +1753,13 @@ function rrCompute_(a){
       good = '4점 이상 문항이 아직 없습니다.';
     }
     var watch = '';
-    if(minS <= 3){
+    if(minS === maxS && minS === 4){
+      watch = '4점 미만 문항이 없습니다. 지금 수준을 유지하며 균형을 보십시오.';
+    } else if(minS === maxS && minS >= 5){
+      watch = '8문항 모두 5점입니다. 강점으로 활용하십시오.';
+    } else if(minS === maxS){
+      watch = '8문항이 모두 ' + minS + '점으로 같습니다. 한 문항이 아니라 영역 전체를 한 단계 올리는 것이 과제입니다.';
+    } else if(minS <= 3){
       watch = '가장 낮은 ' + minS + '점 · ' + lows.map(function(x){ return x.short + '(' + x.no + ')'; }).join(', ') + '.';
     } else if(minS === 4){
       watch = '4점 미만 문항이 없습니다. 지금 수준을 유지하며 균형을 보십시오.';

@@ -3228,10 +3228,14 @@ function renderReport(){
   /* ── 10~12쪽 · 영역별 상세 피드백 ── */
   function kwChart(c){
     var its = c.items || [];
-    var minS = Math.min.apply(null, c.scores);
+    /* 8문항 점수가 모두 같으면(편차 0) '가장 낮음'을 붙이지 않는다 — 다른 문항보다 낮을 때만 */
+    var vals = its.length ? its.map(function(it){ return it.s || 0; }) : (c.scores || []);
+    var minS = Math.min.apply(null, vals);
+    var maxS = Math.max.apply(null, vals);
+    var hasSpread = minS < maxS;
     var rows = its.map(function(it){
       var v = it.s || 0;
-      var low = (v === minS);
+      var low = (hasSpread && v === minS);
       return '<div class="kwrow' + (low ? ' low' : '') + '">'
         + '<span class="kwl" title="' + esc(it.text) + '">' + esc(it.kw) + '</span>'
         + '<span class="kwb"><i style="width:' + Math.max(6, v * 20) + '%"></i></span>'
@@ -3246,8 +3250,9 @@ function renderReport(){
   }
   function interpBlock(c){
     var lead = '';
-    if(c.rank === 'bottom') lead = '이 리포트에서 가장 낮은 영역입니다. ';
-    else if(c.rank === 'top') lead = '가장 높이 준비된 영역입니다. ';
+    /* 다른 영역과 점수가 같으면(공동 최저·공동 최고) 한 영역만 '가장 낮음/높음'으로 짚지 않는다 */
+    if(c.rank === 'bottom' && hasBot) lead = '이 리포트에서 가장 낮은 영역입니다. ';
+    else if(c.rank === 'top' && hasTop) lead = '가장 높이 준비된 영역입니다. ';
     else if(c.quad === 'A') lead = '중요하게 보신 데 비해 준비가 덜 된 영역입니다. ';
     else if(c.isSel) lead = '가장 먼저 준비하고 싶다고 고르신 영역입니다. ';
     /* 해석 문구와 '왜 지금인가'는 서버가 응답에 맞춰 조합해 함께 내려준다 */
