@@ -101,6 +101,20 @@ function normalizeSiteBase_(v) {
   return s;
 }
 
+function isLegacySiteBase_(s) {
+  var v = String(s == null ? '' : s).trim().toLowerCase().replace(/\/+$/, '');
+  for (var i = 0; i < LEGACY_SITE_BASES.length; i++) {
+    if (v === LEGACY_SITE_BASES[i].toLowerCase()) return true;
+  }
+  return false;
+}
+
+/* 도메인 이전은 한 번만 — 이후 지현님이 시트에 직접 넣은 주소는 건드리지 않는다 */
+function siteMigrated_() { return scriptProp_('SITE_BASE_MIGRATED') === '1'; }
+function markSiteMigrated_() {
+  try { PropertiesService.getScriptProperties().setProperty('SITE_BASE_MIGRATED', '1'); } catch (e) {}
+}
+
 var SET_DEFAULTS = {
   'EXPIRE_DAYS': '7',
   'INVITE_DAYS': '14',
@@ -296,10 +310,19 @@ function getSetting_(key) {
         sh.getRange(i + 2, 2).setValue(v);
       }
       if (key === 'RESPONDENT_URL') {
-        /* 2026-12-05 커스텀 도메인 전환: 시트에 예전 GitHub Pages 주소가 남아 있으면 새 주소로 바꿔 적는다 */
-        var nv = normalizeSiteBase_(v);
-        if (nv !== String(v == null ? '' : v).trim().replace(/\/+$/, '')) sh.getRange(i + 2, 2).setValue(nv);
-        v = nv;
+        /* 2026-12-05 커스텀 도메인 전환: 빈 값은 새 도메인, 예전 GitHub Pages 주소는 한 번만 새 주소로 바꿔 적는다.
+           (이후 시트에 직접 넣은 주소 — 예전 주소 포함 — 는 그대로 둔다) */
+        var raw = String(v == null ? '' : v).trim().replace(/\/+$/, '');
+        if (!raw) {
+          v = SITE_URL_DEFAULT;
+          sh.getRange(i + 2, 2).setValue(v);
+        } else if (isLegacySiteBase_(raw) && !siteMigrated_()) {
+          v = SITE_URL_DEFAULT;
+          sh.getRange(i + 2, 2).setValue(v);
+          markSiteMigrated_();
+        } else {
+          v = raw;
+        }
       }
       SETTING_CACHE_[key] = v;
       return v;
