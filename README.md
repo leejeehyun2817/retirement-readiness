@@ -60,6 +60,7 @@
 - **DNS(Cloudflare `humancnc.com`)** — 레코드 추가: 이름 `uace-life`, 유형 `CNAME`, 값 `leejeehyun2817.github.io`, 프록시(주황 구름)는 **끄기(DNS only)**. 프록시를 켜 두면 GitHub 인증서 발급이 막혀 `Not Secure` 가 뜰 수 있습니다.
 - Apps Script `settings` 시트의 `RESPONDENT_URL` 에 예전 GitHub Pages 주소가 남아 있으면, 읽을 때(재배포 후 첫 실행) `https://uace-life.humancnc.com` 로 바꿔 적습니다. **이전은 한 번만** 하므로, 그 뒤에 시트에 직접 넣은 값(예전 주소 포함)은 그대로 씁니다. 시트에서 값을 지우면 새 도메인이 기본값입니다.
 - DNS 가 아직 안 붙었을 때는 새 링크가 열리지 않습니다. 그동안은 기존 GitHub Pages 주소로 만든 링크가 계속 동작하니, DNS·HTTPS 확인 뒤 새 링크를 배포해 주세요.
+- **HTTPS 인증서 발급 완료(2026-12-05 19:32)** — `CN=uace-life.humancnc.com`, 만료 2027-03-05, GitHub Pages `https_certificate.state = approved` · `https_enforced = true`. 발급 전(19:00~19:30)에는 `*.github.io` 인증서가 내려와 브라우저에 「연결이 비공개로 설정되어 있지 않습니다」 경고가 떴고, 발급 뒤 정상. 같은 증상이 다시 나오면 Settings → Pages 에서 Custom domain 을 지우고 Save → 다시 넣고 Save 하면 새 인증서를 요청합니다.
 
 ## v20 (2026-12-05) — 핵심 18문항에 가중치 1.5배
 
