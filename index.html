@@ -3233,9 +3233,11 @@ function renderReport(){
     var minS = Math.min.apply(null, vals);
     var maxS = Math.max.apply(null, vals);
     var hasSpread = minS < maxS;
+    /* 최저점이 3점 이하일 때만 '가장 낮음'으로 짚는다 — 4·5점만 있는 영역은 배지 없음 */
+    var showLow = hasSpread && minS <= 3;
     var rows = its.map(function(it){
       var v = it.s || 0;
-      var low = (hasSpread && v === minS);
+      var low = (showLow && v === minS);
       return '<div class="kwrow' + (low ? ' low' : '') + '">'
         + '<span class="kwl" title="' + esc(it.text) + '">' + esc(it.kw) + '</span>'
         + '<span class="kwb"><i style="width:' + Math.max(6, v * 20) + '%"></i></span>'
