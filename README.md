@@ -40,7 +40,8 @@
 - **서버** — `doPost` 에 `admin_batch_issue` 추가(`ADMIN_KEY` 확인). 코드 생성·`codes` 저장은 `issueBatch_()` 하나로 모아 시트 메뉴·대화상자·웹이 같은 로직을 씁니다. `admin_list` 응답에 `codeSummary`(기관별 발급·사용 현황)가 붙습니다.
 - **커스텀 도메인** — 초대 링크·담당자 현황 링크·관리자링크·안내 메일 주소의 기본값이 `https://uace-life.humancnc.com` 으로 바뀌었습니다(아래 「커스텀 도메인」 절).
 - **고친 버그** — 예전 `menuBatchIssue()` 는 `codes` 시트에 **19개 값**만 써서(시트는 20열) `setValues` 가 실패했습니다. 지금은 20열로 씁니다. 참고로 `명단(성명·이메일·연락처)에 코드 채우기` 의 '다른 시트 명단 → codes 시트에 추가' 경로에도 같은 19열 문제가 남아 있습니다(명단 시트에 직접 채우는 경로는 정상). 이번 작업 범위가 아니라 손대지 않았습니다.
-- 검증: quickjs 단위 69건 · 기존 회귀 158+79건 · Playwright 67건 · 시트 대화상자 24건 통과(콘솔 오류 0). 미리보기 `preview_admin_batch_v21.png`(1440px) · `preview_admin_batch_v21_mobile.png`(390px) · `preview_sheet_batch_v21.png`(시트 대화상자).
+- **문구** — 담당자 현황 화면의 「저도 진단해 보기」를 「나도 진단해 보기」로 바꿨습니다(`index.html`·안내문·시트 도움말·README 8곳).
+- 검증: quickjs 단위 75건 · 기존 회귀 158+79건 · Playwright 67건 · 시트 대화상자 24건 통과(콘솔 오류 0). 미리보기 `preview_admin_batch_v21.png`(1440px) · `preview_admin_batch_v21_mobile.png`(390px) · `preview_sheet_batch_v21.png`(시트 대화상자) · `preview_admin_v21.png`(초대 탭) · `preview_admin_v21_mobile.png`.
 - **Apps Script 새 버전 재배포가 필요합니다** — 시트 메뉴·대화상자·웹 발급기의 코드 탭이 모두 서버의 `admin_batch_issue`·`issueBatch_` 를 씁니다. 순서: 최신 `collector-apps-script.gs` 붙여넣고 저장 → 배포 → 배포 관리 → 수정 → 새 버전.
 
 ### 커스텀 도메인 — <https://uace-life.humancnc.com> (2026-12-05)
