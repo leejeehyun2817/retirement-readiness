@@ -18,6 +18,7 @@
   - (2026-12-04 초대 링크 v16) **신청자 화면** 초대 첫 화면 `preview_invite_v16_mobile.png`(390px) · `preview_invite_v16.png`(1280px) · 코드 발송 안내 `preview_invite_sent_v16_mobile.png` · 소진·만료 안내 `preview_invite_error_v16.png` · 받는 메일 예시 `preview_invite_mail_v16.png`
   - (2026-12-04 담당자 v16) 현황 화면 `preview_dash_v16.png`(1280px, 표) · `preview_dash_v16_mobile.png`(390px, 카드) · 시트 메뉴 `preview_sheet_create_v16.png` · `preview_sheet_create_done_v16.png` · `preview_sheet_list_v16.png` · `preview_sheet_dash_v16.png`
   - (2026-12-04 v18 한 페이지 발급기) 관리자 키 화면 `preview_admin_gate_v18.png` · 발급 화면(PC) `preview_admin_v18.png` · 모바일 `preview_admin_v18_mobile.png` · 시트 안 대화상자 `preview_sheet_dialog_v18.png`
+  - (2026-12-05 v21 코드 일괄 발급 한 화면) 코드 탭(PC) `preview_admin_batch_v21.png` · 모바일 `preview_admin_batch_v21_mobile.png` · 시트 안 대화상자 `preview_sheet_batch_v21.png` · 초대 탭 `preview_admin_v21.png` · 모바일 `preview_admin_v21_mobile.png` — 초대 탭은 위 탭이 붙은 화면이고, 기능·목록은 v18과 같습니다
   - (2026-12-04 v17) 15쪽 PDF `preview_report_v17_full.pdf` · 생성 중 화면 `preview_loading_v17.png` — 문항·채점·해석을 서버로 옮긴 뒤에도 리포트 출력은 v16과 100% 동일합니다
   - (2026-12-05 v19) 중요도 10점 단위 버튼 `preview_imp_buttons_v19.png`(1280px) · `preview_imp_buttons_v19_mobile.png`(390px) · 15쪽 PDF `preview_report_v19_full.pdf` · 표지 `preview_report_v19_p01_cover.png`
   - (2026-12-05 v18.2 인쇄 정리) 15쪽 PDF `preview_report_v18_full.pdf` · 표지 `preview_report_v18_p01_cover.png` · 안내 `preview_report_v18_p02_guide.png` · 실천 계획 `preview_report_v18_p15_plan.png` — 인쇄할 때 브라우저가 넣던 머리글·바닥글(페이지 제목·URL·날짜·쪽번호)이 사라졌고, 내용·쪽수·레이아웃은 v17과 같습니다
@@ -25,6 +26,21 @@
   - (2026-12-04 명칭 변경 v15) 인증 화면 `preview_auth_v15.png` · 모바일 `preview_auth_v15_mobile.png` · 시작 화면 `preview_intro_v15.png` · 15쪽 PDF `preview_report_v15_full.pdf` · 표지 `preview_report_v15_p01_cover.png` · 안내 `preview_report_v15_p02_guide.png` · 6개 핵심 영역 `preview_report_v15_p03_areas.png` · 종합 `preview_report_v15_p05_summary.png` · 6개 영역 결과 `preview_report_v15_p08_domains.png` · 우선순위 `preview_report_v15_p09_priority.png` · 영역 상세 `preview_report_v15_p10_detail.png` · QR `preview_report_v15_p13_qr.png` · 실천 계획 `preview_report_v15_p15_plan.png` — 「정년퇴직 준비도 진단」을 **U-ACE 생애설계 진단 · 다시, 에이스**로 바꾸고 샘플 응답의 2순위를 귀촌에서 프리랜서·컨설팅·강의로 교체
   - (2026-12-05 v20 핵심 18문항 가중치) 15쪽 PDF `preview_report_v20_full.pdf` · 표지 `preview_report_v20_p01_cover.png` · 리포트 안내 `preview_report_v20_p02.png` · 점수 읽는 법 `preview_report_v20_p04.png` · 종합 `preview_report_v20_p05.png` · 영역 상세 1/3~3/3 `preview_report_v20_p10.png`·`preview_report_v20_p11.png`·`preview_report_v20_p12.png`
   - (이전 버전 참고) `preview_report_v8_full.pdf`, `preview_report_v8_p05_summary.png`
+
+## v21 (2026-12-05) — 코드 일괄 발급도 한 화면 (웹 탭 · 시트 대화상자)
+
+회사/기관명 · 코드 개수 · 접두어를 **3단계 입력창**으로 받던 `코드 일괄 발급`을 **한 화면 입력·저장**으로 바꿨습니다. 웹 발급기(`admin.html`)에 **탭**을 두어 초대·현황 링크와 코드 일괄 발급을 한 페이지에서 오갑니다.
+
+- **웹 발급기** — `admin.html` 위 탭 `초대·현황 링크 발급` / `코드 일괄 발급`. 주소 끝에 `#batch`를 붙이면 코드 탭으로 바로 열립니다.
+  - 한 화면 입력: ① 회사/기관명 ② 코드 개수(1~500) ③ 접두어(기본 `HC`, 영문·숫자 4자, 미리보기 `HC-XXXX-XXXX`).
+  - **[코드 발급하고 저장]** 한 번 → `codes` 시트에 즉시 저장 → 같은 화면에 코드 목록과 **[전체 복사]**·**[CSV 다운로드]**(`UACE_코드_기관명_날짜.csv`)가 나옵니다.
+  - 아래 **기관별 발급 현황**: 전체·미사용·진행중·완료 코드 수와 기관별 발급/미사용/완료/최근 응답(최근 12곳). 코드 원문·응시자 정보는 보여 주지 않습니다.
+  - 기존 `초대·현황 링크 발급` 탭과 최근 목록은 그대로이고, 탭을 오가도 입력값·목록이 유지됩니다.
+- **시트 메뉴** — `코드 일괄 발급 (회사명·개수·접두어)…` 가 3단계 입력창 대신 **한 화면 대화상자**를 먼저 띄웁니다. 결과 코드 목록과 [전체 복사]가 같은 창에 나오고, **25초 동안 응답이 없으면** 안내와 함께 [웹 발급기] 바로가기를 보여 줍니다. 대화상자를 아예 못 열 때만 예전 3단계 입력창으로 물러섭니다.
+- **서버** — `doPost` 에 `admin_batch_issue` 추가(`ADMIN_KEY` 확인). 코드 생성·`codes` 저장은 `issueBatch_()` 하나로 모아 시트 메뉴·대화상자·웹이 같은 로직을 씁니다. `admin_list` 응답에 `codeSummary`(기관별 발급·사용 현황)가 붙습니다.
+- **고친 버그** — 예전 `menuBatchIssue()` 는 `codes` 시트에 **19개 값**만 써서(시트는 20열) `setValues` 가 실패했습니다. 지금은 20열로 씁니다. 참고로 `명단(성명·이메일·연락처)에 코드 채우기` 의 '다른 시트 명단 → codes 시트에 추가' 경로에도 같은 19열 문제가 남아 있습니다(명단 시트에 직접 채우는 경로는 정상). 이번 작업 범위가 아니라 손대지 않았습니다.
+- 검증: quickjs 단위 69건 · 기존 회귀 158+79건 · Playwright 67건 · 시트 대화상자 24건 통과(콘솔 오류 0). 미리보기 `preview_admin_batch_v21.png`(1440px) · `preview_admin_batch_v21_mobile.png`(390px) · `preview_sheet_batch_v21.png`(시트 대화상자).
+- **Apps Script 새 버전 재배포가 필요합니다** — 시트 메뉴·대화상자·웹 발급기의 코드 탭이 모두 서버의 `admin_batch_issue`·`issueBatch_` 를 씁니다. 순서: 최신 `collector-apps-script.gs` 붙여넣고 저장 → 배포 → 배포 관리 → 수정 → 새 버전.
 
 ## v20 (2026-12-05) — 핵심 18문항에 가중치 1.5배
 

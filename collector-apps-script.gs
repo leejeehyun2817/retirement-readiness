@@ -1839,6 +1839,7 @@ function doPost(e) {
     else if (action === 'issueSelf') out = apiIssueSelf_(d);
     else if (action === 'admin_list') out = apiAdminList_(d);
     else if (action === 'admin_create') out = apiAdminCreate_(d);
+    else if (action === 'admin_batch_issue') out = apiAdminBatchIssue_(d);
     else out = appendLegacy_(d);
   } catch (err) {
     out = { ok: false, error: 'server', message: String(err) };
@@ -2038,7 +2039,7 @@ function onOpen() {
     .addItem('선택한 현황: 담당자 안내문 보기', 'menuDashboardNotice')
     .addItem('dashboards 시트 열기', 'menuOpenDashboards')
     .addSeparator()
-    .addItem('코드 일괄 발급…', 'menuBatchIssue')
+    .addItem('코드 일괄 발급 (회사명·개수·접두어)…', 'menuBatchIssue')
     .addItem('명단(성명·이메일·연락처)에 코드 채우기', 'menuFillRoster')
     .addItem('codes 시트 열기', 'menuOpenCodes')
     .addItem('선택한 행 코드 재발송', 'menuResendCodes')
@@ -2057,40 +2058,84 @@ function onOpen() {
     .addToUi();
 }
 
-function menuBatchIssue() {
-  var ui = SpreadsheetApp.getUi();
-  var r1 = ui.prompt('코드 일괄 발급 (1/3)', '회사/기관명을 입력하세요.', ui.ButtonSet.OK_CANCEL);
-  if (r1.getSelectedButton() !== ui.Button.OK) return;
-  var org = r1.getResponseText().trim();
+/* ============================================================
+   코드 일괄 발급 — 회사/기관명 · 개수 · 접두어를 한 화면에서 받는다
+   ------------------------------------------------------------
+   시트 메뉴는 한 화면 대화상자(batchIssueDialogHtml_)를 먼저 띄우고,
+   대화상자를 열 수 없는 환경에서만 예전 입력창(menuBatchIssuePrompt_)으로
+   물러선다. 웹 발급기(admin.html)의 「코드 일괄 발급」 탭은
+   admin_batch_issue 액션 → apiAdminBatchIssue_ → issueBatch_ 로
+   같은 저장 로직을 쓴다.
+   ============================================================ */
+var BATCH_MAX = 500;
 
-  var r2 = ui.prompt('코드 일괄 발급 (2/3)', '발급할 인원 수를 숫자로 입력하세요. (최대 500)', ui.ButtonSet.OK_CANCEL);
-  if (r2.getSelectedButton() !== ui.Button.OK) return;
-  var n = parseInt(r2.getResponseText().replace(/[^0-9]/g, ''), 10);
-  if (!n || n < 1) { ui.alert('인원 수를 확인해 주세요.'); return; }
-  n = Math.min(n, 500);
+function cleanBatchPrefix_(v) {
+  var p = String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+  return p || 'HC';
+}
 
-  var r3 = ui.prompt('코드 일괄 발급 (3/3)', '접두어를 입력하세요. (기본 HC → HC-XXXX-XXXX)', ui.ButtonSet.OK_CANCEL);
-  if (r3.getSelectedButton() !== ui.Button.OK) return;
-  var prefix = r3.getResponseText().trim() || 'HC';
+/* 코드 n개를 만들어 codes 시트에 한 번에 저장하고 목록을 돌려준다.
+   모든 행은 CODE_HEADERS(20열)와 같은 길이로 쓴다.
+   (예전 menuBatchIssue 는 19열로 써서 setValues 가 실패했다) */
+function issueBatch_(orgIn, countIn, prefixIn) {
+  var orgT = String(orgIn == null ? '' : orgIn).replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (!orgT) return { ok: false, error: 'input', field: 'org', message: '회사/기관명을 입력해 주세요.' };
+  var n = parseInt(String(countIn == null ? '' : countIn).replace(/[^0-9]/g, ''), 10);
+  if (!n || n < 1) return { ok: false, error: 'input', field: 'count', message: '코드 개수를 1 이상의 숫자로 입력해 주세요.' };
+  if (n > BATCH_MAX) return { ok: false, error: 'input', field: 'count', message: '코드는 한 번에 ' + BATCH_MAX + '개까지입니다. 나눠서 발급해 주세요.' };
+  var prefix = cleanBatchPrefix_(prefixIn);
 
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ensureCodes_(ss);
   var used = codeIndex_(sh);
   var adminKey = String(getSetting_('ADMIN_KEY') || '');
   var base = String(getSetting_('RESPONDENT_URL') || '').replace(/\/+$/, '');
+  var codes = [];
   var rows = [];
-  var first = '', last = '';
   for (var i = 0; i < n; i++) {
-    var c;
-    do { c = randomCode_(prefix); } while (used[c]);
+    var c = '', guard = 0;
+    do { c = randomCode_(prefix); guard++; } while (used[c] && guard < 2000);
+    if (used[c]) return { ok: false, error: 'server', message: '새 코드를 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.' };
     used[c] = 1;
-    if (!first) first = c;
-    last = c;
-    rows.push([c, '미사용', '', org, '', '', '', '', '', '', '', '',
-      base + '/?code=' + encodeURIComponent(c) + '&admin=' + encodeURIComponent(adminKey), '', '', '', '', '', '']);
+    codes.push(c);
+    rows.push([c, '미사용', '', orgT, '', '', '', '', '', '', '', '',
+      base + '/?code=' + encodeURIComponent(c) + '&admin=' + encodeURIComponent(adminKey),
+      '', '', '', '', '', '', '']);
   }
-  sh.getRange(sh.getLastRow() + 1, 1, rows.length, CODE_HEADERS.length).setValues(rows);
-  ui.alert('완료', org + ' · ' + n + '개 코드를 발급했습니다.\n예: ' + first + ' ~ ' + last +
+  var startRow = sh.getLastRow() + 1;
+  sh.getRange(startRow, 1, rows.length, CODE_HEADERS.length).setValues(rows);
+  var now = new Date();
+  return {
+    ok: true, org: orgT, count: n, prefix: prefix, codes: codes,
+    first: codes[0], last: codes[codes.length - 1],
+    base: base, createdAt: now.toISOString(),
+    rowsFrom: startRow, rowsTo: startRow + n - 1
+  };
+}
+
+/* 시트 메뉴: 한 화면 대화상자 → 열리지 않으면 연속 입력창 */
+function menuBatchIssue() {
+  try {
+    var html = HtmlService.createHtmlOutput(batchIssueDialogHtml_()).setWidth(700).setHeight(720);
+    SpreadsheetApp.getUi().showModalDialog(html, '코드 일괄 발급 — 회사명 · 개수 · 접두어');
+  } catch (e) {
+    menuBatchIssuePrompt_();
+  }
+}
+
+/* 대화상자를 띄울 수 없는 환경을 위한 예전 방식 입력 */
+function menuBatchIssuePrompt_() {
+  var ui = SpreadsheetApp.getUi();
+  var r1 = ui.prompt('코드 일괄 발급 (1/3)', '회사/기관명을 입력하세요.', ui.ButtonSet.OK_CANCEL);
+  if (r1.getSelectedButton() !== ui.Button.OK) return;
+  var r2 = ui.prompt('코드 일괄 발급 (2/3)', '발급할 코드 개수를 숫자로 입력하세요. (최대 ' + BATCH_MAX + ')', ui.ButtonSet.OK_CANCEL);
+  if (r2.getSelectedButton() !== ui.Button.OK) return;
+  var r3 = ui.prompt('코드 일괄 발급 (3/3)', '접두어를 입력하세요. (기본 HC → HC-XXXX-XXXX)', ui.ButtonSet.OK_CANCEL);
+  if (r3.getSelectedButton() !== ui.Button.OK) return;
+
+  var res = issueBatch_(r1.getResponseText(), r2.getResponseText(), r3.getResponseText());
+  if (!res.ok) { ui.alert('발급하지 못했습니다', res.message || '다시 시도해 주세요.', ui.ButtonSet.OK); return; }
+  ui.alert('완료', res.org + ' · ' + res.count + '개 코드를 발급했습니다.\n예: ' + res.first + ' ~ ' + res.last +
     '\n\ncodes 시트의 [관리자링크] 열을 복사해 두면 완료 건을 바로 열어 볼 수 있습니다.', ui.ButtonSet.OK);
 }
 
@@ -2670,6 +2715,96 @@ function adminDialogScript_(dashFirst) {
   return s.join('\n');
 }
 
+/* ============================================================
+   코드 일괄 발급 — 시트 안 대화상자 (한 화면)
+   ------------------------------------------------------------
+   회사/기관명 · 코드 개수 · 접두어를 한 화면에서 넣고 한 번만 누른다.
+   25초 동안 응답이 없으면(다중 구글 계정 환경 등) 안내와 함께
+   웹 발급기 바로가기를 보여 준다.
+   ============================================================ */
+function batchIssueDialogHtml_() {
+  var web = webAdminUrl_() + '#batch';
+  var h = [];
+  h.push('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><base target="_top">');
+  h.push(inviteDialogCss_());
+  h.push('<style>'
+    + '.prev{margin:7px 0 0;font-size:12.5px;font-weight:800;color:#4A3094;letter-spacing:.03em}'
+    + '.prev span{color:#8A9088;font-weight:700;letter-spacing:0}'
+    + '.codes{margin:10px 0 0;width:100%;min-height:120px;max-height:300px;border:1px solid #DDE1E6;border-radius:9px;padding:10px 11px;'
+    + 'font:12.5px/1.75 ui-monospace,Menlo,Consolas,monospace;color:#25262B;background:#fff;white-space:pre;resize:vertical}'
+    + '.rowact{display:flex;gap:10px;margin-top:10px;align-items:center}'
+    + '.rowact button{flex:0 0 auto;height:34px;padding:0 14px;font-size:12.5px;border-radius:8px;background:#25262B;border-color:#25262B;color:#fff}'
+    + '.rowact a.open{flex:0 0 auto;font-size:12px}'
+    + '</style>');
+  h.push('</head><body><div class="wrap">');
+  h.push('<h2>코드 일괄 발급</h2>');
+  h.push('<p class="hint">회사/기관명 · 코드 개수 · 접두어를 <b>한 화면</b>에서 넣고 <b>[코드 발급하고 저장]</b>을 한 번 누르면 codes 시트에 바로 저장됩니다.</p>');
+  h.push('<label for="org">회사/기관명</label>');
+  h.push('<input id="org" type="text" placeholder="예: 롯데정밀화학" autocomplete="off" maxlength="120">');
+  h.push('<div class="row">');
+  h.push('<div><label for="count">코드 개수 (1~' + BATCH_MAX + ')</label><input id="count" type="number" min="1" max="' + BATCH_MAX + '" inputmode="numeric" placeholder="예: 10"><span class="mini">한 번에 최대 ' + BATCH_MAX + '개</span></div>');
+  h.push('<div><label for="prefix">접두어</label><input id="prefix" type="text" value="HC" maxlength="4" autocomplete="off" spellcheck="false"><span class="mini">영문·숫자 4자까지</span></div>');
+  h.push('</div>');
+  h.push('<p class="prev">미리보기 <span id="prev">HC-XXXX-XXXX</span></p>');
+  h.push('<div class="msg" id="msg"></div>');
+  h.push('<div class="acts"><button class="primary" id="ok">코드 발급하고 저장</button><button id="reset">입력 지우기</button></div>');
+  h.push('<div id="out"></div>');
+  h.push('<p class="foot">codes 시트에 저장되고, 관리자용 열람 링크는 codes 시트 [관리자링크] 열에 채워집니다. '
+    + 'CSV 내려받기·기관별 현황은 <a href="' + web + '" target="_blank">웹 발급기</a>에서 볼 수 있습니다. '
+    + '(시트 안 창은 구글 계정이 여러 개 로그인된 브라우저에서 응답이 멈출 수 있습니다)</p>');
+  h.push('</div>');
+  h.push(batchIssueDialogScript_());
+  h.push('</body></html>');
+  return h.join('\n');
+}
+
+function batchIssueDialogScript_() {
+  var s = [];
+  s.push('<script>');
+  s.push('var busy=false,timer=null;');
+  s.push('var MAX=' + BATCH_MAX + ';');
+  s.push('var FAILTXT="응답이 없습니다. 창을 닫았다가 다시 열거나, 아래 \'웹 발급기\'에서 발급해 주세요.";');
+  s.push('function $(i){return document.getElementById(i);}');
+  s.push('function el(t,c,x){var e=document.createElement(t);if(c){e.className=c;}if(x!=null){e.textContent=x;}return e;}');
+  s.push('function msg(t,ok){var m=$("msg");m.textContent=t||"";m.className="msg"+(ok?" good":"");}');
+  s.push('function pref(){var p=$("prefix").value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4);return p||"HC";}');
+  s.push('function prev(){$("prev").textContent=pref()+"-XXXX-XXXX";}');
+  s.push('function copy(t){var a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.top="-1000px";a.style.opacity="0";document.body.appendChild(a);a.select();var ok=false;try{ok=document.execCommand("copy");}catch(e){ok=false;}document.body.removeChild(a);if(ok){return true;}try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(function(){});return true;}}catch(e){}return false;}');
+  s.push('function stopWait(){if(timer){clearTimeout(timer);timer=null;}}');
+  s.push('function startWait(){stopWait();timer=setTimeout(function(){busy=false;var b=$("ok");b.disabled=false;b.textContent="코드 발급하고 저장";msg(FAILTXT,false);},25000);}');
+  s.push('function showResult(o){var w=$("out");w.innerHTML="";if(!o||!o.ok){return;}');
+  s.push('var c=el("div","card ok");c.appendChild(el("h3",null,o.count+"개 코드를 발급했습니다"));');
+  s.push('c.appendChild(el("p","hint",(o.org||"")+" · 접두어 "+(o.prefix||"HC")+" · codes 시트 "+(o.rowsFrom||"")+"~"+(o.rowsTo||"")+"행에 저장"));');
+  s.push('var ta=el("textarea","codes");ta.readOnly=true;ta.value=(o.codes||[]).join("\\n");ta.style.height=Math.min(300,Math.max(120,(o.codes||[]).length*21+24))+"px";c.appendChild(ta);');
+  s.push('var bar=el("div","rowact");var b=el("button",null,"전체 복사");b.type="button";');
+  s.push('b.addEventListener("click",function(){if(copy(ta.value)){b.textContent="복사됨 ✓";setTimeout(function(){b.textContent="전체 복사";},1600);}else{b.textContent="길게 눌러 복사";}});');
+  s.push('bar.appendChild(b);c.appendChild(bar);');
+  s.push('c.appendChild(el("p","mini","응답자에게는 코드만 알려 주면 됩니다. 관리자용 열람 링크는 codes 시트 [관리자링크] 열에 있습니다."));');
+  s.push('w.appendChild(c);}');
+  s.push('function submit(){if(busy){return;}');
+  s.push('var org=$("org").value.replace(/\\s+/g," ").trim();');
+  s.push('if(!org){msg("회사/기관명을 입력해 주세요.");$("org").focus();return;}');
+  s.push('var n=parseInt(String($("count").value).replace(/[^0-9]/g,""),10);');
+  s.push('if(!n||n<1){msg("코드 개수를 1 이상 숫자로 입력해 주세요.");$("count").focus();return;}');
+  s.push('if(n>MAX){msg("코드는 한 번에 "+MAX+"개까지입니다.");$("count").focus();return;}');
+  s.push('busy=true;msg("");var b=$("ok");b.disabled=true;b.textContent="발급하는 중…";');
+  s.push('google.script.run.withSuccessHandler(function(r){stopWait();busy=false;b.disabled=false;b.textContent="코드 발급하고 저장";');
+  s.push('if(!r||!r.ok){msg((r&&(r.message||r.error))||"발급하지 못했습니다. 다시 시도해 주세요.",false);return;}');
+  s.push('showResult(r);msg("codes 시트에 저장했습니다. 아래 코드를 복사해 쓰세요.",true);');
+  s.push('}).withFailureHandler(function(e){stopWait();busy=false;b.disabled=false;b.textContent="코드 발급하고 저장";');
+  s.push('msg("오류: "+((e&&e.message)||e)+" — 웹 발급기를 이용해 주세요.",false);');
+  s.push('}).adminBatchIssueFromDialog(org,n,pref());');
+  s.push('startWait();}');
+  s.push('$("ok").addEventListener("click",submit);');
+  s.push('$("prefix").addEventListener("input",prev);');
+  s.push('$("prefix").addEventListener("blur",function(){$("prefix").value=pref();prev();});');
+  s.push('$("reset").addEventListener("click",function(){$("org").value="";$("count").value="";$("prefix").value="HC";prev();msg("");$("out").innerHTML="";$("org").focus();});');
+  s.push('document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.tagName==="INPUT"){submit();}});');
+  s.push('prev();');
+  s.push('</script>');
+  return s.join('\n');
+}
+
 /* 대화상자·웹 발급기 → 초대(+현황) 링크를 한 번에 만든다.
    대화상자는 시트 소유자가 직접 연 것이므로 키를 다시 묻지 않는다. */
 function adminCreateFromDialog(org, allowed, days, memo, withDash, manager, contact) {
@@ -2688,6 +2823,15 @@ function adminCreateFromDialog(org, allowed, days, memo, withDash, manager, cont
 function adminListFromDialog(limit) {
   try {
     return apiAdminList_({ limit: limit, key: String(getSetting_('ADMIN_KEY') || '') });
+  } catch (e) {
+    return { ok: false, error: 'server', message: String((e && e.message) ? e.message : e) };
+  }
+}
+
+/* 대화상자에서 코드 일괄 발급 — 시트 소유자가 직접 연 창이므로 키를 다시 묻지 않는다 */
+function adminBatchIssueFromDialog(org, count, prefix) {
+  try {
+    return issueBatch_(org, count, prefix);
   } catch (e) {
     return { ok: false, error: 'server', message: String((e && e.message) ? e.message : e) };
   }
@@ -3142,6 +3286,18 @@ function inviteBrief_(rec, usedIn) {
 }
 
 /* 초대 + (체크 시) 담당자 현황 링크를 한 번에 만든다 */
+/* 코드 일괄 발급 (웹 발급기 admin.html·외부 POST) — ADMIN_KEY 확인 후 codes 시트에 저장 */
+function apiAdminBatchIssue_(d) {
+  d = d || {};
+  if (!adminKeyOk_(d.key)) return { ok: false, error: 'auth', message: '관리자 키가 올바르지 않습니다.' };
+  try {
+    return issueBatch_(d.org, d.count, d.prefix);
+  } catch (e) {
+    return { ok: false, error: 'server', message: String((e && e.message) ? e.message : e) };
+  }
+}
+
+/* 초대 + (체크 시) 담당자 현황 링크를 한 번에 만든다 */
 function apiAdminCreate_(d) {
   d = d || {};
   if (!adminKeyOk_(d.key)) return { ok: false, error: 'auth', message: '관리자 키가 올바르지 않습니다.' };
@@ -3211,6 +3367,46 @@ function orgCounts_(rows) {
   return map;
 }
 
+/* codes 시트 요약 — 기관별 발급·사용 현황(개인정보 없이 숫자만) */
+function codeSummaryOf_(codes) {
+  var out = { total: 0, unused: 0, progress: 0, done: 0, stopped: 0, orgs: [] };
+  var map = {};
+  for (var i = 0; i < codes.length; i++) {
+    var r = codes[i];
+    if (!r.code) continue;
+    out.total++;
+    var st = r.status;
+    if (st === '완료') out.done++;
+    else if (st === '진행중') out.progress++;
+    else if (st === '중지') out.stopped++;
+    else out.unused++;
+    if (r.kind === '담당자') continue;
+    var org = String(r.org || '').trim() || '(회사명 없음)';
+    if (!map[org]) map[org] = { org: org, total: 0, unused: 0, progress: 0, done: 0, stopped: 0, lastAt: '' };
+    var o = map[org];
+    o.total++;
+    if (st === '완료') o.done++;
+    else if (st === '진행중') o.progress++;
+    else if (st === '중지') o.stopped++;
+    else o.unused++;
+    var t = r.savedAt || r.startedAt || r.doneAt || r.reqAt || '';
+    var ti = t ? new Date(t).getTime() : 0;
+    var li = o.lastAt ? new Date(o.lastAt).getTime() : 0;
+    if (ti && ti > li) o.lastAt = iso_(t);
+  }
+  var orgs = [];
+  for (var k in map) if (Object.prototype.hasOwnProperty.call(map, k)) orgs.push(map[k]);
+  orgs.sort(function (a, b) {
+    var tb = b.lastAt ? new Date(b.lastAt).getTime() : 0;
+    var ta = a.lastAt ? new Date(a.lastAt).getTime() : 0;
+    if (tb !== ta) return tb - ta;
+    return b.total - a.total;
+  });
+  out.orgs = orgs.slice(0, 12);
+  out.orgCount = orgs.length;
+  return out;
+}
+
 /* 최근 발급 목록 — 개인정보 없이 링크·상태만 */
 function apiAdminList_(d) {
   d = d || {};
@@ -3266,6 +3462,7 @@ function apiAdminList_(d) {
     webUrl: webAdminUrl_(),
     defaultDays: Number(getSetting_('INVITE_DAYS') || 14) || 14,
     totals: { invites: allInvites.length, active: active, dashboards: allDash.length },
+    codeSummary: codeSummaryOf_(codes),
     invites: allInvites.slice(0, limit),
     dashboards: allDash.slice(0, limit)
   };

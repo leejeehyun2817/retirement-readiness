@@ -92,6 +92,25 @@ button.sm{height:32px;font-size:12px;padding:0 10px;border-radius:8px}
 .actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
 .actions .primary{flex:1 1 240px}
 
+/* 탭 */
+.tabs{display:flex;gap:5px;margin:0 0 16px;padding:5px;background:#ECEDE5;border:1px solid var(--line);border-radius:12px}
+.tabs button{flex:1 1 0;min-width:0;height:44px;border:0;border-radius:9px;background:transparent;color:#5A5F68;font-size:13.5px;font-weight:800;letter-spacing:-.02em}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--accent);box-shadow:0 1px 2px rgba(37,38,43,.07)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 코드 일괄 발급 */
+.prev{margin:8px 0 0;font-size:12.5px;font-weight:800;color:var(--accent);letter-spacing:.03em}
+.prev span{color:var(--muted);font-weight:700;letter-spacing:.02em}
+.codes{margin-top:12px;width:100%;min-height:132px;max-height:430px;border:1px solid var(--line2);border-radius:10px;padding:11px 13px;background:#fff;color:var(--ink);font:12.5px/1.85 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre;resize:vertical}
+.codes:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,48,148,.12)}
+.resultacts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.resultacts .copy,.resultacts .ghost{height:40px;padding:0 16px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:8px 8px 6px}
+.stat{flex:1 1 0;min-width:96px;border:1px solid var(--line);border-radius:11px;padding:9px 12px;background:#FBFBF8}
+.stat b{display:block;font-size:18px;line-height:1.25;font-variant-numeric:tabular-nums}
+.stat span{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-top:2px}
+
 /* 결과 카드 */
 .result{margin-top:18px;border-color:var(--point-line);background:linear-gradient(180deg,#F7FBFA,#FFFFFF)}
 .result-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -143,6 +162,8 @@ table.tbl td.act .openlink{font-size:11.5px;margin-left:8px}
   .head h1{font-size:20px}
   .head .ghost{align-self:flex-end;margin-top:0}
   .grid{grid-template-columns:1fr}
+  .tabs button{font-size:12.5px;height:42px;padding:0 6px}
+  .stat{flex:1 1 calc(50% - 4px);min-width:0}
   .actions{flex-direction:column}
   .actions .primary{flex:1 1 auto;width:100%}
   .actions .ghost{width:100%}
@@ -203,10 +224,17 @@ table.tbl td.act .openlink{font-size:11.5px;margin-left:8px}
     <div class="head">
       <div>
         <h1>한 페이지 발급기</h1>
-        <p class="sub">받는 곳 · 인원 · 기한을 한 화면에서 넣고 저장하면 초대 링크가 바로 나옵니다. 담당자 현황 링크도 같은 화면에서 함께 만듭니다.</p>
+        <p class="sub">초대·현황 링크와 코드 일괄 발급을 한 화면에서 저장합니다. 위 탭을 눌러 바꿔 쓸 수 있고, 어느 탭이든 입력칸을 한 화면에 모아 두었습니다.</p>
       </div>
       <button class="ghost" id="lockBtn" type="button">키 지우기</button>
     </div>
+
+    <nav class="tabs" id="tabs" role="tablist" aria-label="발급 종류">
+      <button type="button" id="tabInvite" role="tab" aria-selected="true" aria-controls="paneInvite">초대·현황 링크 발급</button>
+      <button type="button" id="tabBatch" role="tab" aria-selected="false" aria-controls="paneBatch">코드 일괄 발급</button>
+    </nav>
+
+    <div id="paneInvite" role="tabpanel" aria-labelledby="tabInvite">
 
     <form class="card" id="form" novalidate>
       <div class="grid">
@@ -276,6 +304,54 @@ table.tbl td.act .openlink{font-size:11.5px;margin-left:8px}
       이 화면은 링크를 만들기만 합니다. 응시자의 이름·연락처·점수·리포트는 보여 주지 않습니다.
       초대 링크·현황 링크는 각각 받는 분에게만 보내 주세요.
     </p>
+
+    </div><!-- /paneInvite -->
+
+    <!-- 코드 일괄 발급 -->
+    <div id="paneBatch" role="tabpanel" aria-labelledby="tabBatch" hidden>
+
+      <form class="card" id="batchForm" novalidate>
+        <div class="grid">
+          <div class="f full">
+            <label for="bOrg">회사/기관명</label>
+            <input id="bOrg" type="text" placeholder="예: 롯데정밀화학" autocomplete="off" maxlength="120">
+          </div>
+          <div class="f">
+            <label for="bCount">코드 개수 (1~500)</label>
+            <input id="bCount" type="number" min="1" max="500" inputmode="numeric" placeholder="예: 10">
+            <span class="hint">한 번에 최대 500개</span>
+          </div>
+          <div class="f">
+            <label for="bPrefix">접두어</label>
+            <input id="bPrefix" type="text" value="HC" maxlength="4" autocomplete="off" spellcheck="false" autocapitalize="characters">
+            <span class="hint">영문·숫자 4자까지 · 비우면 HC</span>
+          </div>
+        </div>
+        <p class="prev">미리보기 <span id="bPreview">HC-XXXX-XXXX</span></p>
+        <div class="actions">
+          <button class="primary" id="bSave" type="submit">코드 발급하고 저장</button>
+          <button class="ghost" id="bClear" type="button">입력 지우기</button>
+        </div>
+        <p class="err" id="bErr" role="alert"></p>
+      </form>
+
+      <section class="card result" id="bResult" hidden aria-live="polite"></section>
+
+      <section class="lists">
+        <div class="listhead">
+          <h2>기관별 발급 현황</h2>
+          <button class="ghost sm" id="bReload" type="button">새로고침</button>
+        </div>
+        <div class="card table-wrap" id="batchSummary"><div class="empty">불러오는 중…</div></div>
+        <p class="tiny" id="bTotals"></p>
+      </section>
+
+      <p class="foot">
+        발급한 코드는 codes 시트에 바로 저장됩니다. 응답자에게는 코드만 알려 주세요.
+        관리자용 열람 링크는 codes 시트 [관리자링크] 열에 자동으로 채워집니다.
+      </p>
+
+    </div><!-- /paneBatch -->
   </section>
 
 </main>
@@ -292,12 +368,27 @@ table.tbl td.act .openlink{font-size:11.5px;margin-left:8px}
 var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyY5ga9KLxhJWbDqlxHJ9aUqhsZRXtT-iakFDLafiLHG9XYf2ZtlL352Zp-N077zKvZ6w/exec';
 var LS_KEY = 'uace-admin-key-v1';
 
-var state = { key: '', busy: false, list: null, defaultDays: 14 };
+var state = { key: '', busy: false, list: null, defaultDays: 14, batchBusy: false };
+var BATCH_MAX = 500;
 var NOT_DEPLOYED = '서버가 아직 이전 버전입니다. 구글 시트 → 확장 프로그램 → Apps Script 에 최신 collector-apps-script.gs 를 붙여넣고 「배포 → 배포 관리 → 수정 → 새 버전」으로 재배포해 주세요.';
 
 function $(id){ return document.getElementById(id); }
 function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function show(node, on){ if (!node) return; if (on) node.removeAttribute('hidden'); else node.setAttribute('hidden', ''); }
+
+/* ── 탭 ── */
+function showPane(name){
+  var batch = (name === 'batch');
+  show($('paneInvite'), !batch);
+  show($('paneBatch'), batch);
+  $('tabInvite').classList.toggle('active', !batch);
+  $('tabBatch').classList.toggle('active', batch);
+  $('tabInvite').setAttribute('aria-selected', batch ? 'false' : 'true');
+  $('tabBatch').setAttribute('aria-selected', batch ? 'true' : 'false');
+  if (batch) refreshBatchPreview();
+  else { try { $('org').focus(); } catch (e) {} }
+  try { history.replaceState(null, '', batch ? '#batch' : location.pathname + location.search); } catch (e) {}
+}
 
 function endpoint(){ return String(APPS_SCRIPT_URL || '').trim(); }
 
@@ -362,9 +453,13 @@ function writeKey(v){
 }
 function lock(){
   writeKey('');
-  state.key = ''; state.list = null;
+  state.key = ''; state.list = null; state.batchBusy = false;
   $('key').value = '';
   $('result').hidden = true;
+  show($('bResult'), false);
+  $('bErr').textContent = '';
+  $('batchForm').reset();
+  $('bPrefix').value = 'HC';
   show($('app'), false);
   show($('gate'), true);
   $('gateErr').textContent = '';
@@ -373,7 +468,7 @@ function lock(){
 function unlock(){
   show($('gate'), false);
   show($('app'), true);
-  $('org').focus();
+  showPane(location.hash === '#batch' ? 'batch' : 'invite');
 }
 
 /* ── 목록 ── */
@@ -490,6 +585,7 @@ function renderList(o){
   if (o && o.defaultDays) setDefaultDays(o.defaultDays);
   renderInvites(o && o.invites);
   renderDash(o && o.dashboards);
+  renderCodeSummary(o && o.codeSummary);
   var tot = o && o.totals ? o.totals : null;
   $('totals').textContent = tot
     ? '초대 링크 ' + tot.invites + '개(사용중 ' + tot.active + '개) · 담당자 현황 링크 ' + tot.dashboards + '개 · 최근 30건까지 표시'
@@ -518,6 +614,7 @@ function loadList(silent){
       box0.innerHTML = '';
       box0.appendChild(el('div', 'empty', NOT_DEPLOYED));
       $('dashList').innerHTML = '';
+      batchNote(NOT_DEPLOYED);
       return null;
     }
     if (!o || !o.ok){
@@ -528,6 +625,7 @@ function loadList(silent){
         $('inviteList').innerHTML = '';
         $('inviteList').appendChild(el('div', 'empty', (o && o.message) || '목록을 불러오지 못했습니다.'));
         $('dashList').innerHTML = '';
+        batchNote((o && o.message) || '발급 현황을 불러오지 못했습니다.');
       }
       return null;
     }
@@ -537,6 +635,7 @@ function loadList(silent){
     $('inviteList').innerHTML = '';
     $('inviteList').appendChild(el('div', 'empty', errText(e)));
     $('dashList').innerHTML = '';
+    batchNote(errText(e));
     return null;
   });
 }
@@ -648,6 +747,172 @@ function create(ev){
   });
 }
 
+/* ── 코드 일괄 발급 ── */
+function batchPrefix(){
+  var p = String($('bPrefix').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+  return p || 'HC';
+}
+function refreshBatchPreview(){
+  $('bPreview').textContent = batchPrefix() + '-XXXX-XXXX';
+}
+function shortTime(v){
+  if (!v) return '—';
+  var d = new Date(v);
+  if (isNaN(d.getTime())) return '—';
+  function p2(n){ return (n < 10 ? '0' : '') + n; }
+  return p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+}
+function batchNote(text){
+  var box = $('batchSummary');
+  if (!box) return;
+  box.innerHTML = '';
+  box.appendChild(el('div', 'empty', text));
+  $('bTotals').textContent = '';
+}
+
+function renderCodeSummary(cs){
+  var box = $('batchSummary');
+  box.innerHTML = '';
+  if (!cs || !cs.total){
+    box.appendChild(el('div', 'empty', '아직 발급한 코드가 없습니다. 위에서 첫 코드를 발급해 보세요.'));
+    $('bTotals').textContent = '';
+    return;
+  }
+  var stats = el('div', 'stats');
+  [['전체 코드', cs.total], ['미사용', cs.unused || 0], ['진행중', cs.progress || 0], ['완료', cs.done || 0]].forEach(function(p){
+    var s = el('div', 'stat');
+    s.appendChild(el('b', null, p[1] + '개'));
+    s.appendChild(el('span', null, p[0]));
+    stats.appendChild(s);
+  });
+  box.appendChild(stats);
+
+  var rows = cs.orgs || [];
+  if (rows.length){
+    var t = el('table', 'tbl');
+    var thead = el('thead'); var hr = el('tr');
+    ['회사/기관', '발급', '미사용', '완료', '최근 응답'].forEach(function(h){ hr.appendChild(el('th', null, h)); });
+    thead.appendChild(hr); t.appendChild(thead);
+    var tb = el('tbody');
+    rows.forEach(function(r){
+      var tr = el('tr');
+      var tdOrg = el('td', 'org'); tdOrg.appendChild(el('b', null, r.org || '—')); tr.appendChild(tdOrg);
+      var tdT = el('td', 'num'); tdT.setAttribute('data-l', '발급'); tdT.textContent = (r.total || 0) + '개'; tr.appendChild(tdT);
+      var tdU = el('td', 'num'); tdU.setAttribute('data-l', '미사용'); tdU.textContent = (r.unused || 0) + '개'; tr.appendChild(tdU);
+      var tdD = el('td', 'num'); tdD.setAttribute('data-l', '완료'); tdD.textContent = (r.done || 0) + '개'; tr.appendChild(tdD);
+      var tdL = el('td', 'nolabel'); tdL.setAttribute('data-l', '최근 응답'); tdL.textContent = shortTime(r.lastAt); tr.appendChild(tdL);
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    box.appendChild(t);
+  }
+  $('bTotals').textContent = '기관 ' + (cs.orgCount || rows.length) + '곳 · 코드 ' + cs.total + '개 (미사용 ' + (cs.unused || 0) +
+    ' · 진행중 ' + (cs.progress || 0) + ' · 완료 ' + (cs.done || 0) + ') · 최근 응답 순 최대 12곳 표시';
+}
+
+function batchCsvName(org){
+  var d = new Date();
+  function p2(n){ return (n < 10 ? '0' : '') + n; }
+  var day = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  var safe = String(org || '').replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_').slice(0, 30) || '기관';
+  return 'UACE_코드_' + safe + '_' + day + '.csv';
+}
+function downloadBatchCsv(o){
+  var rows = [['회사/기관', '코드', '응답주소']];
+  (o.codes || []).forEach(function(c){ rows.push([o.org || '', c, (o.base || '') + '/']); });
+  var csv = '\uFEFF' + rows.map(function(r){
+    return r.map(function(v){ return '"' + String(v).replace(/"/g, '""') + '"'; }).join(',');
+  }).join('\r\n');
+  try {
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = batchCsvName(o.org);
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ try { URL.revokeObjectURL(url); document.body.removeChild(a); } catch (e) {} }, 1500);
+  } catch (e) {
+    $('bErr').textContent = 'CSV 파일을 만들지 못했습니다. 「전체 복사」로 코드를 받아 주세요.';
+  }
+}
+
+function renderBatchResult(o){
+  var box = $('bResult');
+  box.innerHTML = '';
+  show(box, true);
+
+  var top = el('div', 'result-top');
+  top.appendChild(el('span', 'okbadge', '저장됨'));
+  top.appendChild(el('h2', null, (o.count || 0) + '개 코드를 발급했습니다'));
+  box.appendChild(top);
+
+  box.appendChild(el('p', 'meta', (o.org || '') + ' · 접두어 ' + (o.prefix || 'HC') +
+    ' · codes 시트 ' + (o.rowsFrom || '') + '~' + (o.rowsTo || '') + '행 · ' + shortTime(o.createdAt)));
+
+  var ta = el('textarea', 'codes');
+  ta.readOnly = true;
+  ta.value = (o.codes || []).join('\n');
+  ta.style.height = Math.min(430, Math.max(132, (o.codes || []).length * 23 + 26)) + 'px';
+  ta.setAttribute('spellcheck', 'false');
+  ta.setAttribute('aria-label', '발급된 코드 목록');
+  ta.addEventListener('focus', function(){ ta.select(); });
+  box.appendChild(ta);
+
+  var acts = el('div', 'resultacts');
+  var copyBtn = el('button', 'copy', '전체 복사'); copyBtn.type = 'button';
+  bindCopy(copyBtn, ta.value);
+  acts.appendChild(copyBtn);
+  var csvBtn = el('button', 'ghost', 'CSV 다운로드'); csvBtn.type = 'button';
+  csvBtn.addEventListener('click', function(){ downloadBatchCsv(o); });
+  acts.appendChild(csvBtn);
+  box.appendChild(acts);
+
+  box.appendChild(el('p', 'note', '응답자에게는 코드만 알려 주면 됩니다. 응답 주소 ' + (o.base || '') +
+    ' · 관리자용 열람 링크는 codes 시트 [관리자링크] 열에 있습니다.'));
+
+  try { box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) {}
+}
+
+function batchCreate(ev){
+  if (ev) ev.preventDefault();
+  if (state.batchBusy) return;
+  var org = $('bOrg').value.replace(/\s+/g, ' ').trim();
+  var n = parseInt(String($('bCount').value).replace(/[^0-9]/g, ''), 10);
+  var prefix = batchPrefix();
+  $('bErr').textContent = '';
+  if (!org){ $('bErr').textContent = '회사/기관명을 입력해 주세요.'; $('bOrg').focus(); return; }
+  if (!n || n < 1){ $('bErr').textContent = '코드 개수를 1 이상의 숫자로 입력해 주세요.'; $('bCount').focus(); return; }
+  if (n > BATCH_MAX){ $('bErr').textContent = '코드는 한 번에 ' + BATCH_MAX + '개까지입니다. 나눠서 발급해 주세요.'; $('bCount').focus(); return; }
+
+  state.batchBusy = true;
+  var btn = $('bSave');
+  btn.disabled = true; btn.textContent = '발급하는 중…';
+
+  server({ action: 'admin_batch_issue', key: state.key, org: org, count: n, prefix: prefix }).then(function(o){
+    if (o && o.ok && !Array.isArray(o.codes)){
+      $('bErr').textContent = NOT_DEPLOYED;
+      return;
+    }
+    if (!o || !o.ok){
+      if (o && o.error === 'auth'){
+        lock();
+        $('gateErr').textContent = '관리자 키가 올바르지 않습니다.';
+        return;
+      }
+      $('bErr').textContent = (o && (o.message || o.error)) || '발급하지 못했습니다. 다시 시도해 주세요.';
+      return;
+    }
+    $('bPrefix').value = o.prefix || prefix;
+    refreshBatchPreview();
+    renderBatchResult(o);
+    loadList(true);
+  }).catch(function(e){
+    $('bErr').textContent = errText(e);
+  }).then(function(){
+    state.batchBusy = false;
+    btn.disabled = false; btn.textContent = '코드 발급하고 저장';
+  });
+}
+
 /* ── 이벤트 ── */
 $('gateForm').addEventListener('submit', function(ev){
   ev.preventDefault();
@@ -703,6 +968,27 @@ $('clearBtn').addEventListener('click', function(){
 
 $('lockBtn').addEventListener('click', lock);
 $('reload').addEventListener('click', function(){ loadList(false); });
+
+$('tabInvite').addEventListener('click', function(){ showPane('invite'); });
+$('tabBatch').addEventListener('click', function(){ showPane('batch'); });
+window.addEventListener('hashchange', function(){
+  if ($('app').hasAttribute('hidden')) return;
+  showPane(location.hash === '#batch' ? 'batch' : 'invite');
+});
+$('batchForm').addEventListener('submit', batchCreate);
+$('bPrefix').addEventListener('input', refreshBatchPreview);
+$('bPrefix').addEventListener('blur', function(){
+  $('bPrefix').value = batchPrefix();
+  refreshBatchPreview();
+});
+$('bClear').addEventListener('click', function(){
+  $('bOrg').value = ''; $('bCount').value = ''; $('bPrefix').value = 'HC';
+  $('bErr').textContent = '';
+  show($('bResult'), false);
+  refreshBatchPreview();
+  $('bOrg').focus();
+});
+$('bReload').addEventListener('click', function(){ loadList(false); });
 
 /* 처음 열 때: 이 탭에 키가 남아 있으면 바로 확인한다 */
 (function boot(){
