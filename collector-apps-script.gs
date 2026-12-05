@@ -36,7 +36,7 @@
  *    APPS_SCRIPT_URL 상수에 넣고(또는 웹앱 [설정]의 URL 칸에 넣고) 다시 배포합니다.
  *
  * ■ 통신 규칙 (중요)
- * GitHub Pages(https://leejeehyun2817.github.io)에서 Apps Script 로 fetch 할 때
+ * GitHub Pages(https://uace-life.humancnc.com, 이전 주소 leejeehyun2817.github.io/retirement-readiness)에서 Apps Script 로 fetch 할 때
  * Content-Type: application/json 은 preflight(OPTIONS)를 유발해 실패합니다.
  * 그래서 웹앱은 항상 Content-Type: text/plain;charset=utf-8 로 POST 하고,
  * 이 스크립트는 e.postData.contents 를 JSON.parse 해서 JSON 으로 응답합니다.
@@ -87,10 +87,24 @@ var ISSUE_MAX_PER_EMAIL_DAY = 5;
 /* 전체 발급이 한 시간에 넘지 않아야 하는 건수 (대량 부정 발급 차단) */
 var ISSUE_MAX_PER_HOUR = 60;
 
+var SITE_URL_DEFAULT = 'https://uace-life.humancnc.com';
+/* 예전에 settings 시트에 저장된 GitHub Pages 주소 — 읽을 때 새 도메인으로 바꿔 쓴다 */
+var LEGACY_SITE_BASES = ['https://leejeehyun2817.github.io/retirement-readiness'];
+
+/* 사이트 기본 주소(꼬리 슬래시 없이). 빈 값·예전 GitHub Pages 주소는 새 도메인으로 바꿔 돌려준다. */
+function normalizeSiteBase_(v) {
+  var s = String(v == null ? '' : v).trim().replace(/\/+$/, '');
+  if (!s) return SITE_URL_DEFAULT;
+  for (var i = 0; i < LEGACY_SITE_BASES.length; i++) {
+    if (s.toLowerCase() === LEGACY_SITE_BASES[i].toLowerCase()) return SITE_URL_DEFAULT;
+  }
+  return s;
+}
+
 var SET_DEFAULTS = {
   'EXPIRE_DAYS': '7',
   'INVITE_DAYS': '14',
-  'RESPONDENT_URL': 'https://leejeehyun2817.github.io/retirement-readiness/',
+  'RESPONDENT_URL': SITE_URL_DEFAULT,
   'ADMIN_KEY': '',
   '알림수신': 'jhlee@huntech.biz',
   '알림방식': '건마다'
@@ -281,11 +295,18 @@ function getSetting_(key) {
         v = newAdminKey_();
         sh.getRange(i + 2, 2).setValue(v);
       }
+      if (key === 'RESPONDENT_URL') {
+        /* 2026-12-05 커스텀 도메인 전환: 시트에 예전 GitHub Pages 주소가 남아 있으면 새 주소로 바꿔 적는다 */
+        var nv = normalizeSiteBase_(v);
+        if (nv !== String(v == null ? '' : v).trim().replace(/\/+$/, '')) sh.getRange(i + 2, 2).setValue(nv);
+        v = nv;
+      }
       SETTING_CACHE_[key] = v;
       return v;
     }
   }
   var def = SET_DEFAULTS[key] || '';
+  if (key === 'RESPONDENT_URL') def = normalizeSiteBase_(def);
   if (key === 'ADMIN_KEY' && !def) def = newAdminKey_();
   sh.appendRow([key, def]);
   SETTING_CACHE_[key] = def;
@@ -430,7 +451,7 @@ function newInviteToken_() {
 
 function inviteBaseUrl_() {
   var base = String(getSetting_('RESPONDENT_URL') || '').trim().replace(/\/+$/, '');
-  if (!/^https?:\/\//i.test(base)) base = 'https://leejeehyun2817.github.io/retirement-readiness';
+  if (!/^https?:\/\//i.test(base)) base = SITE_URL_DEFAULT;
   return base;
 }
 
@@ -2276,7 +2297,7 @@ function esc_(s) {
 
 function mailUrl_() {
   var url = String(getSetting_('RESPONDENT_URL') || '').trim();
-  if (!/^https?:\/\//i.test(url)) url = 'https://leejeehyun2817.github.io/retirement-readiness/';
+  if (!/^https?:\/\//i.test(url)) url = SITE_URL_DEFAULT + '/';
   return url;
 }
 
@@ -3224,7 +3245,7 @@ function menuCreateDashboardPrompt_() {
     '묶이는 초대 링크: ' + matched.length + '개\n\n' +
     '현황 링크 (담당자에게만 보내세요):\n' + res.url + '\n\n' +
     '· 이 링크에는 이름·이메일·진행 상태만 보이고 점수·리포트는 보이지 않습니다.\n' +
-    '· 담당자가 「저도 진단해 보기」로 본인 응시도 할 수 있습니다(허용인원 제외).',
+    '· 담당자가 「나도 진단해 보기」로 본인 응시도 할 수 있습니다(허용인원 제외).',
     ui.ButtonSet.OK);
 }
 
@@ -3577,7 +3598,7 @@ function dashboardNoticeText_(rec) {
   lines.push('');
   lines.push('■ 접속이 안 될 때');
   lines.push('회사 네트워크(사내 방화벽·보안 프로그램)에서 링크가 열리지 않으면, 휴대폰의 와이파이를 끄고 이동통신(LTE/5G)으로 접속하시거나 집 PC에서 접속해 주세요. 두 방법 모두 같은 링크로 응시할 수 있고, 중간에 저장되므로 기기를 바꾸어 이어서 하셔도 됩니다.');
-  lines.push('응시자분들께 배포하실 때 이 접속 안내도 함께 전달해 주세요. 기관 정보보안팀에 아래 주소의 허용 등록을 요청하시면 더 편합니다: leejeehyun2817.github.io');
+  lines.push('응시자분들께 배포하실 때 이 접속 안내도 함께 전달해 주세요. 기관 정보보안팀에 아래 주소의 허용 등록을 요청하시면 더 편합니다: uace-life.humancnc.com');
   lines.push('');
   lines.push('■ 담당자 현황 링크');
   lines.push(dashUrl_(rec.token));
@@ -3586,7 +3607,7 @@ function dashboardNoticeText_(rec) {
   lines.push('■ 유의 사항');
   lines.push('· 위 링크는 외부에 공개하지 마세요.');
   lines.push('· 인원이 차거나 기한이 지나면 저에게 연락 주시면 늘려 드립니다.');
-  lines.push('· 담당자님도 현황 화면의 「저도 진단해 보기」로 직접 받아 보실 수 있습니다.');
+  lines.push('· 담당자님도 현황 화면의 「나도 진단해 보기」로 직접 받아 보실 수 있습니다.');
   lines.push('');
   lines.push('문의: jeehyunlee@humancnc.com · 휴먼코칭앤컨설팅(주) 이지현');
   return lines.join('\n');
@@ -3727,7 +3748,7 @@ function menuHelp() {
   ui.alert('U-ACE 생애설계 진단 관리 · 사용 안내',
     '1) 초대 링크 만들기… (권장)\n   받는 곳/받는 분 + 허용인원 + 기한(기본 14일)을 넣으면 ?invite= 링크가 생깁니다.\n   그 링크로 들어온 사람이 이름·이메일·휴대폰을 남기면 코드가 그 자리에서 만들어져 메일로 가고, 지현님께도 알림 메일이 옵니다.\n   개인에게 보낼 때는 이름 + 허용 1명.\n\n' +
     '2) 초대 링크 목록 / 선택한 초대: 허용인원·기한·중지\n   invites 시트에서 행을 고른 뒤 메뉴를 실행합니다. 이미 발급된 코드는 건드리지 않습니다.\n   허용인원이 차면 [소진], 기한이 지나면 [기한만료]로 표시되고 새 신청만 막힙니다.\n\n' +
-    '3) 담당자 현황 링크 만들기…\n   기관명을 넣으면 ?dash= 링크가 생깁니다. 담당자는 이름·이메일·진행 상태만 보고 점수·리포트는 보지 못합니다.\n   담당자가 「저도 진단해 보기」로 본인 응시도 할 수 있습니다(허용인원 제외).\n\n' +
+    '3) 담당자 현황 링크 만들기…\n   기관명을 넣으면 ?dash= 링크가 생깁니다. 담당자는 이름·이메일·진행 상태만 보고 점수·리포트는 보지 못합니다.\n   담당자가 「나도 진단해 보기」로 본인 응시도 할 수 있습니다(허용인원 제외).\n\n' +
     '4) 코드를 잃어버렸을 때\n   같은 이메일로 다시 신청하면 기존 미사용 코드를 재안내합니다.\n   codes 시트에서 행을 골라 [선택한 행 코드 재발송]을 실행하면 [재발송] 열에 시각·횟수가 적힙니다(하루 3회까지).\n\n' +
     '5) 코드 일괄 발급 / 명단에 코드 채우기 / 안내 이메일 일괄 발송\n   예전 방식도 그대로 쓸 수 있습니다(명단을 미리 아는 교육·행사에 편합니다).\n\n' +
     '6) 알림\n   settings 시트의 알림수신(기본 jhlee@huntech.biz)과 알림방식(건마다 / 하루요약 / 끄기)을 따릅니다.\n   하루요약은 다음 발급 때 이전 건을 묶어 보내거나, [발급 알림 요약 지금 보내기]로 바로 보냅니다.\n\n' +

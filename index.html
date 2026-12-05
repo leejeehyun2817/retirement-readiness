@@ -2016,11 +2016,11 @@ function renderDash(d){
           + '<div class="dmeta">최종 저장 ' + esc(fmtDT(p.savedAt)) + (p.doneAt ? ' · 완료 ' + esc(fmtDT(p.doneAt)) : '') + '</div></div>';
       }).join('') : '<div class="dempty" style="background:#fff;border:1px solid var(--line);border-radius:14px">' + (state.dashOnlyAbsent ? '미응시자가 없습니다. 모두 참여했습니다.' : '아직 이 링크로 참여한 분이 없습니다.') + '</div>') + '</div>'
   +   '<div class="dself" style="margin-top:16px">'
-  +     '<button class="btn line" data-act="dashSelf">저도 진단해 보기</button>'
+  +     '<button class="btn line" data-act="dashSelf">나도 진단해 보기</button>'
   +   '</div>'
   +   '<p class="dfoot">· 이 화면은 담당자님께만 보내 드린 링크로 열립니다. 응시자의 <b>점수·영역 결과·리포트·응답 내용은 제공되지 않습니다.</b><br>'
   +     '· 명단은 최근 활동 순입니다. 미응시자에게는 이 화면의 복사 버튼으로 만든 목록을 그대로 쓰실 수 있습니다.<br>'
-  +     '· 「저도 진단해 보기」는 담당자님 본인 응시이며 허용인원에 포함되지 않습니다.</p>'
+  +     '· 「나도 진단해 보기」는 담당자님 본인 응시이며 허용인원에 포함되지 않습니다.</p>'
   + '</section>';
 }
 function loadDash(token){
@@ -2042,7 +2042,7 @@ function loadDash(token){
 function openDashSelf(){
   var d = state.dash || {};
   modalHost.innerHTML = '<div class="modal" data-act="closeModalBg"><div class="sheet" data-stop="1" style="max-width:480px">'
-    + '<h3>저도 진단해 보기</h3>'
+    + '<h3>나도 진단해 보기</h3>'
     + '<p>' + esc(d.org || '') + ' 현황을 보시는 담당자님 본인의 진단입니다. 이름·이메일·휴대폰을 남기시면 인증 코드가 메일로 갑니다. 허용인원에는 포함되지 않습니다.</p>'
     + '<div class="field"><label for="dsName">성명</label><input type="text" id="dsName" placeholder="예: 김동하"></div>'
     + '<div class="field"><label for="dsEmail">이메일</label><input type="email" id="dsEmail" inputmode="email" placeholder="example@company.com"></div>'
