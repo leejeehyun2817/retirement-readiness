@@ -35,7 +35,7 @@
 - **`index.html`** — `NET_BLOCK_HINT` 상수와 `netHint()` 를 새로 두고, 서버 연결 오류 안내 전부(인증 코드 확인·초대 링크·담당자 현황·「나도 진단해 보기」·관리자 리포트·최종 제출) 끝에 `회사 사내망(보안 방화벽)에서 차단된 경우 와이파이를 끄고 스마트폰 모바일 데이터(LTE/5G)로 접속해 보세요.` 한 문장을 덧붙입니다. 초대 인원 소진·기한 만료 같은 정상 안내에는 붙지 않습니다.
 - **`collector-apps-script.gs`** — `mailContent_` 의 `netNote`(안내 메일 본문·HTML)와 `dashboardNoticeText_`(시트 「담당자 안내문」 문안)에 같은 문장을 넣고, 현황 화면(담당자 본인)도 같은 이유로 막힐 수 있다는 줄을 더했습니다.
 - **재배포 안내** — `collector-apps-script.gs` 문구가 바뀌었으므로 시트 앱스크립트에 붙여넣고 저장 → 배포 관리 → 수정 → 새 버전으로 배포해야 메일·문안에 반영됩니다. `index.html` 은 커밋·푸시하면 GitHub Pages에 바로 반영됩니다.
-- 검증: quickjs 회귀 158건·관리자 79건 0실패, `index.html` 인라인 스크립트 파싱 통과, `mailContent_`·`dashboardNoticeText_` 출력에 새 문장 포함 확인(소진·만료 안내에는 미포함). Playwright는 이번 작업 환경에서 브라우저 실행 라이브러리가 없어 돌리지 못했습니다.
+- 검증: quickjs 회귀 158건·관리자 79건 0실패, `index.html` 인라인 스크립트 파싱 통과, `mailContent_`·`dashboardNoticeText_` 출력에 새 문장 포함 확인(소진·만료 안내에는 미포함). Playwright는 이번 작업 환경에서 브라우저 실행 라이브러리가 없어 돌리지 못했습니다. 대신 quickjs로 DOM을 흉내 내 오류 화면 8건을 확인하고, 실제 라이브 화면에서 오류 안내가 김은 모양을 `preview_auth_network_v21.2.png` 로 남겼습니다.
 
 ## v21 (2026-12-05) — 코드 일괄 발급도 한 화면 (웹 탭 · 시트 대화상자)
 
